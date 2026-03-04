@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complex Numbers, Vector Space, and Dirac Notation</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Times New Roman', serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .page-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .page-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+        }
+
+        .page {
+            display: none;
+            padding: 40px;
+            line-height: 1.6;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-header {
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .chapter-title {
+            font-size: 24px;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            color: #764ba2;
+            margin: 25px 0 15px 0;
+            border-left: 4px solid #764ba2;
+            padding-left: 15px;
+        }
+
+        .formula {
+            background: #f8f9ff;
+            border: 2px solid #e1e5ff;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 18px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #a8edea 0%, #fed6e3 100%);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .figure-container {
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .figure-caption {
+            font-style: italic;
+            color: #666;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .canvas-container {
+            width: 100%;
+            height: 300px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            margin: 15px 0;
+            background: #f9f9f9;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        .nav-button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .nav-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .nav-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .page-indicator {
+            color: white;
+            font-weight: bold;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 15px;
+        }
+
+        .properties-list {
+            background: #fff8f0;
+            border-left: 4px solid #ff9500;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .properties-list ol {
+            padding-left: 20px;
+        }
+
+        .properties-list li {
+            margin: 8px 0;
+        }
+
+        .math-expression {
+            font-family: 'Times New Roman', serif;
+            font-style: italic;
+            font-size: 16px;
+        }
+
+        sup {
+            vertical-align: super;
+            font-size: smaller;
+        }
+
+        .definition-box {
+            background: #e8f5e8;
+            border: 2px solid #4caf50;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Complex Numbers, Vector Space, and Dirac Notation</h1>
+            <p>Chapter One - Interactive Learning Experience</p>
+        </div>
+
+        <div class="page-container">
+            <!-- Page 1 -->
+            <div class="page active" id="page1">
+                <div class="page-header">
+                    <div class="chapter-title">Chapter One</div>
+                    <h2>Complex Numbers and the Complex Plane</h2>
+                </div>
+
+                <div class="figure-container">
+                    <div class="canvas-container" id="complex-plane"></div>
+                    <div class="figure-caption">Figure 1.1: Complex number plane with interactive 3D visualization</div>
+                </div>
+
+                <p>As indicated above there are two special cases: <span class="math-expression">b = 0</span> or <span class="math-expression">a = 0</span>. In the special case when <span class="math-expression">b = 0</span>,</p>
+
+                <div class="formula">
+                    <span class="math-expression">c = a + 0i = a</span>
+                </div>
+
+                <p>Thus <span class="highlight">every real number is also a complex number</span>.</p>
+                <p>When <span class="math-expression">a = 0</span>, the complex numbers are called <span class="highlight">pure imaginary numbers</span>. Note that</p>
+
+                <div class="formula">
+                    <span class="math-expression">0 = 0 + 0i</span>
+                </div>
+
+                <p>Therefore, 0 is both a real number and a pure imaginary number.</p>
+                <p>It is clear from Fig. 1.1, that the <span class="highlight">magnitude (or length)</span> of the complex number can be derived by using the Pythagorean theorem</p>
+
+                <div class="formula">
+                    <span class="math-expression">|c| = √(a² + b²)</span>
+                </div>
+
+                <p>Thus, the magnitude of the complex number is the square root of the sum of the squares of the real and imaginary parts of the complex number.</p>
+                
+                <p>Complex numbers can be added and multiplied as the conventional real numbers keeping in mind that <span class="math-expression">i² = -1</span>. The rules for these operations are presented below:</p>
+                
+                <div class="section-title">Addition:</div>
+                <div class="formula">
+                    <span class="math-expression">(a + ib) + (c + id) = (a + c) + i(b + d)</span>
+                </div>
+
+                <div class="section-title">Multiplication:</div>
+                <div class="formula">
+                    <span class="math-expression">(a + ib) × (c + id) = (ac - bd) + i(ad + bc)</span>
+                </div>
+
+                <div class="section-title">Division:</div>
+                <div class="formula">
+                    <span class="math-expression">(a + ib)/(c + id) = (a + ib)/(c + id) × (c + id)*/(c + id)* = (ac + bd) + i(bc - ad)/(c² + d²)</span>
+                </div>
+            </div>
+
+            <!-- Page 2 -->
+            <div class="page" id="page2">
+                <div class="page-header">
+                    <div class="chapter-title">Chapter One (Continued)</div>
+                    <h2>1.2 Complex Conjugation</h2>
+                </div>
+
+                <p>The operation of complex conjugation has a very important part in the theory of complex numbers. The complex conjugate of <span class="math-expression">c</span> above is obtained by replacing <span class="math-expression">i</span> with <span class="math-expression">-i</span>. Thus the complex conjugate of <span class="math-expression">c</span>, denoted as <span class="math-expression">c*</span>, is</p>
+
+                <div class="formula">
+                    <span class="math-expression">c* = a - ib</span>
+                </div>
+
+                <p>As shown in Fig. 1.2, it is a reflection about the real axis.</p>
+                
+                <div class="figure-container">
+                    <div class="canvas-container" id="conjugate-plane"></div>
+                    <div class="figure-caption">Figure 1.2: Complex conjugate visualization</div>
+                </div>
+
+                <p>The complex conjugate of algebraic expressions can be derived using the following two relations:</p>
+
+                <div class="properties-list">
+                    <p><strong>Properties of Complex Conjugates:</strong></p>
+                    <div class="formula">
+                        <span class="math-expression">(a + b)* = a* + b*</span><br>
+                        <span class="math-expression">(ab)* = a* b*</span>
+                    </div>
+                </div>
+
+                <div class="definition-box">
+                    <p>The <span class="highlight">modulus or absolute value</span>, of a complex number <span class="math-expression">c = a + ib</span>, is denoted by <span class="math-expression">|c|</span> and is the distance from point <span class="math-expression">c</span> to the origin in the complex plane; equivalently, <span class="math-expression">|c|</span> is the <span class="highlight">length of the vector</span> corresponding to <span class="math-expression">c</span>.</p>
+                </div>
+
+                <div class="figure-container">
+                    <div class="canvas-container" id="modulus-visualization"></div>
+                    <div class="figure-caption">3D visualization of complex number magnitude</div>
+                </div>
+            </div>
+
+            <!-- Page 3 -->
+            <div class="page" id="page3">
+                <div class="page-header">
+                    <div class="chapter-title">Chapter One (Continued)</div>
+                    <h2>Square Modulus and Properties</h2>
+                </div>
+
+                <p>The <span class="highlight">square modulus</span> of <span class="math-expression">c</span> denoted by <span class="math-expression">|c|²</span>, is the product of <span class="math-expression">c</span> with its complex conjugate <span class="math-expression">c*</span>. It can be shown that <span class="math-expression">cc* = |c|²</span> is a real number and is positive</p>
+
+                <div class="formula">
+                    <span class="math-expression">cc* = (a + ib)(a - ib)</span><br>
+                    <span class="math-expression">= a² + b²</span><br>
+                    <span class="math-expression">= (√(a² + b²))(√(a² + b²))</span><br>
+                    <span class="math-expression">= |c|²</span>
+                </div>
+
+                <p>The absolute value of a complex number, also known as its <span class="highlight">magnitude</span>, is expressed as</p>
+
+                <div class="formula">
+                    <span class="math-expression">|c| = √(cc*) = √(a² + b²)</span>
+                </div>
+
+                <p>Note that the square modulus of <span class="math-expression">c</span> is not the same as <span class="math-expression">c²</span>. Since <span class="math-expression">c = a + ib</span>,</p>
+
+                <div class="formula">
+                    <span class="math-expression">c² = (a² - b²) + i(2ab)</span>
+                </div>
+
+                <p>The square modulus is always a positive real number whereas the square is, in general, a complex number.</p>
+
+                <div class="properties-list">
+                    <p><strong>Some of the properties of complex conjugates are:</strong></p>
+                    <ol>
+                        <li>The conjugate of a product is a product of conjugates:
+                            <div class="formula">
+                                <span class="math-expression">(c₁ c₂)* = c₁* c₂*</span>
+                            </div>
+                        </li>
+                        <li>The conjugate of a sum is the sum of conjugates:
+                            <div class="formula">
+                                <span class="math-expression">(c₁ + c₂)* = c₁* + c₂*</span>
+                            </div>
+                        </li>
+                        <li>The conjugate of a conjugate is the complex number itself:
+                            <div class="formula">
+                                <span class="math-expression">(c*)* = c</span>
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Page 4 -->
+            <div class="page" id="page4">
+                <div class="page-header">
+                    <div class="chapter-title">Chapter One (Continued)</div>
+                    <h2>1.3 Vector Space</h2>
+                </div>
+
+                <p>A vector space <span class="math-expression">V</span> is a collection of elements called <span class="highlight">vectors</span>, a field <span class="math-expression">F</span> of elements called <span class="highlight">scalars</span> and two operations, vector addition and scalar multiplication. A field is a set of scalars with the property that if <span class="math-expression">a</span> and <span class="math-expression">b</span> belong to <span class="math-expression">F</span> then <span class="math-expression">a + b</span>, <span class="math-expression">a - b</span>, <span class="math-expression">ab</span>, and <span class="math-expression">a/b</span> are also in <span class="math-expression">F</span> (assuming that <span class="math-expression">b ≠ 0</span> when <span class="math-expression">a/b</span> is derived).</p>
+
+                <div class="definition-box">
+                    <p><strong>Addition:</strong> The addition operation takes any two vectors <span class="math-expression">u</span> and <span class="math-expression">v</span> in <span class="math-expression">V</span> and produces a third vector in <span class="math-expression">V</span>, written as <span class="math-expression">u + v</span> in <span class="math-expression">V</span>. The addition operation obeys the following conditions:</p>
+                </div>
+
+                <div class="properties-list">
+                    <ol>
+                        <li><span class="math-expression">u + v</span> is a vector in <span class="math-expression">V</span> (closure)</li>
+                        <li><span class="math-expression">u + v = v + u</span> (commutativity)</li>
+                        <li><span class="math-expression">(u + v) + w = u + (v + w)</span> (associativity)</li>
+                        <li>There is a zero vector <span class="math-expression">0</span> in <span class="math-expression">V</span> such that for every <span class="math-expression">u</span> in <span class="math-expression">V</span>, <span class="math-expression">(u + 0) = u</span> (identity)</li>
+                        <li>For every <span class="math-expression">u</span> in <span class="math-expression">V</span>, there is a vector in <span class="math-expression">V</span> denoted by <span class="math-expression">-u</span> such that <span class="math-expression">u + (-u) = 0</span> (inverse)</li>
+                    </ol>
+                </div>
+
+                <div class="definition-box">
+                    <p><strong>Multiplication:</strong> The scalar multiplication that takes a scalar <span class="math-expression">c</span> in <span class="math-expression">F</span>, a vector <span class="math-expression">v</span> in <span class="math-expression">V</span> and produces a new vector written as <span class="math-expression">cv</span> in <span class="math-expression">V</span> that satisfy the following conditions:</p>
+                </div>
+
+                <div class="properties-list">
+                    <ol>
+                        <li><span class="math-expression">cv</span> is in <span class="math-expression">V</span> (closure)</li>
+                        <li><span class="math-expression">c(u + v) = cu + cv</span> (distributivity)</li>
+                        <li><span class="math-expression">(c + d)u = cu + du</span> (distributivity)</li>
+                        <li><span class="math-expression">c(du) = (cd)u</span> (associativity)</li>
+                        <li><span class="math-expression">1(u) = u</span> (identity)</li>
+                    </ol>
+                </div>
+
+                <div class="figure-container">
+                    <div class="canvas-container" id="vector-space"></div>
+                    <div class="figure-caption">3D Vector Space Visualization</div>
+                </div>
+            </div>
+
+            <!-- Page 5 -->
+            <div class="page" id="page5">
+                <div class="page-header">
+                    <div class="chapter-title">Chapter One (Continued)</div>
+                    <h2>Vector Operations and Basis Set</h2>
+                </div>
+
+                <p>As an example consider two rows of complex numbers <span class="math-expression">X</span> and <span class="math-expression">Y</span> in a complex vector space <span class="math-expression">C<sup>n</sup></span>:</p>
+
+                <div class="formula">
+                    <span class="math-expression">X = (x₁, x₂, ..., x_n)</span><br>
+                    <span class="math-expression">Y = (y₁, y₂, ..., y_n)</span>
+                </div>
+
+                <p>The addition operation is done component-wise as shown below:</p>
+                <div class="formula">
+                    <span class="math-expression">X + Y = (x₁ + y₁)(x₂ + y₂) ... (x_n + y_n)</span>
+                </div>
+
+                <p>The multiplication operation is done by multiplying each component of <span class="math-expression">X</span> (or <span class="math-expression">Y</span>) by a complex number <span class="math-expression">c</span>:</p>
+                <div class="formula">
+                    <span class="math-expression">c(X) = (cx₁, cx₂, ..., cx_n)</span>
+                </div>
+
+                <p>It can be easily shown that all the conditions of the vector space are satisfied, and thus <span class="math-expression">C<sup>n</sup></span> is indeed a vector space.</p>
+
+                <div class="section-title">1.4 Basis Set</div>
+                
+                <p>In classical physics the position of a particle at any point in a three-dimensional space can be determined from the <span class="math-expression">x-, y-, z-</span>coordinates of the point; the three axes are orthogonal. In quantum mechanics there is a similar idea of expressing a <span class="highlight">state vector</span> using a <span class="highlight">basis set</span>. For a vector space, a basis set is a subset of vectors that enables every vector in the vector space to be represented as a unique linear combination of the vectors in this subset.</p>
+
+                <div class="figure-container">
+                    <div class="canvas-container" id="basis-vectors"></div>
+                    <div class="figure-caption">3D Basis Vectors and Linear Combinations</div>
+                </div>
+
+                <div class="definition-box">
+                    <p><strong>Key Insight:</strong> Just as we can describe any point in 3D space using x, y, z coordinates with orthogonal basis vectors, we can describe any vector in a vector space using a basis set. This concept is fundamental to quantum mechanics where state vectors are expressed as linear combinations of basis states.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="navigation">
+            <button class="nav-button" id="prevBtn" onclick="changePage(-1)">← Previous</button>
+            <div class="page-indicator">
+                Page <span id="currentPage">1</span> of <span id="totalPages">5</span>
+            </div>
+            <button class="nav-button" id="nextBtn" onclick="changePage(1)">Next →</button>
+        </div>
+    </div>
+
+    <script>
+        let currentPageNum = 1;
+        const totalPages = 5;
+        
+        // Three.js scenes for different visualizations
+        let scenes = {};
+        let renderers = {};
+        let cameras = {};
+
+        function initializeVisualizations() {
+            // Complex Plane Visualization
+            initComplexPlane();
+            // Conjugate Plane Visualization
+            initConjugatePlane();
+            // Modulus Visualization
+            initModulusVisualization();
+            // Vector Space Visualization
+            initVectorSpace();
+            // Basis Vectors Visualization
+            initBasisVectors();
+        }
+
+        function initComplexPlane() {
+            const container = document.getElementById('complex-plane');
+            if (!container) return;
+
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xf0f8ff);
+            
+            const camera = new THREE.PerspectiveCamera(75, container.offsetWidth / container.offsetHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(container.offsetWidth, container.offsetHeight);
+            container.appendChild(renderer.domElement);
+
+            // Create axes
+            const axesHelper = new THREE.AxesHelper(5);
+            scene.add(axesHelper);
+
+            // Create complex plane grid
+            const gridHelper = new THREE.GridHelper(10, 20, 0x888888, 0xcccccc);
+            gridHelper.rotateX(Math.PI / 2);
+            scene.add(gridHelper);
+
+            // Add some complex numbers as points
+            const complexNumbers = [
+                { real: 3, imag: 2, color: 0xff0000 },
+                { real: -2, imag: 3, color: 0x00ff00 },
+                { real: 1, imag: -4, color: 0x0000ff },
+                { real: -3, imag: -1, color: 0xff00ff }
+            ];
+
+            complexNumbers.forEach(num => {
+                const geometry = new THREE.SphereGeometry(0.2, 16, 16);
+                const material = new THREE.MeshBasicMaterial({ color: num.color });
+                const point = new THREE.Mesh(geometry, material);
+                point.position.set(num.real, num.imag, 0);
+                scene.add(point);
+
+                // Add line from origin to point
+                const lineGeometry = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(0, 0, 0),
+                    new THREE.Vector3(num.real, num.imag, 0)
+                ]);
+                const lineMaterial = new THREE.LineBasicMaterial({ color: num.color });
+                const line = new THREE.Line(lineGeometry, lineMaterial);
+                scene.add(line);
+            });
+
+            camera.position.set(8, 8, 8);
+            camera.lookAt(0, 0, 0);
+
+            scenes.complexPlane = scene;
+            renderers.complexPlane = renderer;
+            cameras.complexPlane = camera;
+
+            function animate() {
+                requestAnimationFrame(animate);
+                scene.rotation.z += 0.005;
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        function initConjugatePlane() {
+            const container = document.getElementById('conjugate-plane');
+            if (!container) return;
+
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xf5f5ff);
+            
+            const camera = new THREE.PerspectiveCamera(75, container.offsetWidth / container.offsetHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(container.offsetWidth, container.offsetHeight);
+            container.appendChild(renderer.domElement);
+
+            // Create axes
+            const axesHelper = new THREE.AxesHelper(5);
+            scene.add(axesHelper);
+
+            // Create mirror plane
+            const planeGeometry = new THREE.PlaneGeometry(8, 0.1);
+            const planeMaterial = new THREE.MeshBasicMaterial({ color: 0x888888, transparent: true, opacity: 0.3 });
+            const mirrorPlane = new THREE.Mesh(planeGeometry, planeMaterial);
+            scene.add(mirrorPlane);
+
+            // Complex number and its conjugate
+            const realPart = 3;
+            const imagPart = 2;
+
+            // Original complex number
+            const origGeometry = new THREE.SphereGeometry(0.2, 16, 16);
+            const origMaterial = new THREE.MeshBasicMaterial({ color: 0xff0000 });
+            const origPoint = new THREE.Mesh(origGeometry, origMaterial);
+            origPoint.position.set(realPart, imagPart, 0);
+            scene.add(origPoint);
+
+            // Conjugate complex number
+            const conjGeometry = new THREE.SphereGeometry(0.2, 16, 16);
+            const conjMaterial = new THREE.MeshBasicMaterial({ color: 0x0000ff });
+            const conjPoint = new THREE.Mesh(conjGeometry, conjMaterial);
+            conjPoint.position.set(realPart, -imagPart, 0);
+            scene.add(conjPoint);
+
+            // Connecting line to show reflection
+            const lineGeometry = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(realPart, imagPart, 0),
+                new THREE.Vector3(realPart, -imagPart, 0)
+            ]);
+            const lineMaterial = new THREE.LineDashedMaterial({ color: 0x666666, dashSize: 0.3, gapSize: 0.1 });
+            const line = new THREE.Line(lineGeometry, lineMaterial);
+            line.computeLineDistances();
+            scene.add(line);
+
+            camera.position.set(6, 6, 6);
+            camera.lookAt(0, 0, 0);
+
+            function animate() {
+                requestAnimationFrame(animate);
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        function initModulusVisualization() {
+            const container = document.getElementById('modulus-visualization');
+            if (!container) return;
+
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xfff8f0);
+            
+            const camera = new THREE.PerspectiveCamera(75, container.offsetWidth / container.offsetHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(container.offsetWidth, container.offsetHeight);
+            container.appendChild(renderer.domElement);
+
+            // Create complex number
+            const realPart = 4;
+            const imagPart = 3;
+            const modulus = Math.sqrt(realPart * realPart + imagPart * imagPart);
+
+            // Create 3D representation
+            const cylinderGeometry = new THREE.CylinderGeometry(0.1, 0.1, modulus, 16);
+            const cylinderMaterial = new THREE.MeshBasicMaterial({ color: 0xff6600 });
+            const cylinder = new THREE.Mesh(cylinderGeometry, cylinderMaterial);
+            
+            // Position and rotate cylinder to point from origin to complex number
+            const direction = new THREE.Vector3(realPart, imagPart, 0).normalize();
+            cylinder.position.copy(direction.multiplyScalar(modulus / 2));
+            cylinder.lookAt(realPart, imagPart, 0);
+            cylinder.rotateX(Math.PI / 2);
+            scene.add(cylinder);
+
+            // Add point at complex number location
+            const pointGeometry = new THREE.SphereGeometry(0.2, 16, 16);
+            const pointMaterial = new THREE.MeshBasicMaterial({ color: 0xff0000 });
+            const point = new THREE.Mesh(pointGeometry, pointMaterial);
+            point.position.set(realPart, imagPart, 0);
+            scene.add(point);
+
+            // Add coordinate system
+            const axesHelper = new THREE.AxesHelper(6);
+            scene.add(axesHelper);
+
+            camera.position.set(8, 8, 8);
+            camera.lookAt(0, 0, 0);
+
+            function animate() {
+                requestAnimationFrame(animate);
+                cylinder.rotation.z += 0.01;
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        function initVectorSpace() {
+            const container = document.getElementById('vector-space');
+            if (!container) return;
+
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xf0fff0);
+            
+            const camera = new THREE.PerspectiveCamera(75, container.offsetWidth / container.offsetHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(container.offsetWidth, container.offsetHeight);
+            container.appendChild(renderer.domElement);
+
+            // Create coordinate system
+            const axesHelper = new THREE.AxesHelper(5);
+            scene.add(axesHelper);
+
+            // Create several vectors in 3D space
+            const vectors = [
+                { x: 3, y: 2, z: 1, color: 0xff0000 },
+                { x: -2, y: 3, z: 2, color: 0x00ff00 },
+                { x: 1, y: -2, z: 3, color: 0x0000ff },
+                { x: 2, y: 1, z: -1, color: 0xff00ff }
+            ];
+
+            vectors.forEach(vec => {
+                // Create arrow for vector
+                const direction = new THREE.Vector3(vec.x, vec.y, vec.z);
+                const length = direction.length();
+                direction.normalize();
+
+                const arrowHelper = new THREE.ArrowHelper(direction, new THREE.Vector3(0, 0, 0), length, vec.color, length * 0.2, length * 0.1);
+                scene.add(arrowHelper);
+
+                // Add a small sphere at the tip
+                const tipGeometry = new THREE.SphereGeometry(0.15, 12, 12);
+                const tipMaterial = new THREE.MeshBasicMaterial({ color: vec.color });
+                const tip = new THREE.Mesh(tipGeometry, tipMaterial);
+                tip.position.set(vec.x, vec.y, vec.z);
+                scene.add(tip);
+            });
+
+            // Add vector addition visualization
+            const v1 = vectors[0];
+            const v2 = vectors[1];
+            const sum = { x: v1.x + v2.x, y: v1.y + v2.y, z: v1.z + v2.z };
+
+            // Resultant vector
+            const resultDirection = new THREE.Vector3(sum.x, sum.y, sum.z);
+            const resultLength = resultDirection.length();
+            resultDirection.normalize();
+
+            const resultArrow = new THREE.ArrowHelper(resultDirection, new THREE.Vector3(0, 0, 0), resultLength, 0xffff00, resultLength * 0.2, resultLength * 0.1);
+            scene.add(resultArrow);
+
+            camera.position.set(8, 8, 8);
+            camera.lookAt(0, 0, 0);
+
+            function animate() {
+                requestAnimationFrame(animate);
+                scene.rotation.y += 0.005;
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        function initBasisVectors() {
+            const container = document.getElementById('basis-vectors');
+            if (!container) return;
+
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xfff5f5);
+            
+            const camera = new THREE.PerspectiveCamera(75, container.offsetWidth / container.offsetHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(container.offsetWidth, container.offsetHeight);
+            container.appendChild(renderer.domElement);
+
+            // Create coordinate system
+            const axesHelper = new THREE.AxesHelper(5);
+            scene.add(axesHelper);
+
+            // Standard basis vectors (i, j, k)
+            const basisVectors = [
+                { x: 3, y: 0, z: 0, color: 0xff0000, label: 'i' },
+                { x: 0, y: 3, z: 0, color: 0x00ff00, label: 'j' },
+                { x: 0, y: 0, z: 3, color: 0x0000ff, label: 'k' }
+            ];
+
+            basisVectors.forEach(vec => {
+                const direction = new THREE.Vector3(vec.x, vec.y, vec.z);
+                const length = direction.length();
+                direction.normalize();
+
+                const arrowHelper = new THREE.ArrowHelper(direction, new THREE.Vector3(0, 0, 0), length, vec.color, length * 0.3, length * 0.2);
+                scene.add(arrowHelper);
+            });
+
+            // Create an arbitrary vector as linear combination
+            const arbitraryVector = { x: 2, y: 1.5, z: 2.5 };
+            const arbDirection = new THREE.Vector3(arbitraryVector.x, arbitraryVector.y, arbitraryVector.z);
+            const arbLength = arbDirection.length();
+            arbDirection.normalize();
+
+            const arbArrow = new THREE.ArrowHelper(arbDirection, new THREE.Vector3(0, 0, 0), arbLength, 0xff00ff, arbLength * 0.2, arbLength * 0.1);
+            scene.add(arbArrow);
+
+            // Add component projections
+            // X-component
+            const xCompGeometry = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(0, 0, 0),
+                new THREE.Vector3(arbitraryVector.x, 0, 0)
+            ]);
+            const xCompMaterial = new THREE.LineDashedMaterial({ color: 0xff0000, dashSize: 0.2, gapSize: 0.1 });
+            const xComp = new THREE.Line(xCompGeometry, xCompMaterial);
+            xComp.computeLineDistances();
+            scene.add(xComp);
+
+            // Y-component
+            const yCompGeometry = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(arbitraryVector.x, 0, 0),
+                new THREE.Vector3(arbitraryVector.x, arbitraryVector.y, 0)
+            ]);
+            const yCompMaterial = new THREE.LineDashedMaterial({ color: 0x00ff00, dashSize: 0.2, gapSize: 0.1 });
+            const yComp = new THREE.Line(yCompGeometry, yCompMaterial);
+            yComp.computeLineDistances();
+            scene.add(yComp);
+
+            // Z-component
+            const zCompGeometry = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(arbitraryVector.x, arbitraryVector.y, 0),
+                new THREE.Vector3(arbitraryVector.x, arbitraryVector.y, arbitraryVector.z)
+            ]);
+            const zCompMaterial = new THREE.LineDashedMaterial({ color: 0x0000ff, dashSize: 0.2, gapSize: 0.1 });
+            const zComp = new THREE.Line(zCompGeometry, zCompMaterial);
+            zComp.computeLineDistances();
+            scene.add(zComp);
+
+            camera.position.set(10, 10, 10);
+            camera.lookAt(0, 0, 0);
+
+            function animate() {
+                requestAnimationFrame(animate);
+                scene.rotation.y += 0.008;
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        function changePage(direction) {
+            const newPage = currentPageNum + direction;
+            
+            if (newPage < 1 || newPage > totalPages) return;
+            
+            // Hide current page
+            document.getElementById(`page${currentPageNum}`).classList.remove('active');
+            
+            // Show new page
+            currentPageNum = newPage;
+            document.getElementById(`page${currentPageNum}`).classList.add('active');
+            
+            // Update page indicator
+            document.getElementById('currentPage').textContent = currentPageNum;
+            
+            // Update button states
+            document.getElementById('prevBtn').disabled = currentPageNum === 1;
+            document.getElementById('nextBtn').disabled = currentPageNum === totalPages;
+            
+            // Initialize visualizations for the current page
+            setTimeout(() => {
+                if (currentPageNum === 1 && !document.getElementById('complex-plane').children.length) {
+                    initComplexPlane();
+                } else if (currentPageNum === 2 && !document.getElementById('conjugate-plane').children.length) {
+                    initConjugatePlane();
+                } else if (currentPageNum === 3 && !document.getElementById('modulus-visualization').children.length) {
+                    initModulusVisualization();
+                } else if (currentPageNum === 4 && !document.getElementById('vector-space').children.length) {
+                    initVectorSpace();
+                } else if (currentPageNum === 5 && !document.getElementById('basis-vectors').children.length) {
+                    initBasisVectors();
+                }
+            }, 100);
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('prevBtn').disabled = true;
+            document.getElementById('currentPage').textContent = currentPageNum;
+            document.getElementById('totalPages').textContent = totalPages;
+            
+            // Initialize first page visualization
+            setTimeout(() => {
+                initComplexPlane();
+            }, 100);
+        });
+
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            Object.keys(renderers).forEach(key => {
+                const container = renderers[key].domElement.parentElement;
+                if (container) {
+                    cameras[key].aspect = container.offsetWidth / container.offsetHeight;
+                    cameras[key].updateProjectionMatrix();
+                    renderers[key].setSize(container.offsetWidth, container.offsetHeight);
+                }
+            });
+        });
+
+        // Add keyboard navigation
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft' && currentPageNum > 1) {
+                changePage(-1);
+            } else if (event.key === 'ArrowRight' && currentPageNum < totalPages) {
+                changePage(1);
+            }
+        });
+    </script>
+</body>
+</html>

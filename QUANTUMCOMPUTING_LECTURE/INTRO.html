@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Computing Demo - 40 Minute Training</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 100%);
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .slide {
+            min-height: 100vh;
+            padding: 40px 0;
+            display: none;
+            animation: slideIn 0.6s ease-in-out;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-size: 3.5em;
+            margin-bottom: 30px;
+            background: linear-gradient(45deg, #00d4ff, #ff00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 20px rgba(0, 212, 255, 0.3); }
+            to { text-shadow: 0 0 30px rgba(255, 0, 255, 0.3); }
+        }
+
+        h2 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            color: #00d4ff;
+            text-align: center;
+        }
+
+        h3 {
+            font-size: 1.8em;
+            margin: 20px 0;
+            color: #ff6b6b;
+        }
+
+        .navigation {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            background: linear-gradient(45deg, #00d4ff, #0099cc);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 212, 255, 0.5);
+        }
+
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #00d4ff, #ff00ff);
+            transition: width 0.3s ease;
+            z-index: 1000;
+        }
+
+        .slide-counter {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .timer {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 16px;
+            color: #00d4ff;
+        }
+
+        .bit-demo {
+            display: flex;
+            justify-content: space-around;
+            margin: 40px 0;
+            flex-wrap: wrap;
+        }
+
+        .bit-container, .qubit-container {
+            text-align: center;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 20px;
+            min-width: 300px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .bit-container {
+            background: rgba(255, 107, 107, 0.2);
+            border: 2px solid #ff6b6b;
+        }
+
+        .qubit-container {
+            background: rgba(0, 212, 255, 0.2);
+            border: 2px solid #00d4ff;
+        }
+
+        .bit-visual, .qubit-visual {
+            width: 100px;
+            height: 100px;
+            margin: 20px auto;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            font-weight: bold;
+            transition: all 0.5s ease;
+        }
+
+        .bit-visual {
+            background: #ff6b6b;
+        }
+
+        .qubit-visual {
+            background: linear-gradient(45deg, #00d4ff, #ff00ff);
+            animation: rotate 3s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .superposition-demo {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+            border: 2px solid #00d4ff;
+        }
+
+        .probability-bars {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .prob-bar {
+            text-align: center;
+        }
+
+        .bar {
+            width: 60px;
+            height: 200px;
+            background: linear-gradient(to top, #ff6b6b, #00d4ff);
+            margin: 10px auto;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bar::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            animation: wave 2s ease-in-out infinite;
+        }
+
+        @keyframes wave {
+            0%, 100% { height: 30%; }
+            50% { height: 70%; }
+        }
+
+        .code-demo {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+            border: 2px solid #00d4ff;
+            font-family: 'Courier New', monospace;
+        }
+
+        .code-demo pre {
+            color: #00ff88;
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-x: auto;
+        }
+
+        .run-btn {
+            background: linear-gradient(45deg, #00ff88, #00cc66);
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 20px 0;
+            transition: all 0.3s ease;
+        }
+
+        .run-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0, 255, 136, 0.4);
+        }
+
+        .output {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #00ff88;
+            font-family: monospace;
+        }
+
+        .concept-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .concept-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .concept-card:hover {
+            border-color: #00d4ff;
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0, 212, 255, 0.3);
+        }
+
+        .roadmap {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            border-radius: 15px;
+            margin: 30px 0;
+        }
+
+        .roadmap-step {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border-left: 4px solid #00d4ff;
+        }
+
+        .step-number {
+            background: linear-gradient(45deg, #00d4ff, #ff00ff);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 20px;
+        }
+
+        .interactive-demo {
+            text-align: center;
+            padding: 40px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            margin: 30px 0;
+        }
+
+        .quantum-circuit {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .circuit-line {
+            height: 3px;
+            background: #00d4ff;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .gate {
+            position: absolute;
+            top: -15px;
+            width: 30px;
+            height: 30px;
+            background: #ff6b6b;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .measure-results {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .result {
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            border: 2px solid #00ff88;
+            min-width: 150px;
+            text-align: center;
+        }
+
+        .highlight {
+            background: linear-gradient(45deg, #ff6b6b, #ff00ff);
+            padding: 3px 8px;
+            border-radius: 5px;
+            color: white;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5em; }
+            h2 { font-size: 2em; }
+            .container { padding: 10px; }
+            .navigation { bottom: 20px; right: 20px; }
+            .nav-btn { padding: 10px 20px; font-size: 14px; }
+        }dddd
+    </style>
+</head>
+<body>
+    <div class="progress-bar" id="progressBar"></div>
+    <div class="slide-counter" id="slideCounter">1 / 9</div>
+    <div class="timer" id="timer">00:00 / 40:00</div>
+
+    <div class="container">
+        <!-- Slide 1: Title -->
+        <div class="slide active">
+            <h1>Quantum Computing</h1>
+            <div style="text-align: center; margin: 50px 0;">
+                <h2>A Journey into the Quantum World</h2>
+                <p style="font-size: 1.5em; margin: 30px 0; color: #cccccc;">
+                    Discover the revolutionary technology that's reshaping computation
+                </p>
+                <div style="margin: 50px 0;">
+                    <div class="qubit-visual" style="width: 150px; height: 150px; margin: 0 auto; font-size: 3em;">
+                        Q
+                    </div>
+                </div>
+                <p style="font-size: 1.2em; color: #00d4ff;">
+                    Duration: 40 Minutes | Interactive Demo Included
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 2: What is Quantum Computing -->
+        <div class="slide">
+            <h2>What is Quantum Computing?</h2>
+            <div class="concept-grid">
+                <div class="concept-card">
+                    <h3>Definition</h3>
+                    <p>A revolutionary paradigm of computation that harnesses <span class="highlight">quantum mechanics</span> instead of classical logic to process information.</p>
+                </div>
+                <div class="concept-card">
+                    <h3>Key Difference</h3>
+                    <p>While classical computers use definitive states (0 or 1), quantum computers use <span class="highlight">quantum states</span> that can exist in multiple possibilities simultaneously.</p>
+                </div>
+                <div class="concept-card">
+                    <h3>Revolutionary Impact</h3>
+                    <p>Quantum computers can solve certain problems <span class="highlight">exponentially faster</span> than the most powerful classical computers.</p>
+                </div>
+            </div>
+            <div style="text-align: center; margin: 40px 0;">
+                <p style="font-size: 1.3em; color: #00d4ff;">
+                    "Quantum computing is not just faster computing—it's fundamentally different computing"
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 3: Why Quantum Computing Matters -->
+        <div class="slide">
+            <h2>Why Does Quantum Computing Matter?</h2>
+            <div class="concept-grid">
+                <div class="concept-card">
+                    <h3>🔒 Cryptography</h3>
+                    <p>Breaking current encryption methods and creating quantum-safe security protocols</p>
+                </div>
+                <div class="concept-card">
+                    <h3>🧬 Drug Discovery</h3>
+                    <p>Simulating molecular interactions for faster pharmaceutical development</p>
+                </div>
+                <div class="concept-card">
+                    <h3>🤖 Artificial Intelligence</h3>
+                    <p>Accelerating machine learning algorithms and pattern recognition</p>
+                </div>
+                <div class="concept-card">
+                    <h3>📈 Financial Modeling</h3>
+                    <p>Optimizing portfolios and risk analysis in real-time</p>
+                </div>
+                <div class="concept-card">
+                    <h3>🌡️ Climate Modeling</h3>
+                    <p>Processing complex environmental data for better predictions</p>
+                </div>
+                <div class="concept-card">
+                    <h3>🚀 Space Exploration</h3>
+                    <p>Optimizing trajectories and analyzing astronomical data</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Classical Bits vs Quantum Qubits -->
+        <div class="slide">
+            <h2>Classical Bits vs Quantum Qubits</h2>
+            <div class="bit-demo">
+                <div class="bit-container">
+                    <h3>Classical Bit</h3>
+                    <div class="bit-visual" id="bitDemo">0</div>
+                    <p><strong>States:</strong> Either 0 OR 1</p>
+                    <p><strong>Certainty:</strong> Definitive state</p>
+                    <p><strong>Information:</strong> 1 bit = 1 piece of info</p>
+                    <button onclick="toggleBit()" class="nav-btn">Toggle Bit</button>
+                </div>
+                
+                <div class="qubit-container">
+                    <h3>Quantum Qubit</h3>
+                    <div class="qubit-visual">|ψ⟩</div>
+                    <p><strong>States:</strong> α|0⟩ + β|1⟩ (superposition)</p>
+                    <p><strong>Certainty:</strong> Probabilistic</p>
+                    <p><strong>Information:</strong> Infinite possibilities</p>
+                    <div style="margin: 20px 0;">
+                        <div style="font-size: 0.9em;">
+                            |ψ⟩ = α|0⟩ + β|1⟩<br>
+                            where |α|² + |β|² = 1
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin: 40px 0;">
+                <h3 style="color: #00ff88;">The Power Difference</h3>
+                <p style="font-size: 1.2em;">
+                    3 classical bits: 8 possible states (one at a time)<br>
+                    3 qubits: <span class="highlight">All 8 states simultaneously</span>
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 5: Quantum Superposition -->
+        <div class="slide">
+            <h2>Quantum Superposition</h2>
+            <div class="superposition-demo">
+                <h3 style="text-align: center; color: #00d4ff;">The Quantum Advantage</h3>
+                <div class="probability-bars">
+                    <div class="prob-bar">
+                        <div class="bar"></div>
+                        <p>|0⟩ State<br>Probability: ~50%</p>
+                    </div>
+                    <div class="prob-bar">
+                        <div class="bar"></div>
+                        <p>|1⟩ State<br>Probability: ~50%</p>
+                    </div>
+                </div>
+                <p style="text-align: center; font-size: 1.1em; margin: 30px 0;">
+                    Before measurement: <span class="highlight">Both states exist simultaneously</span><br>
+                    After measurement: Collapses to either |0⟩ or |1⟩
+                </p>
+            </div>
+            
+            <div class="concept-grid">
+                <div class="concept-card">
+                    <h3>🌊 Wave Function</h3>
+                    <p>Describes all possible states of a quantum system before measurement</p>
+                </div>
+                <div class="concept-card">
+                    <h3>📊 Probability Amplitudes</h3>
+                    <p>Complex numbers (α, β) that determine measurement probabilities</p>
+                </div>
+                <div class="concept-card">
+                    <h3>💥 Measurement Collapse</h3>
+                    <p>The act of measurement forces the qubit into a definite state</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Hands-On Coding Demo -->
+        <div class="slide">
+            <h2>Live Coding Demo: Creating Superposition</h2>
+            <div class="code-demo">
+                <h3 style="color: #00ff88; margin-bottom: 20px;">Qiskit Implementation</h3>
+                <pre><code># Import necessary libraries
+from qiskit import QuantumCircuit, Aer, execute
+
+# Create a quantum circuit with 1 qubit and 1 classical bit
+qc = QuantumCircuit(1, 1)
+
+# Apply Hadamard gate to create superposition
+qc.h(0)  # H-gate puts qubit in |+⟩ = (|0⟩ + |1⟩)/√2
+
+# Measure the qubit
+qc.measure(0, 0)
+
+# Run simulation
+backend = Aer.get_backend('qasm_simulator')
+job = execute(qc, backend, shots=1000)
+result = job.result()
+counts = result.get_counts()
+
+print("Measurement results:", counts)
+# Expected: ~500 counts of '0' and ~500 counts of '1'</code></pre>
+                
+                <button onclick="runQuantumDemo()" class="run-btn">🚀 Run Quantum Simulation</button>
+                
+                <div class="output" id="quantumOutput" style="display: none;">
+                    <h4 style="color: #00ff88;">Simulation Results:</h4>
+                    <div id="results"></div>
+                </div>
+            </div>
+
+            <div class="quantum-circuit">
+                <h3 style="color: #00d4ff;">Visual Circuit Representation</h3>
+                <div style="margin: 30px 0; position: relative;">
+                    <div class="circuit-line">
+                        <div class="gate" style="left: 20%;">H</div>
+                        <div class="gate" style="left: 70%; background: #00ff88;">M</div>
+                    </div>
+                    <div style="position: absolute; left: 0; top: -25px;">|0⟩</div>
+                    <div style="position: absolute; right: 0; top: -25px;">Classical Bit</div>
+                </div>
+                <p style="margin-top: 40px;">H = Hadamard Gate (Creates Superposition) | M = Measurement</p>
+            </div>
+        </div>
+
+        <!-- Slide 7: Understanding Results -->
+        <div class="slide">
+            <h2>Understanding Quantum Measurement Results</h2>
+            
+            <div class="interactive-demo">
+                <h3 style="color: #00d4ff;">What the Results Tell Us</h3>
+                <div class="measure-results">
+                    <div class="result">
+                        <h4 style="color: #ff6b6b;">State |0⟩</h4>
+                        <div style="font-size: 2em; margin: 15px 0;" id="count0">~500</div>
+                        <p>Measurements</p>
+                    </div>
+                    <div class="result">
+                        <h4 style="color: #00d4ff;">State |1⟩</h4>
+                        <div style="font-size: 2em; margin: 15px 0;" id="count1">~500</div>
+                        <p>Measurements</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="concept-grid">
+                <div class="concept-card">
+                    <h3>🎯 50/50 Distribution</h3>
+                    <p>Perfect superposition gives equal probability of measuring 0 or 1</p>
+                </div>
+                <div class="concept-card">
+                    <h3>🎲 Quantum Randomness</h3>
+                    <p>This randomness is fundamental to quantum mechanics, not just lack of knowledge</p>
+                </div>
+                <div class="concept-card">
+                    <h3>🔬 Proof of Superposition</h3>
+                    <p>Multiple measurements prove the qubit was in both states before measurement</p>
+                </div>
+                <div class="concept-card">
+                    <h3>🌊 Wave Function Collapse</h3>
+                    <p>Each measurement destroys the superposition and gives a definite result</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Discussion & Q&A -->
+        <div class="slide">
+            <h2>Discussion & Key Takeaways</h2>
+            
+            <div style="text-align: center; margin: 40px 0;">
+                <h3 style="color: #00ff88;">Reflection Questions</h3>
+            </div>
+            
+            <div class="concept-grid">
+                <div class="concept-card">
+                    <h3>🤔 Conceptual Understanding</h3>
+                    <ul style="text-align: left; margin: 15px 0;">
+                        <li>Does quantum superposition make intuitive sense?</li>
+                        <li>How is quantum randomness different from classical randomness?</li>
+                        <li>What applications excite you most?</li>
+                    </ul>
+                </div>
+                <div class="concept-card">
+                    <h3>🧮 Mathematical Readiness</h3>
+                    <ul style="text-align: left; margin: 15px 0;">
+                        <li>Comfortable with complex numbers?</li>
+                        <li>Linear algebra background?</li>
+                        <li>Probability theory familiarity?</li>
+                    </ul>
+                </div>
+                <div class="concept-card">
+                    <h3>🎯 Learning Goals</h3>
+                    <ul style="text-align: left; margin: 15px 0;">
+                        <li>Theoretical understanding vs practical coding?</li>
+                        <li>Specific industries of interest?</li>
+                        <li>Timeline for learning objectives?</li>
+                    </ul>
+                </div>
+                <div class="concept-card">
+                    <h3>💡 Next Steps</h3>
+                    <ul style="text-align: left; margin: 15px 0;">
+                        <li>Practice with quantum simulators</li>
+                        <li>Study quantum gates and circuits</li>
+                        <li>Explore quantum algorithms</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Program Roadmap -->
+        <div class="slide">
+            <h2>Complete Training Program Roadmap</h2>
+            <div class="roadmap">
+                <div class="roadmap-step">
+                    <div class="step-number">1</div>
+                    <div>
+                        <h3 style="color: #ff6b6b;">Foundation</h3>
+                        <p>Quantum mechanics principles, complex numbers, vectors, matrices, and probability theory</p>
+                    </div>
+                </div>
+                <div class="roadmap-step">
+                    <div class="step-number">2</div>
+                    <div>
+                        <h3 style="color: #00d4ff;">Quantum Circuits & Gates</h3>
+                        <p>Pauli gates (X,Y,Z), Hadamard, CNOT, rotation gates, and unitary operations</p>
+                    </div>
+                </div>
+                <div class="roadmap-step">
+                    <div class="step-number">3</div>
+                    <div>
+                        <h3 style="color: #00ff88;">Quantum Algorithms</h3>
+                        <p>Deutsch-Jozsa, Grover's search, Shor's factoring, Quantum Fourier Transform</p>
+                    </div>
+                </div>
+                <div class="roadmap-step">
+                    <div class="step-number">4</div>
+                    <div>
+                        <h3 style="color: #ff00ff;">Quantum Applications</h3>
+                        <p>Quantum ML, optimization, cryptography, chemistry simulations</p>
+                    </div>
+                </div>
+                <div class="roadmap-step">
+                    <div class="step-number">5</div>
+                    <div>
+                        <h3 style="color: #ffaa00;">Hands-On Tools</h3>
+                        <p>Qiskit, Cirq, IBM Quantum Experience, Google Quantum AI</p>
+                    </div>
+                </div>
+                <div class="roadmap-step">
+                    <div class="step-number">6</div>
+                    <div>
+                        <h3 style="color: #aa00ff;">Capstone Project</h3>
+                        <p>Real-world quantum computing project with practical applications</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin: 40px 0;">
+                <h3 style="color: #00d4ff;">Ready to Start Your Quantum Journey? 🚀</h3>
+                <p style="font-size: 1.2em; margin: 20px 0;">
+                    The future of computing is quantum—and it starts with understanding the fundamentals.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="navigation">
+        <button class="nav-btn" onclick="previousSlide()">← Previous</button>
+        <button class="nav-btn" onclick="nextSlide()">Next →</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let startTime = Date.now();
+        const totalDuration = 40 * 60 * 1000; // 40 minutes in milliseconds
+
+        // Initialize
+        updateSlideCounter();
+        updateProgressBar();
+        startTimer();
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            updateSlideCounter();
+            updateProgressBar();
+        }
+
+        function nextSlide() {
+            showSlide(currentSlide + 1);
+        }
+
+        function previousSlide() {
+            showSlide(currentSlide - 1);
+        }
+
+        function updateSlideCounter() {
+            document.getElementById('slideCounter').textContent = `${currentSlide + 1} / ${totalSlides}`;
+        }
+
+        function updateProgressBar() {
+            const progress = ((currentSlide + 1) / totalSlides) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+        }
+
+        function startTimer() {
+            setInterval(() => {
+                const elapsed = Date.now() - startTime;
+                const elapsedMinutes = Math.floor(elapsed / 60000);
+                const elapsedSeconds = Math.floor((elapsed % 60000) / 1000);
+                const totalMinutes = Math.floor(totalDuration / 60000);
+                const totalSeconds = Math.floor((totalDuration % 60000) / 1000);
+                
+                document.getElementById('timer').textContent = 
+                    `${elapsedMinutes.toString().padStart(2, '0')}:${elapsedSeconds.toString().padStart(2, '0')} / ${totalMinutes}:${totalSeconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        // Interactive Functions
+        function toggleBit() {
+            const bitDemo = document.getElementById('bitDemo');
+            bitDemo.textContent = bitDemo.textContent === '0' ? '1' : '0';
+            bitDemo.style.background = bitDemo.textContent === '0' ? '#ff6b6b' : '#00ff88';
+        }
+
+        function runQuantumDemo() {
+            const output = document.getElementById('quantumOutput');
+            const results = document.getElementById('results');
+            
+            // Simulate quantum measurement results
+            const shots = 1000;
+            let count0 = 0;
+            let count1 = 0;
+            
+            // Simulate quantum randomness
+            for (let i = 0; i < shots; i++) {
+                if (Math.random() < 0.5) {
+                    count0++;
+                } else {
+                    count1++;
+                }
+            }
+            
+            // Add some realistic variation
+            const variation = Math.floor(Math.random() * 40 - 20);
+            count0 += variation;
+            count1 -= variation;
+            
+            results.innerHTML = `
+                <div style="margin: 15px 0;">
+                    <strong>Quantum Circuit Execution Complete!</strong><br>
+                    Backend: qasm_simulator<br>
+                    Shots: ${shots}<br><br>
+                    
+                    <div style="background: rgba(0,0,0,0.5); padding: 15px; border-radius: 8px; font-family: monospace;">
+                        Measurement Results:<br>
+                        {'0': ${count0}, '1': ${count1}}<br><br>
+                        
+                        Probabilities:<br>
+                        |0⟩: ${(count0/shots*100).toFixed(1)}%<br>
+                        |1⟩: ${(count1/shots*100).toFixed(1)}%
+                    </div><br>
+                    
+                    <div style="color: #00ff88;">
+                        ✅ Superposition confirmed! Near 50/50 distribution proves the qubit was in both states simultaneously before measurement.
+                    </div>
+                </div>
+            `;
+            
+            // Update the visual results
+            document.getElementById('count0').textContent = count0;
+            document.getElementById('count1').textContent = count1;
+            
+            output.style.display = 'block';
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                previousSlide();
+            }
+        });
+
+        // Auto-advance slides based on estimated speaking time (optional)
+        const slideTimings = [180, 300, 240, 360, 300, 480, 240, 300, 240]; // seconds per slide
+        let autoAdvance = false;
+
+        function enableAutoAdvance() {
+            if (autoAdvance) return;
+            autoAdvance = true;
+            
+            let slideStartTime = Date.now();
+            setInterval(() => {
+                const elapsed = (Date.now() - slideStartTime) / 1000;
+                if (elapsed >= slideTimings[currentSlide] && currentSlide < totalSlides - 1) {
+                    nextSlide();
+                    slideStartTime = Date.now();
+                }
+            }, 1000);
+        }
+
+        // Add visual enhancements
+        function addParticleEffect() {
+            const container = document.querySelector('.container');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.style.cssText = `
+                    position: fixed;
+                    width: 2px;
+                    height: 2px;
+                    background: #00d4ff;
+                    border-radius: 50%;
+                    pointer-events: none;
+                    opacity: 0.7;
+                    animation: float ${Math.random() * 6 + 4}s linear infinite;
+                    left: ${Math.random() * 100}vw;
+                    animation-delay: ${Math.random() * 4}s;
+                `;
+                document.body.appendChild(particle);
+            }
+        }
+
+        // Add floating particle animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes float {
+                0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+                10% { opacity: 0.7; }
+                90% { opacity: 0.7; }
+                100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize particle effect
+        addParticleEffect();
+
+        // Add presentation mode toggle
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        // Add fullscreen button
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.innerHTML = '⛶';
+        fullscreenBtn.className = 'nav-btn';
+        fullscreenBtn.onclick = toggleFullscreen;
+        fullscreenBtn.style.position = 'fixed';
+        fullscreenBtn.style.top = '20px';
+        fullscreenBtn.style.left = '50%';
+        fullscreenBtn.style.transform = 'translateX(-50%)';
+        fullscreenBtn.title = 'Toggle Fullscreen';
+        document.body.appendChild(fullscreenBtn);
+
+        console.log('Quantum Computing Demo Ready! 🚀');
+        console.log('Use arrow keys or buttons to navigate');
+        console.log('Press F11 or click ⛶ for fullscreen mode');
+    </script>
+</body>
+</html>

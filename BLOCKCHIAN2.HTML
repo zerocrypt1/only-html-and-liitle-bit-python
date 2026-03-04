@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Blockchain Security Demo</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+            color: #00ff88;
+        }
+        
+        #container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+        
+        #controls {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #00ff88;
+            max-width: 300px;
+        }
+        
+        button {
+            background: linear-gradient(45deg, #ff4757, #ff6b7a);
+            border: none;
+            color: white;
+            padding: 10px 15px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 71, 87, 0.4);
+        }
+        
+        .attack-btn {
+            background: linear-gradient(45deg, #ff4757, #ff3742);
+        }
+        
+        .defend-btn {
+            background: linear-gradient(45deg, #00ff88, #00d875);
+        }
+        
+        #info {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #00ff88;
+            z-index: 100;
+        }
+        
+        .hash {
+            color: #ffa726;
+            font-weight: bold;
+        }
+        
+        .status {
+            color: #00ff88;
+            font-weight: bold;
+        }
+        
+        .attack {
+            color: #ff4757;
+            font-weight: bold;
+        }
+        
+        h3 {
+            color: #00ff88;
+            margin-top: 0;
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <div id="controls">
+            <h3>🔐 Blockchain Security Demo</h3>
+            <button class="attack-btn" onclick="attemptBlockTampering()">🔨 Attempt Block Tampering</button>
+            <button class="attack-btn" onclick="simulate51Attack()">⚡ Simulate 51% Attack</button>
+            <button class="attack-btn" onclick="simulateDoubleSpend()">💰 Double Spend Attack</button>
+            <button class="attack-btn" onclick="simulateSybilAttack()">👥 Sybil Attack</button>
+            <button class="defend-btn" onclick="resetBlockchain()">🛡️ Reset Blockchain</button>
+            <button class="defend-btn" onclick="addNewBlock()">➕ Add Valid Block</button>
+        </div>
+        
+        <div id="info">
+            <h3>🔍 Security Analysis</h3>
+            <div id="status">Blockchain Status: <span class="status">SECURE</span></div>
+            <div id="explanation">Click the attack buttons to see different blockchain vulnerabilities in action!</div>
+        </div>
+    </div>
+
+    <script>
+        // Three.js setup
+        let scene, camera, renderer;
+        let blocks = [];
+        let attackEffects = [];
+        let animationId;
+        
+        // Blockchain data
+        let blockchain = [
+            { id: 0, data: "Genesis Block", hash: "000a1b2c3d", prevHash: "0000000000", nonce: 0, valid: true },
+            { id: 1, data: "Transaction: A->B 5 BTC", hash: "000b2c3d4e", prevHash: "000a1b2c3d", nonce: 12847, valid: true },
+            { id: 2, data: "Transaction: B->C 3 BTC", hash: "000c3d4e5f", prevHash: "000b2c3d4e", nonce: 45632, valid: true },
+            { id: 3, data: "Transaction: A->D 2 BTC", hash: "000d4e5f6a", prevHash: "000c3d4e5f", nonce: 78901, valid: true }
+        ];
+        
+        function init() {
+            // Scene setup
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0f0f23);
+            
+            // Camera
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 5, 10);
+            camera.lookAt(0, 0, 0);
+            
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            document.getElementById('container').appendChild(renderer.domElement);
+            
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0x404040, 0.3);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0x00ff88, 1);
+            directionalLight.position.set(10, 10, 5);
+            directionalLight.castShadow = true;
+            scene.add(directionalLight);
+            
+            // Create blockchain visualization
+            createBlockchain();
+            
+            // Animation loop
+            animate();
+        }
+        
+        function createBlockchain() {
+            blocks.forEach(block => scene.remove(block));
+            blocks = [];
+            
+            blockchain.forEach((blockData, index) => {
+                const block = createBlock(blockData, index);
+                blocks.push(block);
+                scene.add(block);
+            });
+            
+            // Add connecting chains
+            for (let i = 0; i < blocks.length - 1; i++) {
+                const chain = createChain(i, i + 1);
+                scene.add(chain);
+            }
+        }
+        
+        function createBlock(blockData, index) {
+            const group = new THREE.Group();
+            
+            // Block geometry
+            const geometry = new THREE.BoxGeometry(2, 1.5, 1.5);
+            const material = new THREE.MeshLambertMaterial({ 
+                color: blockData.valid ? 0x00ff88 : 0xff4757,
+                transparent: true,
+                opacity: 0.8
+            });
+            
+            const blockMesh = new THREE.Mesh(geometry, material);
+            blockMesh.castShadow = true;
+            blockMesh.receiveShadow = true;
+            
+            // Position blocks in a chain
+            group.position.x = index * 4 - (blockchain.length - 1) * 2;
+            group.position.y = 0;
+            
+            // Add block ID text (simplified as a small cube for WebGL compatibility)
+            const textGeometry = new THREE.SphereGeometry(0.2, 8, 8);
+            const textMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
+            const textMesh = new THREE.Mesh(textGeometry, textMaterial);
+            textMesh.position.y = 1;
+            
+            group.add(blockMesh);
+            group.add(textMesh);
+            group.userData = blockData;
+            
+            return group;
+        }
+        
+        function createChain(fromIndex, toIndex) {
+            const geometry = new THREE.CylinderGeometry(0.05, 0.05, 2, 8);
+            const material = new THREE.MeshBasicMaterial({ color: 0x00ff88 });
+            const chain = new THREE.Mesh(geometry, material);
+            
+            const fromPos = blocks[fromIndex].position;
+            const toPos = blocks[toIndex].position;
+            
+            chain.position.set(
+                (fromPos.x + toPos.x) / 2,
+                0,
+                0
+            );
+            chain.rotation.z = Math.PI / 2;
+            
+            return chain;
+        }
+        
+        function animate() {
+            animationId = requestAnimationFrame(animate);
+            
+            // Rotate blocks slightly
+            blocks.forEach((block, index) => {
+                block.rotation.y += 0.005;
+                if (!block.userData.valid) {
+                    block.rotation.x += 0.02;
+                    block.position.y = Math.sin(Date.now() * 0.01 + index) * 0.2;
+                }
+            });
+            
+            // Animate attack effects
+            attackEffects.forEach((effect, index) => {
+                effect.material.opacity -= 0.02;
+                effect.scale.multiplyScalar(1.02);
+                if (effect.material.opacity <= 0) {
+                    scene.remove(effect);
+                    attackEffects.splice(index, 1);
+                }
+            });
+            
+            renderer.render(scene, camera);
+        }
+        
+        function createAttackEffect(position, color) {
+            const geometry = new THREE.SphereGeometry(0.5, 16, 16);
+            const material = new THREE.MeshBasicMaterial({ 
+                color: color, 
+                transparent: true, 
+                opacity: 0.8 
+            });
+            const effect = new THREE.Mesh(geometry, material);
+            effect.position.copy(position);
+            scene.add(effect);
+            attackEffects.push(effect);
+        }
+        
+        // Attack simulations
+        function attemptBlockTampering() {
+            const targetBlock = 2;
+            const block = blocks[targetBlock];
+            
+            updateStatus("ATTACK DETECTED", "Attempting to tamper with Block #" + targetBlock);
+            updateExplanation(`
+                🔨 <span class="attack">BLOCK TAMPERING ATTEMPT</span><br><br>
+                <strong>What's happening:</strong><br>
+                • Attacker tries to change transaction data in Block #${targetBlock}<br>
+                • Original: "${blockchain[targetBlock].data}"<br>
+                • Attempted change: "Transaction: B->C 100 BTC" (inflated amount)<br><br>
+                
+                <strong>Why this fails:</strong><br>
+                • Changing data changes the block's hash from <span class="hash">${blockchain[targetBlock].hash}</span><br>
+                • New hash doesn't start with required zeros (proof of work)<br>
+                • Next block's previousHash field no longer matches<br>
+                • Network rejects the invalid chain<br><br>
+                
+                <strong>Result:</strong> <span class="status">ATTACK FAILED - Block integrity maintained!</span>
+            `);
+            
+            // Visual effect
+            createAttackEffect(block.position, 0xff4757);
+            
+            // Temporarily show tampered state
+            setTimeout(() => {
+                block.material = new THREE.MeshLambertMaterial({ 
+                    color: 0xff4757, 
+                    transparent: true, 
+                    opacity: 0.8 
+                });
+                blockchain[targetBlock].valid = false;
+                
+                setTimeout(() => {
+                    block.material = new THREE.MeshLambertMaterial({ 
+                        color: 0x00ff88, 
+                        transparent: true, 
+                        opacity: 0.8 
+                    });
+                    blockchain[targetBlock].valid = true;
+                    updateStatus("SECURE", "Network rejected tampered block");
+                }, 3000);
+            }, 1000);
+        }
+        
+        function simulate51Attack() {
+            updateStatus("CRITICAL ALERT", "51% Attack in Progress!");
+            updateExplanation(`
+                ⚡ <span class="attack">51% ATTACK (MOST DANGEROUS)</span><br><br>
+                <strong>What's happening:</strong><br>
+                • Malicious miners control 51%+ of network hash power<br>
+                • They can mine blocks faster than honest miners<br>
+                • Can create a longer, alternative chain<br><br>
+                
+                <strong>Attack capabilities:</strong><br>
+                • Double-spending their own transactions<br>
+                • Preventing transactions from being confirmed<br>
+                • Reversing recent transactions<br><br>
+                
+                <strong>Real example:</strong> Ethereum Classic suffered multiple 51% attacks in 2020<br><br>
+                
+                <strong>Why individual blocks still can't be "hacked":</strong><br>
+                • Cryptographic hashes remain unbreakable<br>
+                • Attack works by creating NEW valid blocks, not breaking existing ones<br>
+                • Each block's integrity is still mathematically sound
+            `);
+            
+            // Create visual effect of network takeover
+            blocks.forEach((block, index) => {
+                setTimeout(() => {
+                    createAttackEffect(block.position, 0xff6b47);
+                    if (index > 0) {
+                        block.material = new THREE.MeshLambertMaterial({ 
+                            color: 0xff6b47, 
+                            transparent: true, 
+                            opacity: 0.8 
+                        });
+                    }
+                }, index * 500);
+            });
+            
+            setTimeout(() => {
+                blocks.forEach(block => {
+                    if (block.position.x > -6) {
+                        block.material = new THREE.MeshLambertMaterial({ 
+                            color: 0x00ff88, 
+                            transparent: true, 
+                            opacity: 0.8 
+                        });
+                    }
+                });
+                updateStatus("RECOVERED", "Network hashpower rebalanced");
+            }, 5000);
+        }
+        
+        function simulateDoubleSpend() {
+            updateStatus("FRAUD ALERT", "Double Spend Attack Detected!");
+            updateExplanation(`
+                💰 <span class="attack">DOUBLE SPEND ATTACK</span><br><br>
+                <strong>The attack:</strong><br>
+                • Attacker sends 5 BTC to merchant (Transaction A)<br>
+                • Merchant ships goods after 1 confirmation<br>
+                • Attacker secretly mines alternative chain with different transaction<br>
+                • Releases longer chain, reversing the original payment<br><br>
+                
+                <strong>Real example:</strong> Bitcoin Gold lost $18M to double-spend attacks in 2020<br><br>
+                
+                <strong>Defense mechanisms:</strong><br>
+                • Wait for multiple confirmations (6+ for Bitcoin)<br>
+                • Monitor for chain reorganizations<br>
+                • Use payment processors with fraud detection<br><br>
+                
+                <strong>Note:</strong> This doesn't "hack" blocks - it creates competing valid blocks
+            `);
+            
+            // Show conflicting transactions
+            const block1 = blocks[1];
+            const block2 = blocks[2];
+            
+            createAttackEffect(block1.position, 0xffa726);
+            createAttackEffect(block2.position, 0xffa726);
+            
+            setTimeout(() => {
+                updateStatus("TRANSACTION REVERSED", "Merchant lost goods and payment");
+            }, 3000);
+        }
+        
+        function simulateSybilAttack() {
+            updateStatus("NETWORK INFILTRATION", "Sybil Attack in Progress");
+            updateExplanation(`
+                👥 <span class="attack">SYBIL ATTACK</span><br><br>
+                <strong>The attack:</strong><br>
+                • Attacker creates many fake network identities<br>
+                • Surrounds target node with malicious peers<br>
+                • Controls information flow to/from target<br><br>
+                
+                <strong>Attack goals:</strong><br>
+                • Eclipse attacks (isolate nodes)<br>
+                • Manipulate transaction propagation<br>
+                • Gather intelligence on network topology<br><br>
+                
+                <strong>Real impact:</strong><br>
+                • Can facilitate other attacks (51%, double-spend)<br>
+                • Doesn't directly break cryptography<br>
+                • Exploits network layer, not blockchain math<br><br>
+                
+                <strong>Defenses:</strong><br>
+                • Proof of Work/Stake requirements<br>
+                • Reputation systems<br>
+                • Network topology diversity
+            `);
+            
+            // Create swarm effect around blocks
+            blocks.forEach((block, index) => {
+                for (let i = 0; i < 5; i++) {
+                    setTimeout(() => {
+                        const pos = block.position.clone();
+                        pos.x += (Math.random() - 0.5) * 4;
+                        pos.y += (Math.random() - 0.5) * 2;
+                        pos.z += (Math.random() - 0.5) * 4;
+                        createAttackEffect(pos, 0x9c27b0);
+                    }, i * 200 + index * 100);
+                }
+            });
+        }
+        
+        function resetBlockchain() {
+            // Reset all blocks to valid state
+            blockchain.forEach(block => block.valid = true);
+            blocks.forEach(block => {
+                block.material = new THREE.MeshLambertMaterial({ 
+                    color: 0x00ff88, 
+                    transparent: true, 
+                    opacity: 0.8 
+                });
+                block.position.y = 0;
+                block.rotation.x = 0;
+            });
+            
+            updateStatus("SECURE", "Blockchain restored to valid state");
+            updateExplanation("🛡️ All blocks verified and secured. The blockchain is operating normally.");
+        }
+        
+        function addNewBlock() {
+            const newBlock = {
+                id: blockchain.length,
+                data: `Transaction: User${blockchain.length} payment`,
+                hash: `000${Math.random().toString(16).substr(2, 6)}`,
+                prevHash: blockchain[blockchain.length - 1].hash,
+                nonce: Math.floor(Math.random() * 100000),
+                valid: true
+            };
+            
+            blockchain.push(newBlock);
+            
+            const block = createBlock(newBlock, blockchain.length - 1);
+            blocks.push(block);
+            scene.add(block);
+            
+            // Add new chain connection
+            if (blockchain.length > 1) {
+                const chain = createChain(blockchain.length - 2, blockchain.length - 1);
+                scene.add(chain);
+            }
+            
+            updateStatus("BLOCK MINED", `New block #${newBlock.id} added to chain`);
+            updateExplanation(`✅ Block successfully mined with hash: <span class="hash">${newBlock.hash}</span>`);
+        }
+        
+        function updateStatus(status, message) {
+            document.getElementById('status').innerHTML = 
+                `Blockchain Status: <span class="${status.includes('ATTACK') || status.includes('ALERT') ? 'attack' : 'status'}">${status}</span>`;
+        }
+        
+        function updateExplanation(text) {
+            document.getElementById('explanation').innerHTML = text;
+        }
+        
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+        
+        // Initialize the demo
+        init();
+    </script>
+</body>
+</html>

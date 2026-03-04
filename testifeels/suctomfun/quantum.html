@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Realm Monitoring Interface</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Orbitron', 'Courier New', monospace;
+            background: #000;
+            color: #e0e0e0; /* Softer white */
+            overflow: hidden;
+            cursor: crosshair;
+        }
+        
+        .universe {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            /* Deeper, more subtle gradient */
+            background: radial-gradient(circle at 30% 40%, #0d001a, #000000, #000020);
+            animation: cosmicPulse 12s ease-in-out infinite alternate; /* Slower pulse */
+        }
+        
+        @keyframes cosmicPulse {
+            0%, 100% { filter: hue-rotate(0deg) brightness(1); }
+            50% { filter: hue-rotate(30deg) brightness(1.1); } /* Less aggressive hue shift */
+        }
+        
+        .quantum-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            perspective: 1000px;
+        }
+        
+        .hud {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .hud-panel {
+            background: rgba(0, 0, 0, 0.7); /* More translucent */
+            border: 1px solid rgba(255, 51, 102, 0.5); /* Softer border */
+            border-radius: 10px; /* Slightly less rounded */
+            padding: 15px;
+            backdrop-filter: blur(8px); /* Slightly less blur */
+            box-shadow: 0 0 15px rgba(255, 51, 102, 0.2); /* Softer shadow */
+            animation: none; /* Remove hudGlow for realism */
+        }
+        
+        .title {
+            font-size: 1.8em;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff3366, #33ccff, #cc33ff, #ffcc33);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: titleShimmer 4s ease-in-out infinite; /* Slower shimmer */
+        }
+        
+        @keyframes titleShimmer {
+            0%, 100% { filter: brightness(1) drop-shadow(0 0 5px rgba(255, 51, 102, 0.3)); }
+            50% { filter: brightness(1.2) drop-shadow(0 0 10px rgba(51, 204, 255, 0.5)); } /* Softer glow */
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #66ccff; /* Brighter blue for values */
+            text-shadow: 0 0 8px currentColor; /* Softer shadow */
+        }
+        
+        .stat-label {
+            font-size: 0.8em;
+            color: #a0a0a0; /* Softer grey */
+            margin-top: 2px;
+        }
+        
+        .controls {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 1000;
+        }
+        
+        .control-btn {
+            background: rgba(255, 51, 102, 0.3); /* Translucent background */
+            border: 1px solid rgba(255, 51, 102, 0.7); /* Defined border */
+            padding: 12px 20px; /* Slightly smaller padding */
+            border-radius: 8px; /* Square-ish rounded corners */
+            color: white;
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 13px; /* Slightly smaller font */
+            box-shadow: 0 2px 8px rgba(255, 51, 102, 0.2); /* More subtle shadow */
+            transition: all 0.2s ease-out; /* Faster, smoother transition */
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(5px);
+        }
+        
+        .control-btn::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.15), transparent); /* Less intense shine */
+            transform: rotate(45deg);
+            transition: all 0.4s; /* Faster transition */
+            opacity: 0;
+        }
+        
+        .control-btn:hover::before {
+            animation: buttonShine 0.4s ease; /* Faster animation */
+        }
+        
+        .control-btn:hover {
+            transform: translateY(-2px) scale(1.02); /* More subtle hover effect */
+            box-shadow: 0 5px 15px rgba(255, 51, 102, 0.4);
+            background: rgba(255, 51, 102, 0.5); /* Slightly more opaque on hover */
+        }
+        
+        @keyframes buttonShine {
+            0% { opacity: 0; transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            50% { opacity: 1; }
+            100% { opacity: 0; transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+        
+        .quantum-particle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: quantumFloat 6s linear infinite;
+        }
+        
+        .quark {
+            width: 3px;
+            height: 3px;
+            background: radial-gradient(circle, #ff5588, #dd0033); /* Slightly warmer red */
+            box-shadow: 0 0 8px #ff5588;
+            animation-duration: 4s;
+        }
+        
+        .electron {
+            width: 8px;
+            height: 8px;
+            background: radial-gradient(circle, #66ccff, #0088dd); /* Slightly brighter blue */
+            box-shadow: 0 0 12px #66ccff;
+            animation-duration: 5s;
+        }
+        
+        .neutron {
+            width: 12px;
+            height: 12px;
+            background: radial-gradient(circle, #dd66ff, #9900bb); /* Slightly brighter purple */
+            box-shadow: 0 0 16px #dd66ff;
+            animation-duration: 7s;
+        }
+        
+        .quantum-block {
+            width: 25px;
+            height: 25px;
+            background: linear-gradient(45deg, #ffdd66, #ff9933); /* Brighter yellow/orange */
+            box-shadow: 0 0 20px #ffdd66;
+            animation-duration: 8s;
+            border-radius: 20%;
+        }
+
+        .photon {
+            width: 5px;
+            height: 5px;
+            background: radial-gradient(circle, #ffffcc, #ffff00); /* Lighter yellow */
+            box-shadow: 0 0 10px #ffff00;
+            animation-duration: 3s;
+            animation-timing-function: cubic-bezier(0.8, 0.2, 0.2, 0.8);
+            animation-name: quantumPhoton;
+        }
+
+        @keyframes quantumPhoton {
+            0% { transform: translate3d(-50px, 100vh, 0) rotateY(0deg) scale(0.7); opacity: 0; }
+            10% { opacity: 1; }
+            50% { transform: translate3d(50vw, 50vh, 200px) rotateY(180deg) scale(1.2); opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translate3d(calc(100vw + 50px), -50px, 0) rotateY(360deg) scale(0.7); opacity: 0; }
+        }
+        
+        @keyframes quantumFloat {
+            0% {
+                transform: translate3d(-100px, 100vh, 0px) rotate(0deg) scale(0.5);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            50% {
+                transform: translate3d(calc(50vw + (var(--rand-x) * 200px)), calc(50vh + (var(--rand-y) * 200px)), calc(var(--rand-z) * 100px)) rotate(calc(var(--rand-rot) * 360deg)) scale(1);
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translate3d(calc(100vw + 100px), -100px, 0px) rotate(360deg) scale(0.8);
+                opacity: 0;
+            }
+        }
+        
+        .wave-field {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: repeating-conic-gradient(
+                from 0deg at 50% 50%,
+                transparent 0deg,
+                rgba(51, 204, 255, 0.08) 2deg, /* More subtle opacity */
+                transparent 4deg,
+                transparent 8deg
+            );
+            animation: waveRotation 30s linear infinite; /* Slower rotation */
+        }
+        
+        @keyframes waveRotation {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .quantum-entanglement {
+            position: absolute;
+            width: 2px;
+            height: 100px;
+            background: linear-gradient(0deg, 
+                rgba(255, 85, 136, 0) 0%, /* Warmer red */
+                rgba(255, 85, 136, 0.8) 50%,
+                rgba(255, 85, 136, 0) 100%
+            );
+            animation: entanglementPulse 1.8s ease-in-out infinite, entanglementFlow 2.5s linear infinite; /* Slower, smoother */
+        }
+        
+        @keyframes entanglementPulse {
+            0%, 100% { opacity: 0.2; transform: scaleY(0.5); }
+            50% { opacity: 0.8; transform: scaleY(1.2); } /* Softer pulse */
+        }
+
+        @keyframes entanglementFlow {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 0% 100%; }
+        }
+        
+        .explosion {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: radial-gradient(circle, 
+                rgba(255, 255, 255, 0.7) 0%,
+                rgba(255, 85, 136, 0.5) 30%, /* Warmer red */
+                rgba(66, 224, 255, 0.3) 60%, /* Brighter blue */
+                transparent 100%
+            );
+            animation: explode 1s ease-out forwards;
+            pointer-events: none;
+        }
+        
+        @keyframes explode {
+            0% {
+                transform: scale(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(3) rotate(180deg);
+                opacity: 0;
+            }
+        }
+        
+        .mini-hud {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(51, 204, 255, 0.5);
+            border-radius: 10px;
+            padding: 10px;
+            z-index: 1000;
+            font-size: 0.8em;
+        }
+        
+        .mini-hud div {
+            margin: 3px 0;
+            color: #66ccff;
+        }
+        
+        .energy-bar {
+            width: 200px;
+            height: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 51, 102, 0.5);
+            border-radius: 5px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .energy-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff5588, #ffcc66); /* Warmer gradient */
+            width: 100%;
+            animation: energyPulse 2s ease-in-out infinite;
+            border-radius: 4px;
+        }
+        
+        @keyframes energyPulse {
+            0%, 100% { transform: scaleX(1); }
+            50% { transform: scaleX(0.8); }
+        }
+
+        .energy-low-warning {
+            animation: lowEnergyWarning 0.8s infinite alternate; /* Slower warning */
+        }
+
+        @keyframes lowEnergyWarning {
+            from { opacity: 1; }
+            to { opacity: 0.5; } /* Less transparent */
+        }
+        
+        .console {
+            position: fixed;
+            bottom: 100px;
+            right: 20px;
+            width: 300px;
+            height: 150px;
+            background: rgba(0, 0, 0, 0.9);
+            border: 1px solid rgba(204, 51, 255, 0.5);
+            border-radius: 10px;
+            padding: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.7em;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+        
+        .console-line {
+            margin: 2px 0;
+            animation: typeIn 0.5s ease;
+        }
+        
+        .console-line.quantum { color: #ff5588; } /* Warmer red */
+        .console-line.blockchain { color: #ffdd66; } /* Brighter yellow */
+        .console-line.system { color: #66ccff; } /* Brighter blue */
+        .console-line.energy { color: #dd66ff; } /* Brighter purple */
+        .console-line.event { color: #ccffcc; } /* Lighter green */
+        
+        @keyframes typeIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Styles for the energy pulse effect on click/tap */
+        .energy-pulse-ripple {
+            position: absolute;
+            border-radius: 50%;
+            background-color: rgba(66, 224, 255, 0.4); /* Brighter blue glow, softer opacity */
+            animation: pulseRipple 0.8s ease-out forwards; /* Slower ripple */
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+        }
+
+        @keyframes pulseRipple {
+            0% {
+                width: 0px;
+                height: 0px;
+                opacity: 0.8;
+                box-shadow: 0 0 8px rgba(66, 224, 255, 0.6), 0 0 16px rgba(66, 224, 255, 0.4);
+            }
+            100% {
+                width: 120px; /* Slightly smaller maximum size */
+                height: 120px;
+                opacity: 0;
+                box-shadow: 0 0 40px rgba(66, 224, 255, 0);
+            }
+        }
+
+        /* Styles for diagram canvases */
+        .diagram-canvas {
+            position: absolute;
+            opacity: 0.15; /* Even more subtle background elements */
+            pointer-events: none;
+            mix-blend-mode: screen;
+        }
+        
+        #quantumDiagramCanvas {
+            top: 50%;
+            left: 10%;
+            transform: translateY(-50%);
+            width: 200px;
+            height: 200px;
+        }
+
+        #atomDiagramCanvas {
+            bottom: 50px;
+            right: 50px;
+            width: 150px;
+            height: 150px;
+        }
+        
+        @media (max-width: 768px) {
+            .controls {
+                flex-wrap: wrap;
+                padding: 0 20px;
+                justify-content: center;
+            }
+            
+            .control-btn {
+                padding: 10px 15px;
+                font-size: 11px;
+                margin: 5px;
+            }
+            
+            .hud {
+                top: 10px;
+                left: 10px;
+            }
+            
+            .title {
+                font-size: 1.2em;
+            }
+            
+            .console {
+                width: 220px;
+                height: 100px;
+                bottom: 80px;
+                right: 10px;
+                font-size: 0.6em;
+            }
+
+            .mini-hud {
+                top: 10px;
+                right: 10px;
+                font-size: 0.7em;
+            }
+
+            /* Adjust diagram positions for smaller screens */
+            #quantumDiagramCanvas {
+                left: 5%;
+                width: 120px;
+                height: 120px;
+            }
+
+            #atomDiagramCanvas {
+                right: 5%;
+                bottom: 80px;
+                width: 100px;
+                height: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="universe">
+        <div class="wave-field"></div>
+        <div class="quantum-layer" id="quantumLayer">
+            <canvas id="quantumDiagramCanvas" class="diagram-canvas"></canvas>
+            <canvas id="atomDiagramCanvas" class="diagram-canvas"></canvas>
+        </div>
+    </div>
+    
+    <div class="hud">
+        <div class="hud-panel">
+            <div class="title">Quantum Realm Interface</div>
+            <div class="stats-grid">
+                <div class="stat">
+                    <div class="stat-value" id="particleFlux">0</div>
+                    <div class="stat-label">Particle Flux</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="entropicFluctuations">0</div>
+                    <div class="stat-label">Entropic Fluctuations</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="quantumLinks">0</div>
+                    <div class="stat-label">Quantum Links</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="systemEnergy">100%</div>
+                    <div class="stat-label">System Energy</div>
+                </div>
+            </div>
+            <div class="energy-bar">
+                <div class="energy-fill" id="energyFill"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mini-hud">
+        <div>Observation Level: <span id="observationLevel">Atomic</span></div>
+        <div>Field Frequency: <span id="fieldFrequency">2.4 THz</span></div>
+        <div>Quantum State: <span id="quantumState">Superposition</span></div>
+    </div>
+    
+    <div class="controls">
+        <button class="control-btn" onclick="emitParticles()">🔬 Emit Particles</button>
+        <button class="control-btn" onclick="initiateEntanglement()">🔗 Initiate Entanglement</button>
+        <button class="control-btn" onclick="synthesizeQuantumBlock()">⛏️ Synthesize Q-Block</button>
+        <button class="control-btn" onclick="adjustObservationLevel()">🔍 Adjust Observation</button>
+        <button class="control-btn" onclick="triggerSingularity()">🕳️ Trigger Singularity</button>
+        <button class="control-btn" onclick="resetQuantumField()">💥 Reset Field</button>
+    </div>
+    
+    <div class="console" id="console">
+        <div class="console-line system">[SYSTEM] Quantum Interface Initialized</div>
+        <div class="console-line quantum">[QUANTUM] Field Coherence Established</div>
+        <div class="console-line blockchain">[LOG] Genesis Quantum Event Recorded</div>
+    </div>
+
+    <script>
+        let particles = [];
+        let quantumBlocks = [];
+        let entanglements = [];
+        let universeMetrics = {
+            particleFlux: 0,
+            entropicFluctuations: 0,
+            quantumLinks: 0,
+            systemEnergy: 100,
+            observationLevel: 1
+        };
+        
+        const particleTypes = ['quark', 'electron', 'neutron', 'quantum-block', 'photon'];
+        const observationLevels = ['Atomic', 'Subatomic', 'Quantum Fluctuations', 'Planck Scale', 'Singularity Dynamics'];
+        
+        // --- Diagram Variables ---
+        let quantumDiagramCanvas, quantumDiagramCtx;
+        let atomDiagramCanvas, atomDiagramCtx;
+        let atomElectronAngle = 0; // For animating electron
+        
+        // Initialize the universe
+        window.onload = function() {
+            initSystem();
+            updateMetrics();
+            initDiagrams();
+            
+            setTimeout(() => {
+                logToConsole('[SYSTEM] Welcome to the Quantum Realm Monitoring Interface.', 'system');
+                logToConsole('[GUIDE] Click anywhere on the field to emit an energy pulse.', 'system');
+                logToConsole('[CONTROLS] Hotkeys: P=Emit, E=Entangle, Q=Synthesize, Z=Zoom, B=Singularity, R=Reset', 'system');
+            }, 2000);
+            
+            // Removed Konami code for a more realistic feel
+        };
+
+        // Initialize and draw diagrams
+        function initDiagrams() {
+            quantumDiagramCanvas = document.getElementById('quantumDiagramCanvas');
+            quantumDiagramCtx = quantumDiagramCanvas.getContext('2d');
+            resizeCanvas(quantumDiagramCanvas);
+            drawQuantumDiagram();
+
+            atomDiagramCanvas = document.getElementById('atomDiagramCanvas');
+            atomDiagramCtx = atomDiagramCanvas.getContext('2d');
+            resizeCanvas(atomDiagramCanvas);
+            drawAtomDiagram();
+        }
+
+        // Helper to resize canvas
+        function resizeCanvas(canvas) {
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+        }
+
+        // Draw Quantum Diagram (Probability Wave / Quantum Foam)
+        function drawQuantumDiagram() {
+            quantumDiagramCtx.clearRect(0, 0, quantumDiagramCanvas.width, quantumDiagramCanvas.height);
+            const centerX = quantumDiagramCanvas.width / 2;
+            const centerY = quantumDiagramCanvas.height / 2;
+            const radius = Math.min(centerX, centerY) * 0.8;
+            const time = Date.now() * 0.001;
+
+            quantumDiagramCtx.strokeStyle = 'rgba(102, 204, 255, 0.6)'; /* Softer blue */
+            quantumDiagramCtx.lineWidth = 1;
+
+            quantumDiagramCtx.beginPath();
+            for (let i = 0; i < Math.PI * 2; i += 0.1) {
+                const fluctuation = Math.sin(i * 5 + time * 0.5) * 4 + Math.cos(i * 3 + time * 0.8) * 2; /* Less aggressive fluctuation */
+                const r = radius + fluctuation;
+                const x = centerX + r * Math.cos(i);
+                const y = centerY + r * Math.sin(i);
+                if (i === 0) quantumDiagramCtx.moveTo(x, y);
+                else quantumDiagramCtx.lineTo(x, y);
+            }
+            quantumDiagramCtx.closePath();
+            quantumDiagramCtx.stroke();
+
+            quantumDiagramCtx.fillStyle = 'rgba(200, 255, 255, 0.03)'; /* Even more subtle noise */
+            for (let i = 0; i < 50; i++) {
+                const x = Math.random() * quantumDiagramCanvas.width;
+                const y = Math.random() * quantumDiagramCanvas.height;
+                const size = 0.5 + Math.random() * 1.5;
+                quantumDiagramCtx.fillRect(x, y, size, size);
+            }
+
+            requestAnimationFrame(drawQuantumDiagram);
+        }
+
+        // Draw Atom Diagram (Simplified Bohr Model)
+        function drawAtomDiagram() {
+            atomDiagramCtx.clearRect(0, 0, atomDiagramCanvas.width, atomDiagramCtx.height);
+            const centerX = atomDiagramCanvas.width / 2;
+            const centerY = atomDiagramCanvas.height / 2;
+
+            // Nucleus
+            atomDiagramCtx.beginPath();
+            atomDiagramCtx.arc(centerX, centerY, 7, 0, Math.PI * 2); /* Slightly smaller */
+            atomDiagramCtx.fillStyle = '#ff5588'; /* Warmer red */
+            atomDiagramCtx.shadowColor = '#ff5588';
+            atomDiagramCtx.shadowBlur = 8; /* Softer blur */
+            atomDiagramCtx.fill();
+            atomDiagramCtx.shadowBlur = 0;
+
+            // Orbits
+            atomDiagramCtx.strokeStyle = 'rgba(102, 204, 255, 0.25)'; /* Softer blue, lower opacity */
+            atomDiagramCtx.lineWidth = 0.8; /* Thinner lines */
+            atomDiagramCtx.beginPath();
+            atomDiagramCtx.ellipse(centerX, centerY, 38, 28, Math.PI / 4, 0, Math.PI * 2); /* Slightly smaller orbits */
+            atomDiagramCtx.stroke();
+            atomDiagramCtx.beginPath();
+            atomDiagramCtx.ellipse(centerX, centerY, 28, 38, -Math.PI / 4, 0, Math.PI * 2);
+            atomDiagramCtx.stroke();
+
+            // Electron
+            atomElectronAngle += 0.04; /* Slower animation speed */
+            const orbitRadiusX = 38;
+            const orbitRadiusY = 28;
+            const electronX = centerX + orbitRadiusX * Math.cos(atomElectronAngle) * Math.cos(Math.PI / 4) - orbitRadiusY * Math.sin(atomElectronAngle) * Math.sin(Math.PI / 4);
+            const electronY = centerY + orbitRadiusX * Math.cos(atomElectronAngle) * Math.sin(Math.PI / 4) + orbitRadiusY * Math.sin(atomElectronAngle) * Math.cos(Math.PI / 4);
+            
+            atomDiagramCtx.beginPath();
+            atomDiagramCtx.arc(electronX, electronY, 3, 0, Math.PI * 2); /* Smaller electron */
+            atomDiagramCtx.fillStyle = '#dd66ff'; /* Brighter purple */
+            atomDiagramCtx.shadowColor = '#dd66ff';
+            atomDiagramCtx.shadowBlur = 6;
+            atomDiagramCtx.fill();
+            atomDiagramCtx.shadowBlur = 0;
+
+            requestAnimationFrame(drawAtomDiagram);
+        }
+        
+        function initSystem() {
+            generateInitialParticles();
+            startSystemLoop();
+            createWaveInterference();
+        }
+        
+        function generateInitialParticles() {
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => createParticle(), i * 200);
+            }
+        }
+        
+        function createParticle(type = null, x = null, y = null) {
+            const particleType = type || particleTypes[Math.floor(Math.random() * particleTypes.length)];
+            const particle = document.createElement('div');
+            particle.className = `quantum-particle ${particleType}`;
+            
+            const startX = x || Math.random() * window.innerWidth;
+            const startY = y || window.innerHeight + 50;
+            
+            particle.style.left = startX + 'px';
+            particle.style.top = startY + 'px';
+            
+            particle.style.setProperty('--rand-x', (Math.random() - 0.5) * 2);
+            particle.style.setProperty('--rand-y', (Math.random() - 0.5) * 2);
+            particle.style.setProperty('--rand-z', (Math.random() - 0.5) * 2);
+            particle.style.setProperty('--rand-rot', Math.random());
+
+            const randomDelay = Math.random() * 2;
+            const randomDuration = 4 + Math.random() * 4;
+            particle.style.animationDelay = randomDelay + 's';
+            particle.style.animationDuration = randomDuration + 's';
+            
+            if (particleType !== 'photon' && Math.random() > 0.7) {
+                particle.style.boxShadow += ', 0 0 50px currentColor';
+            }
+            
+            document.getElementById('quantumLayer').appendChild(particle);
+            particles.push(particle);
+            
+            if (particleType === 'quantum-block') {
+                quantumBlocks.push(particle);
+                universeMetrics.entropicFluctuations++;
+                logToConsole('[LOG] New Quantum Anomaly Detected', 'blockchain');
+            }
+            
+            universeMetrics.particleFlux++;
+            updateMetrics();
+            
+            setTimeout(() => {
+                if (particle.parentNode) {
+                    particle.parentNode.removeChild(particle);
+                    particles = particles.filter(p => p !== particle);
+                    universeMetrics.particleFlux--;
+                    updateMetrics();
+                }
+            }, (randomDuration + randomDelay) * 1000);
+        }
+        
+        function emitParticles() {
+            if (universeMetrics.systemEnergy < 10) {
+                logToConsole('[ALERT] Insufficient System Energy for Particle Emission', 'energy');
+                return;
+            }
+            
+            logToConsole('[QUANTUM] Initiating Particle Emission Protocol', 'quantum');
+            
+            for (let i = 0; i < 15; i++) {
+                setTimeout(() => createParticle(), i * 100);
+            }
+            
+            universeMetrics.systemEnergy -= 10;
+            updateMetrics();
+        }
+        
+        function initiateEntanglement() {
+            if (particles.length < 2) {
+                logToConsole('[QUANTUM] Insufficient particles for Quantum Linkage', 'quantum');
+                return;
+            }
+            
+            const particle1 = particles[Math.floor(Math.random() * particles.length)];
+            const particle2 = particles[Math.floor(Math.random() * particles.length)];
+            
+            if (particle1 === particle2) {
+                return initiateEntanglement(); 
+            }
+            
+            const entanglement = document.createElement('div');
+            entanglement.className = 'quantum-entanglement';
+            
+            const rect1 = particle1.getBoundingClientRect();
+            const rect2 = particle2.getBoundingClientRect();
+            
+            const x1 = rect1.left + rect1.width / 2;
+            const y1 = rect1.top + rect1.height / 2;
+            const x2 = rect2.left + rect2.width / 2;
+            const y2 = rect2.top + rect2.height / 2;
+
+            const length = Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+            const angle = Math.atan2(y2 - y1, x2 - x1);
+            
+            entanglement.style.width = length + 'px';
+            entanglement.style.left = x1 + 'px';
+            entanglement.style.top = y1 + 'px';
+            entanglement.style.transformOrigin = '0 50%';
+            entanglement.style.transform = `rotate(${angle}rad)`;
+            
+            document.getElementById('quantumLayer').appendChild(entanglement);
+            entanglements.push(entanglement);
+            universeMetrics.quantumLinks++;
+            
+            logToConsole('[QUANTUM] Non-local Correlation Established', 'quantum');
+            updateMetrics();
+            
+            setTimeout(() => {
+                if (entanglement.parentNode) {
+                    entanglement.parentNode.removeChild(entanglement);
+                    entanglements = entanglements.filter(e => e !== entanglement);
+                    universeMetrics.quantumLinks--;
+                    updateMetrics();
+                }
+            }, 3000);
+        }
+        
+        function synthesizeQuantumBlock() {
+            if (universeMetrics.systemEnergy < 25) {
+                logToConsole('[ALERT] Insufficient System Energy for Quantum Synthesis', 'energy');
+                return;
+            }
+            
+            logToConsole('[BLOCKCHAIN] Commencing Quantum Structure Synthesis...', 'blockchain');
+            
+            universeMetrics.systemEnergy -= 25;
+            updateMetrics();
+
+            setTimeout(() => {
+                createParticle('quantum-block', Math.random() * window.innerWidth, Math.random() * window.innerHeight);
+                logToConsole('[LOG] Quantum Structure Synthesized Successfully', 'blockchain');
+            }, 1500);
+        }
+        
+        function adjustObservationLevel() {
+            universeMetrics.observationLevel = (universeMetrics.observationLevel % observationLevels.length) + 1;
+            document.getElementById('observationLevel').textContent = observationLevels[universeMetrics.observationLevel - 1];
+            
+            const allParticles = document.querySelectorAll('.quantum-particle');
+            allParticles.forEach(particle => {
+                const scale = Math.pow(0.7, universeMetrics.observationLevel - 1);
+                particle.style.transform = `scale(${scale})`;
+            });
+            
+            const frequencies = ['2.4 THz', '15.7 PHz', '9.2 EHz', '1.85×10²³ Hz', '∞ Hz'];
+            document.getElementById('fieldFrequency').textContent = frequencies[universeMetrics.observationLevel - 1];
+            
+            logToConsole(`[SYSTEM] Observation Level Adjusted to ${observationLevels[universeMetrics.observationLevel - 1]}`, 'system');
+        }
+        
+        function triggerSingularity() {
+            if (universeMetrics.systemEnergy < 50) {
+                logToConsole('[ALERT] Insufficient System Energy for Singularity Event', 'energy');
+                return;
+            }
+            
+            logToConsole('[GRAVITY] Initiating Localized Gravitational Collapse...', 'quantum');
+            
+            const blackHole = document.createElement('div');
+            blackHole.style.position = 'absolute';
+            blackHole.style.width = '50px';
+            blackHole.style.height = '50px';
+            blackHole.style.borderRadius = '50%';
+            blackHole.style.background = 'radial-gradient(circle, #000 30%, #330066 70%, transparent)';
+            blackHole.style.left = '50%';
+            blackHole.style.top = '50%';
+            blackHole.style.transform = 'translate(-50%, -50%) scale(0)';
+            blackHole.style.boxShadow = '0 0 100px #330066, inset 0 0 50px #000';
+            blackHole.style.zIndex = '999';
+            blackHole.style.animation = 'blackHoleGrow 3s ease-out forwards';
+            
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes blackHoleGrow {
+                    0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+                    20% { opacity: 1; transform: translate(-50%, -50%) scale(1.5); }
+                    80% { opacity: 1; transform: translate(-50%, -50%) scale(1.5); }
+                    100% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            document.getElementById('quantumLayer').appendChild(blackHole);
+            
+            particles.forEach(particle => {
+                particle.style.animation = 'none';
+                particle.style.transition = 'all 2.5s ease-in';
+                const particleRect = particle.getBoundingClientRect();
+                const dx = (window.innerWidth / 2) - (particleRect.left + particleRect.width / 2);
+                const dy = (window.innerHeight / 2) - (particleRect.top + particleRect.height / 2);
+                
+                particle.style.transform = `translate(${dx}px, ${dy}px) scale(0)`;
+                particle.style.opacity = '0';
+            });
+            
+            universeMetrics.systemEnergy -= 50;
+            updateMetrics();
+            
+            setTimeout(() => {
+                blackHole.remove();
+                style.remove();
+                particles.forEach(p => p.remove());
+                particles = [];
+                universeMetrics.particleFlux = 0;
+                updateMetrics();
+            }, 3000);
+        }
+        
+        function resetQuantumField() {
+            logToConsole('[SYSTEM] Initiating Quantum Field Reset Protocol...', 'system');
+            
+            particles.forEach(p => p.remove());
+            entanglements.forEach(e => e.remove());
+            particles = [];
+            entanglements = [];
+            
+            universeMetrics = {
+                particleFlux: 0,
+                entropicFluctuations: 0,
+                quantumLinks: 0,
+                systemEnergy: 100,
+                observationLevel: 1
+            };
+            
+            createExplosion(window.innerWidth / 2, window.innerHeight / 2);
+            
+            setTimeout(() => {
+                generateInitialParticles();
+                logToConsole('[SYSTEM] New Quantum Field Configuration Established', 'system');
+            }, 1000);
+            
+            updateMetrics();
+        }
+        
+        function createExplosion(x, y) {
+            const explosion = document.createElement('div');
+            explosion.className = 'explosion';
+            explosion.style.left = (x - 50) + 'px';
+            explosion.style.top = (y - 50) + 'px';
+            
+            document.getElementById('quantumLayer').appendChild(explosion);
+            
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const angle = (i / 30) * 2 * Math.PI;
+                    const distance = 50 + Math.random() * 150;
+                    const particleX = x + Math.cos(angle) * distance;
+                    const particleY = y + Math.sin(angle) * distance;
+                    createParticle(null, particleX, particleY);
+                }, i * 20);
+            }
+            
+            setTimeout(() => explosion.remove(), 1000);
+        }
+
+        function createEnergyPulse(x, y) {
+            const pulse = document.createElement('div');
+            pulse.className = 'energy-pulse-ripple';
+            pulse.style.left = x + 'px';
+            pulse.style.top = y + 'px';
+            document.getElementById('quantumLayer').appendChild(pulse);
+
+            particles.forEach(particle => {
+                const rect = particle.getBoundingClientRect();
+                const px = rect.left + rect.width / 2;
+                const py = rect.top + rect.height / 2;
+
+                const distance = Math.sqrt(Math.pow(px - x, 2) + Math.pow(py - y, 2));
+                if (distance < 200) {
+                    const angle = Math.atan2(py - y, px - x);
+                    const force = (200 - distance) / 200 * 50;
+
+                    particle.style.transition = 'transform 0.3s ease-out';
+                    particle.style.transform = `translate(${Math.cos(angle) * force}px, ${Math.sin(angle) * force}px) scale(${Math.pow(0.7, universeMetrics.observationLevel - 1)})`;
+
+                    setTimeout(() => {
+                        particle.style.transition = '';
+                        particle.style.animation = particle.style.animation.split(',')[0].trim();
+                        particle.style.animationName = 'quantumFloat';
+                    }, 300);
+                }
+            });
+
+            setTimeout(() => pulse.remove(), 700);
+        }
+        
+        function createWaveInterference() {
+            const canvas = document.createElement('canvas');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            canvas.style.position = 'absolute';
+            canvas.style.top = '0';
+            canvas.style.left = '0';
+            canvas.style.pointerEvents = 'none';
+            canvas.style.opacity = '0.3';
+            canvas.style.mixBlendMode = 'screen';
+            
+            const ctx = canvas.getContext('2d');
+            document.getElementById('quantumLayer').appendChild(canvas);
+            
+            function animateWaves() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                const time = Date.now() * 0.001;
+                for (let x = 0; x < canvas.width; x += 20) {
+                    for (let y = 0; y < canvas.height; y += 20) {
+                        const wave1 = Math.sin(x * 0.01 + time) * Math.sin(y * 0.01 + time);
+                        const wave2 = Math.cos(x * 0.02 + time * 1.5) * Math.cos(y * 0.02 + time * 1.5);
+                        const interference = (wave1 + wave2) * 0.5;
+                        
+                        if (interference > 0.3) {
+                            ctx.fillStyle = `rgba(102, 204, 255, ${interference * 0.25})`; /* Softer blue */
+                            ctx.fillRect(x, y, 2, 2);
+                        }
+                    }
+                }
+                
+                requestAnimationFrame(animateWaves);
+            }
+            
+            animateWaves();
+        }
+        
+        function updateMetrics() {
+            document.getElementById('particleFlux').textContent = universeMetrics.particleFlux;
+            document.getElementById('entropicFluctuations').textContent = universeMetrics.entropicFluctuations;
+            document.getElementById('quantumLinks').textContent = universeMetrics.quantumLinks;
+            document.getElementById('systemEnergy').textContent = Math.max(0, universeMetrics.systemEnergy) + '%';
+            
+            const energyFill = document.getElementById('energyFill');
+            energyFill.style.width = Math.max(0, universeMetrics.systemEnergy) + '%';
+            
+            if (universeMetrics.systemEnergy < 20) {
+                energyFill.style.background = 'linear-gradient(90deg, #ff5588, #ff8888)';
+                energyFill.classList.add('energy-low-warning');
+            } else {
+                energyFill.style.background = 'linear-gradient(90deg, #ff5588, #ffcc66)';
+                energyFill.classList.remove('energy-low-warning');
+            }
+        }
+        
+        function startSystemLoop() {
+            setInterval(() => {
+                if (universeMetrics.systemEnergy < 100) {
+                    universeMetrics.systemEnergy += 2;
+                    updateMetrics();
+                }
+                
+                if (Math.random() < 0.25) { /* Slightly lower chance */
+                    createParticle();
+                }
+                
+                if (Math.random() < 0.08 && particles.length >= 2) { /* Slightly lower chance */
+                    initiateEntanglement();
+                }
+                
+                const states = ['Superposition', 'Entangled', 'Decoherent', 'Coherent', 'Fluctuating', 'Stable'];
+                if (Math.random() < 0.08) { /* Slightly lower chance */
+                    document.getElementById('quantumState').textContent = 
+                        states[Math.floor(Math.random() * states.length)];
+                }
+                
+            }, 1000);
+        }
+        
+        function logToConsole(message, type = 'system') {
+            const consoleElement = document.getElementById('console');
+            const line = document.createElement('div');
+            line.className = `console-line ${type}`;
+            line.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            
+            consoleElement.appendChild(line);
+            consoleElement.scrollTop = consoleElement.scrollHeight;
+            
+            while (consoleElement.children.length > 20) {
+                consoleElement.removeChild(consoleElement.firstChild);
+            }
+        }
+        
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.control-btn')) return;
+            
+            if (universeMetrics.systemEnergy >= 5) {
+                createEnergyPulse(e.clientX, e.clientY);
+                universeMetrics.systemEnergy -= 5;
+                updateMetrics();
+                logToConsole('[OBSERVATION] Field perturbation detected at cursor coordinates.', 'energy');
+            } else {
+                logToConsole('[ALERT] Energy levels critically low for field interaction.', 'energy');
+            }
+        });
+        
+        document.addEventListener('keydown', (e) => {
+            switch(e.key.toLowerCase()) {
+                case 'p':
+                    emitParticles();
+                    break;
+                case 'e':
+                    initiateEntanglement();
+                    break;
+                case 'q':
+                    synthesizeQuantumBlock();
+                    break;
+                case 'z':
+                    adjustObservationLevel();
+                    break;
+                case 'b':
+                    triggerSingularity();
+                    break;
+                case 'r':
+                    resetQuantumField();
+                    break;
+            }
+        });
+        
+        document.addEventListener('touchstart', (e) => {
+            if (e.target.closest('.control-btn')) return;
+            e.preventDefault();
+            
+            const touch = e.touches[0];
+            if (universeMetrics.systemEnergy >= 5) {
+                createEnergyPulse(touch.clientX, touch.clientY);
+                universeMetrics.systemEnergy -= 5;
+                updateMetrics();
+                logToConsole('[OBSERVATION] Field perturbation detected via touch input.', 'energy');
+            } else {
+                logToConsole('[ALERT] Energy levels critically low for field interaction.', 'energy');
+            }
+        }, { passive: false });
+
+        window.addEventListener('resize', () => {
+            const canvases = document.querySelectorAll('canvas');
+            canvases.forEach(canvas => resizeCanvas(canvas));
+            drawQuantumDiagram();
+            drawAtomDiagram();
+        });
+        
+    </script>
+</body>
+</html>

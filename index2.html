@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NVIDIA Invoice</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #f4f4f9;
+            padding: 30px;
+            line-height: 1.6;
+        }
+
+        .invoice-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(to right, #2d5016, #76b900);
+            color: white;
+            padding: 40px;
+            position: relative;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nvidia-logo {
+            display: flex;
+            align-items: center;
+        }
+
+        .company-info-header {
+            text-align: right;
+        }
+
+        .company-info-header p {
+            margin: 0;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .logo-text {
+            font-size: 36px;
+            font-weight: bold;
+            margin-left: 15px;
+        }
+
+        .invoice-title {
+            font-size: 42px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 20px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.5);
+            padding-bottom: 10px;
+        }
+
+        .invoice-number {
+            font-size: 18px;
+            margin-top: 10px;
+        }
+
+        .invoice-number span {
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .address-section {
+            display: flex;
+            justify-content: space-between;
+            padding: 30px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .address-box {
+            width: 48%;
+            border-left: 5px solid #76b900;
+            padding-left: 20px;
+        }
+
+        .address-box h3 {
+            font-size: 20px;
+            color: #2d5016;
+            margin-bottom: 10px;
+        }
+
+        .address-box p {
+            font-size: 14px;
+            color: #555;
+            margin: 5px 0;
+        }
+
+        .billing-info {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 30px;
+            background: #fafafa;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .info-item {
+            flex: 1;
+            text-align: center;
+            border-right: 1px solid #e0e0e0;
+            padding: 0 10px;
+        }
+
+        .info-item:last-child {
+            border-right: none;
+        }
+
+        .info-item strong {
+            display: block;
+            font-size: 14px;
+            color: #777;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .info-item span {
+            font-size: 16px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .items-table {
+            padding: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed; /* Ensures column widths are respected */
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        thead {
+            background: #76b900;
+            color: white;
+        }
+
+        th {
+            padding: 15px 10px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            word-wrap: break-word; /* Allows long text to wrap */
+        }
+
+        th:last-child {
+            border-right: none;
+        }
+
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #f0f0f0;
+            border-right: 1px solid #f0f0f0;
+            font-size: 14px;
+            color: #444;
+            word-wrap: break-word; /* Allows long text to wrap */
+        }
+
+        td:last-child {
+            border-right: none;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .item-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .item-spec {
+            font-size: 12px;
+            color: #777;
+            margin-top: 3px;
+        }
+
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+
+        .summary-section {
+            padding: 30px;
+            background: #f9f9f9;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px dashed #e0e0e0;
+        }
+
+        .summary-row.grand-total {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2d5016;
+            background: #f0f8e8;
+            border-bottom: none;
+            padding: 20px 10px;
+            margin-top: 20px;
+            border-radius: 8px;
+            border: 2px solid #76b900;
+        }
+
+        .summary-row.grand-total .label {
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .summary-row.grand-total .value {
+            font-size: 32px;
+        }
+
+        .footer {
+            background: #333;
+            color: #f4f4f9;
+            padding: 30px;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .footer-note {
+            margin-top: 15px;
+            line-height: 1.8;
+            font-size: 11px;
+            opacity: 0.8;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="invoice-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <div class="nvidia-logo">
+                    <svg width="150" height="75" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="0" y="0" width="400" height="200" fill="#000000"/>
+                        <rect x="50" y="40" width="120" height="120" fill="#76b900"/>
+                        <g transform="translate(110, 100)">
+                            <ellipse cx="0" cy="0" rx="45" ry="25" fill="#000000"/>
+                            <ellipse cx="0" cy="0" rx="35" ry="20" fill="#76b900"/>
+                            <ellipse cx="0" cy="0" rx="25" ry="15" fill="#000000"/>
+                            <ellipse cx="0" cy="0" rx="15" ry="10" fill="#76b900"/>
+                            <ellipse cx="0" cy="0" rx="8" ry="5" fill="#000000"/>
+                            <path d="M20 -8 L35 0 L20 8 L25 0 Z" fill="#76b900"/>
+                        </g>
+                        <text x="200" y="110" font-family="Arial, sans-serif" font-size="36" font-weight="bold" fill="white">NVIDIA</text>
+                    </svg>
+                </div>
+                <div class="company-info-header">
+                    <p><strong>Invoice Number:</strong> INV-2025-0816-001</p>
+                    <p><strong>Invoice Date:</strong> August 16, 2025</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Address Section -->
+        <div class="address-section">
+            <div class="address-box">
+                <h3>Billed By</h3>
+                <p><strong>NVIDIA Graphics Private Limited</strong></p>
+                <p><strong>GSTIN:</strong> 06AABCN9200H1ZQ</p>
+                <p><strong>PAN:</strong> AABCN9200H</p>
+                <p><strong>Phone:</strong> (800) 797-6530</p>
+                <p>4th, 5th and 6th Floor, Plot No. 89,<br>Sector -44, Gurugram, Haryana, 122003</p>
+            </div>
+            
+            <div class="address-box">
+                <h3>Billed To</h3>
+                <p><strong>GLOCYBS PVT LTD</strong></p>
+                <p><strong>GSTIN:</strong> 09AAJCG8042L1Z4</p>
+                <p><strong>Phone:</strong> +91 9654498495</p>
+                <p>KH No-853/2, Sihani Chaungi,<br>Ghukna, Ghaziabad, Uttar Pradesh 201001</p>
+            </div>
+        </div>
+
+        <!-- Billing Info -->
+        <div class="billing-info">
+            <div class="info-item">
+                <strong>Order ID</strong>
+                <span>OD33469446769138320</span>
+            </div>
+            <div class="info-item">
+                <strong>Order Date</strong>
+                <span>August 03, 2025</span>
+            </div>
+            <div class="info-item">
+                <strong>Expected Delivery</strong>
+                <span>August 30, 2025</span>
+            </div>
+        </div>
+
+        <!-- Items Table -->
+        <div class="items-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 18%;">Description</th>
+                        <th style="width: 22%;">Specification</th>
+                        <th class="text-center" style="width: 8%;">Qty</th>
+                        <th class="text-right" style="width: 13%;">Gross ₹</th>
+                        <th class="text-right" style="width: 13%;">Taxable ₹</th>
+                        <th class="text-right" style="width: 13%;">IGST 18% ₹</th>
+                        <th class="text-right" style="width: 13%;">Total ₹</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><div class="item-name">Processor</div></td>
+                        <td><div class="item-spec">Intel Core i9 14th Gen</div></td>
+                        <td class="text-center">1</td>
+                        <td class="text-right">2,797,120.00</td>
+                        <td class="text-right">2,370,440.68</td>
+                        <td class="text-right">426,679.32</td>
+                        <td class="text-right">2,797,120.00</td>
+                    </tr>
+                    <tr>
+                        <td><div class="item-name">Graphics Card</div></td>
+                        <td><div class="item-spec">NVIDIA RTX 5090</div></td>
+                        <td class="text-center">1</td>
+                        <td class="text-right">655,575.00</td>
+                        <td class="text-right">555,572.03</td>
+                        <td class="text-right">100,002.97</td>
+                        <td class="text-right">655,575.00</td>
+                    </tr>
+                    <tr>
+                        <td><div class="item-name">SSD</div></td>
+                        <td><div class="item-spec">2TB NVMe SSD</div></td>
+                        <td class="text-center">1</td>
+                        <td class="text-right">1,311,150.00</td>
+                        <td class="text-right">1,111,144.07</td>
+                        <td class="text-right">199,995.93</td>
+                        <td class="text-right">1,311,150.00</td>
+                    </tr>
+                    <tr>
+                        <td><div class="item-name">HDD</div></td>
+                        <td><div class="item-spec">2TB 7200 RPM HDD</div></td>
+                        <td class="text-center">1</td>
+                        <td class="text-right">437,050.00</td>
+                        <td class="text-right">370,381.36</td>
+                        <td class="text-right">66,668.64</td>
+                        <td class="text-right">437,050.00</td>
+                    </tr>
+                    <tr>
+                        <td><div class="item-name">Motherboard</div></td>
+                        <td><div class="item-spec">Intel Z790 High-End</div></td>
+                        <td class="text-center">1</td>
+                        <td class="text-right">2,185,250.00</td>
+                        <td class="text-right">1,851,906.78</td>
+                        <td class="text-right">333,343.22</td>
+                        <td class="text-right">2,185,250.00</td>
+                    </tr>
+                    <tr>
+                        <td><div class="item-name">Display</div></td>
+                        <td><div class="item-spec">4K UHD Display</div></td>
+                        <td class="text-center">1</td>
+                        <td class="text-right">3,496,400.00</td>
+                        <td class="text-right">2,963,050.85</td>
+                        <td class="text-right">533,349.15</td>
+                        <td class="text-right">3,496,400.00</td>
+                    </tr>
+                    <tr>
+                        <td><div class="item-name">Cooling System</div></td>
+                        <td><div class="item-spec">Advanced Liquid Cooling</div></td>
+                        <td class="text-center">1</td>
+                        <td class="text-right">1,048,920.00</td>
+                        <td class="text-right">888,915.25</td>
+                        <td class="text-right">160,004.75</td>
+                        <td class="text-right">1,048,920.00</td>
+                    </tr>
+                    <tr>
+                        <td><div class="item-name">RAM</div></td>
+                        <td><div class="item-spec">64GB DDR5 6000MHz</div></td>
+                        <td class="text-center">1</td>
+                        <td class="text-right">1,923,020.00</td>
+                        <td class="text-right">1,629,677.97</td>
+                        <td class="text-right">293,342.03</td>
+                        <td class="text-right">1,923,020.00</td>
+                    </tr>
+                    <tr>
+                        <td><div class="item-name">Power Supply</div></td>
+                        <td><div class="item-spec">1000W 80+ Platinum</div></td>
+                        <td class="text-center">1</td>
+                        <td class="text-right">874,100.00</td>
+                        <td class="text-right">740,762.71</td>
+                        <td class="text-right">133,337.29</td>
+                        <td class="text-right">874,100.00</td>
+                    </tr>
+                    <tr>
+                        <td><div class="item-name">Case</div></td>
+                        <td><div class="item-spec">Tempered Glass RGB Tower</div></td>
+                        <td class="text-center">1</td>
+                        <td class="text-right">699,280.00</td>
+                        <td class="text-right">592,610.17</td>
+                        <td class="text-right">106,669.83</td>
+                        <td class="text-right">699,280.00</td>
+                    </tr>
+                    <tr>
+                        <td><div class="item-name">Operating System</div></td>
+                        <td><div class="item-spec">Windows 11 Pro</div></td>
+                        <td class="text-center">1</td>
+                        <td class="text-right">1,048,920.00</td>
+                        <td class="text-right">888,915.25</td>
+                        <td class="text-right">160,004.75</td>
+                        <td class="text-right">1,048,920.00</td>
+                    </tr>
+                    <tr>
+                        <td><div class="item-name">Networking</div></td>
+                        <td><div class="item-spec">Wi-Fi 6E & Bluetooth 5.3</div></td>
+                        <td class="text-center">1</td>
+                        <td class="text-right">437,050.00</td>
+                        <td class="text-right">370,381.36</td>
+                        <td class="text-right">66,668.64</td>
+                        <td class="text-right">437,050.00</td>
+                    </tr>
+                    <tr>
+                        <td><div class="item-name">Ports</div></td>
+                        <td><div class="item-spec">USB 3.2, USB-C, HDMI 2.1</div></td>
+                        <td class="text-center">1</td>
+                        <td class="text-right">262,230.00</td>
+                        <td class="text-right">222,228.81</td>
+                        <td class="text-right">40,001.19</td>
+                        <td class="text-right">262,230.00</td>
+                    </tr>
+                    <tr>
+                        <td><div class="item-name">Extras</div></td>
+                        <td><div class="item-spec">RGB Lighting & Ergonomic Accessories</div></td>
+                        <td class="text-center">1</td>
+                        <td class="text-right">349,640.00</td>
+                        <td class="text-right">296,305.08</td>
+                        <td class="text-right">53,334.92</td>
+                        <td class="text-right">349,640.00</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Summary Section -->
+        <div class="summary-section">
+            <div class="summary-row grand-total">
+                <span class="label">GRAND TOTAL</span>
+                <span class="value">₹ 1,75,25,705.00</span>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <div class="signature-section">
+                <strong>Authorized Signatory:</strong> Jacob
+            </div>
+            <div class="footer-note">
+                This is a computer-generated invoice and does not require a physical signature.<br>
+                <strong>Terms & Conditions:</strong> Payment is due within 30 days of the invoice date. Late payments are subject to a monthly service charge of 1.5%.<br>
+                For support or inquiries, please contact: support@nvidia.com or call Customer Service at (800) 797-6530.<br>
+                NVIDIA Graphics Private Limited - Registered Office: Gurugram, Haryana, India.
+            </div>
+        </div>
+    </div>
+</body>
+</html>

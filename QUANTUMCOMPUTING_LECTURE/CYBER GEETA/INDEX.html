@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Geeta: Contract Security Guide</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fc;
+        }
+        .concept-card {
+            transition: all 0.3s ease-in-out;
+            cursor: pointer;
+        }
+        .concept-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        /* Custom styles for the Oracle response (optional but good for readability) */
+        #oracle-result .prose br {
+            content: "";
+            display: block;
+            margin-top: 0.5em; 
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+    <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-2xl overflow-hidden">
+        <!-- Header Section -->
+        <header class="bg-indigo-700 text-white p-6 sm:p-8">
+            <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight mb-2">
+                Cyber Geeta
+            </h1>
+            <p class="text-indigo-200 text-lg">
+                The essence of Secure Smart Contracts
+            </p>
+            <div class="mt-4 pt-4 border-t border-indigo-600">
+                <p class="text-sm font-medium">Authored by:</p>
+                <p class="text-xl font-semibold">SHIVANSH MISHRA</p>
+                <p class="text-sm text-indigo-300">Founder of GLOCYBS PVT</p>
+            </div>
+        </header>
+
+        <!-- Image Section - Using a reliable placeholder -->
+        <div class="w-full flex justify-center py-6 bg-gray-100">
+            <img 
+                src="https://placehold.co/800x400/2563EB/FFFFFF/svg?text=Divine%20Guardians%20of%20Security" 
+                alt="Cyber Geeta Image with divine figures representing security and wisdom" 
+                class="max-w-full h-auto rounded-lg shadow-lg"
+                style="max-height: 400px; object-fit: contain;"
+                onerror="this.onerror=null; this.src='https://placehold.co/800x400/2563EB/FFFFFF?text=Image%20Not%20Available';"
+            >
+        </div>
+
+        <!-- Main Content Area -->
+        <main class="p-6 sm:p-8">
+
+            <h2 class="text-2xl font-bold text-gray-800 mb-6 border-b pb-2">Contract Security Fundamentals</h2>
+
+            <!-- Concept Navigation/Tabs -->
+            <div class="flex flex-col sm:flex-row gap-4 mb-8">
+                <button
+                    id="btn-reentrancy"
+                    class="concept-card flex-1 px-6 py-3 bg-indigo-500 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-600 focus:outline-none focus:ring-4 focus:ring-indigo-300 transition duration-150 ease-in-out"
+                    onclick="showConcept('reentrancy')"
+                >
+                    1. Reentrancy Attacks
+                </button>
+                <button
+                    id="btn-overflow"
+                    class="concept-card flex-1 px-6 py-3 bg-gray-200 text-gray-700 font-semibold rounded-lg shadow-md hover:bg-gray-300 focus:outline-none focus:ring-4 focus:ring-indigo-300 transition duration-150 ease-in-out"
+                    onclick="showConcept('overflow')"
+                >
+                    2. Integer Over/Underflow
+                </button>
+                <button
+                    id="btn-access"
+                    class="concept-card flex-1 px-6 py-3 bg-gray-200 text-gray-700 font-semibold rounded-lg shadow-md hover:bg-gray-300 focus:outline-none focus:ring-4 focus:ring-indigo-300 transition duration-150 ease-in-out"
+                    onclick="showConcept('access')"
+                >
+                    3. Access Control
+                </button>
+            </div>
+
+            <!-- Concept Display Area -->
+            <div id="concept-display" class="bg-gray-50 p-6 rounded-xl border border-gray-200 min-h-[300px]">
+                <!-- Content will be injected here -->
+            </div>
+            
+            <!-- Gemini LLM Feature: Ask the Oracle -->
+            <div class="mt-10 pt-6 border-t border-indigo-200">
+                <h2 class="text-2xl font-bold text-indigo-700 mb-4 flex items-center">
+                    ✨ Ask the Oracle (Gemini)
+                </h2>
+                <p class="text-gray-600 mb-4">
+                    Seek deeper wisdom! Ask the Oracle any question about smart contract security, explain a vulnerability, or analyze a small code snippet.
+                </p>
+
+                <textarea 
+                    id="security-question" 
+                    rows="4" 
+                    class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 transition duration-150" 
+                    placeholder="E.g., What is a Denial of Service attack via gas limit, and how can I prevent it? Or, analyze this vulnerable function: function withdraw(uint amount)..."
+                ></textarea>
+
+                <button
+                    id="submit-oracle"
+                    class="w-full mt-4 px-6 py-3 bg-green-600 text-white font-bold rounded-lg shadow-md hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-300 transition duration-150 ease-in-out"
+                    onclick="askOracle()"
+                >
+                    ✨ Ask the Oracle (Gemini)
+                </button>
+
+                <div id="oracle-result" class="mt-6 p-4 bg-white border border-green-200 rounded-lg shadow-inner min-h-[50px]">
+                    <!-- LLM response will be displayed here -->
+                    <p class="text-gray-500 italic">The Oracle awaits your query...</p>
+                </div>
+            </div>
+
+
+        </main>
+        
+        <!-- Footer -->
+        <footer class="p-6 sm:p-8 text-center text-sm text-gray-500 border-t mt-4">
+            A GLOCYBS PVT Initiative &copy; 2025
+        </footer>
+    </div>
+
+    <script>
+        // --- LLM API Constants ---
+        const API_URL_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
+        const MODEL_NAME = 'gemini-2.5-flash-preview-09-2025';
+        const API_KEY = ""; // Canvas environment will provide the key
+
+        // --- API Call function with Exponential Backoff ---
+        async function callGeminiApi(prompt, systemInstruction, useSearch = true, retries = 3) {
+            const apiUrl = `${API_URL_BASE}${MODEL_NAME}:generateContent?key=${API_KEY}`;
+            
+            // 1. Construct the payload
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: systemInstruction }] },
+                // Use Google Search for grounding technical/up-to-date security info
+                tools: useSearch ? [{ "google_search": {} }] : undefined, 
+            };
+
+            let delay = 1000;
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.status === 429 && i < retries - 1) {
+                        // Too many requests, wait and retry
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        delay *= 2; // Exponential backoff
+                        continue;
+                    }
+
+                    if (!response.ok) {
+                        const errorText = await response.text();
+                        throw new Error(`API call failed: ${response.status} - ${errorText}`);
+                    }
+
+                    const result = await response.json();
+                    const candidate = result.candidates?.[0];
+
+                    if (candidate && candidate.content?.parts?.[0]?.text) {
+                        const text = candidate.content.parts[0].text;
+                        
+                        // Extract sources if grounding was used
+                        let sources = [];
+                        const groundingMetadata = candidate.groundingMetadata;
+                        if (groundingMetadata && groundingMetadata.groundingAttributions) {
+                            sources = groundingMetadata.groundingAttributions
+                                .map(attribution => ({
+                                    uri: attribution.web?.uri,
+                                    title: attribution.web?.title,
+                                }))
+                                .filter(source => source.uri && source.title); 
+                        }
+                        
+                        return { text, sources };
+                    } else {
+                        // Handle cases where the response structure is unexpected or content is missing
+                        return { text: "The Oracle is silent. The contract structure is unclear or the response was blocked by the divine rules. Please rephrase your query.", sources: [] };
+                    }
+                } catch (error) {
+                    console.error("Gemini API Error:", error);
+                    if (i === retries - 1) {
+                        return { text: `The divine network failed to connect: ${error.message}. Please try again.`, sources: [] };
+                    }
+                    // Wait before retrying on general error
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2; 
+                }
+            }
+        }
+
+        // --- New function to handle the security query (LLM Feature) ---
+        async function askOracle() {
+            const questionInput = document.getElementById('security-question');
+            const question = questionInput.value.trim();
+            const resultArea = document.getElementById('oracle-result');
+            const submitButton = document.getElementById('submit-oracle');
+
+            if (!question) {
+                resultArea.innerHTML = `<p class="text-red-600">Please provide a security question or code snippet.</p>`;
+                return;
+            }
+
+            // Disable button and show loading state
+            submitButton.disabled = true;
+            submitButton.textContent = 'Seeking Divine Wisdom...';
+            resultArea.innerHTML = `<div class="flex justify-center items-center py-4 text-indigo-700">
+                                        <svg class="animate-spin -ml-1 mr-3 h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                        </svg>
+                                        Analyzing vulnerability...
+                                    </div>`;
+            
+            // Define the LLM's persona and instructions
+            const systemPrompt = `You are the Cyber Geeta Oracle, an expert smart contract security auditor and mentor. 
+            Your role is to provide clear, concise, and professional security advice, vulnerability explanations, and best practices, specifically related to the blockchain domain (Solidity, EVM). 
+            Address the user's question directly. If code is provided, analyze its security and provide a corrected example if appropriate. Always emphasize best practices.`;
+
+            // 2. Call the Gemini API
+            try {
+                const { text, sources } = await callGeminiApi(question, systemPrompt, true);
+
+                let sourcesHtml = '';
+                if (sources.length > 0) {
+                    sourcesHtml = '<h4 class="font-semibold mt-4 mb-2 border-t pt-2 text-sm">Divine Citations:</h4><ul class="list-disc list-inside text-xs space-y-1">';
+                    sources.forEach(source => {
+                        sourcesHtml += `<li><a href="${source.uri}" target="_blank" class="text-blue-500 hover:underline">${source.title}</a></li>`;
+                    });
+                    sourcesHtml += '</ul>';
+                }
+
+                // 3. Display the results
+                resultArea.innerHTML = `
+                    <h4 class="text-xl font-bold text-green-700 mb-3">Oracle's Response:</h4>
+                    <div class="text-gray-700 leading-relaxed">${text.replace(/\n/g, '<br>')}</div>
+                    ${sourcesHtml}
+                `;
+
+            } catch (e) {
+                resultArea.innerHTML = `<p class="text-red-600">An error occurred while consulting the Oracle. Please check the console for details.</p>`;
+            } finally {
+                // Re-enable button
+                submitButton.disabled = false;
+                submitButton.textContent = '✨ Ask the Oracle (Gemini)';
+            }
+        }
+
+        // Define the content for the three security concepts (existing code)
+        const concepts = {
+            reentrancy: {
+                title: "1. Reentrancy Attacks: The Recursive Call Vulnerability",
+                content: `
+                    <p class="mb-4">
+                        A Reentrancy Attack occurs when an external call to an untrusted contract is made before the calling contract updates its own state. 
+                        If the untrusted contract can call back into the original contract (re-enter) before the state update, it can execute the withdrawal logic multiple times, draining the contract of its funds.
+                    </p>
+                    <h3 class="text-xl font-semibold text-red-600 mb-2">The Solution (The Geeta's Wisdom):</h3>
+                    <ul class="list-disc list-inside space-y-2 ml-4">
+                        <li><strong>Checks-Effects-Interactions Pattern:</strong> Always complete all internal logic, including state updates (Effects), BEFORE making external calls (Interactions).</li>
+                        <li>Use Solidity's built-in <code>transfer()</code> or <code>send()</code> for Ether, as they limit the gas available to the called contract, preventing reentrancy, or better yet, use the **non-reentrant mutex guard**.</li>
+                    </ul>
+                    <div class="mt-4 p-3 bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 rounded-md">
+                        <strong>Analogy:</strong> Imagine paying a check at a bank (external call) before the bank clerk (the contract) updates your account balance (state update). You could try to cash the same check again immediately.
+                    </div>
+                `
+            },
+            overflow: {
+                title: "2. Integer Over/Underflow: The Bounds of Numbers",
+                content: `
+                    <p class="mb-4">
+                        Solidity integers have a fixed size (e.g., <code>uint8</code>, <code>uint256</code>). An **Overflow** happens when an arithmetic operation results in a number larger than the maximum capacity of its variable type (it wraps around to zero). An **Underflow** is the opposite, where subtracting from zero results in the maximum possible value.
+                    </p>
+                    <h3 class="text-xl font-semibold text-red-600 mb-2">The Solution (The Geeta's Wisdom):</h3>
+                    <ul class="list-disc list-inside space-y-2 ml-4">
+                        <li><strong>Solidity Version 0.8.0 and above:</strong> The compiler automatically introduces checks for overflow and underflow, causing transactions to revert if they occur.</li>
+                        <li><strong>For older versions:</strong> Use libraries like OpenZeppelin's <code>SafeMath</code>, which provide safe arithmetic functions that throw errors on overflow/underflow, preventing unexpected state changes.</li>
+                    </ul>
+                    <div class="mt-4 p-3 bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 rounded-md">
+                        <strong>Example:</strong> If a <code>uint8</code> (max value 255) is 255 and you add 1, it overflows to 0, which could lead to massive loss of funds or privilege.
+                    </div>
+                `
+            },
+            access: {
+                title: "3. Access Control: Securing Critical Functions",
+                content: `
+                    <p class="mb-4">
+                        Access control vulnerabilities arise when critical functions (like pausing the contract, upgrading it, or distributing governance tokens) can be called by anyone, instead of being restricted to authorized addresses (like the contract owner or specific administrators).
+                    </p>
+                    <h3 class="text-xl font-semibold text-red-600 mb-2">The Solution (The Geeta's Wisdom):</h3>
+                    <ul class="list-disc list-inside space-y-2 ml-4">
+                        <li><strong>Use Modifiers:</strong> Implement modifiers like <code>onlyOwner</code> or <code>onlyAdmin</code> that check the address calling the function (<code>require(msg.sender == owner)</code>) before execution.</li>
+                        <li><strong>Decentralization:</strong> For large projects, implement multi-signature wallets or DAO governance mechanisms so that no single entity has unilateral control over funds or critical contract logic.</li>
+                        <li><strong>Visibility:</strong> Clearly define function visibility (<code>public</code>, <code>external</code>, <code>internal</code>, <code>private</code>) to prevent unintended external calls.</li>
+                    </ul>
+                    <div class="mt-4 p-3 bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 rounded-md">
+                        <strong>Principle:</strong> The principle of least privilege should be followed. A function should only be accessible by the parties that absolutely need to call it.
+                    </div>
+                `
+            }
+        };
+
+        // Function to display the selected concept
+        function showConcept(conceptKey) {
+            const displayArea = document.getElementById('concept-display');
+            const concept = concepts[conceptKey];
+            
+            // Update display content
+            displayArea.innerHTML = `
+                <h3 class="text-2xl font-bold text-indigo-700 mb-4">${concept.title}</h3>
+                <div class="text-gray-600 leading-relaxed">${concept.content}</div>
+            `;
+            
+            // Update button styles (active/inactive)
+            document.querySelectorAll('button[id^="btn-"]').forEach(btn => {
+                const isActive = btn.id === `btn-${conceptKey}`;
+                
+                // Toggle classes for active state
+                if (isActive) {
+                    btn.classList.remove('bg-gray-200', 'text-gray-700', 'hover:bg-gray-300');
+                    btn.classList.add('bg-indigo-500', 'text-white', 'hover:bg-indigo-600');
+                } else {
+                    btn.classList.remove('bg-indigo-500', 'text-white', 'hover:bg-indigo-600');
+                    btn.classList.add('bg-gray-200', 'text-gray-700', 'hover:bg-gray-300');
+                }
+            });
+        }
+
+        // Initialize the view by showing the first concept on page load
+        window.onload = () => {
+            showConcept('reentrancy');
+        };
+    </script>
+
+</body>
+</html>

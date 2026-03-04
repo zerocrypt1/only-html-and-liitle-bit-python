@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Development Environment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(45deg, #0f0f23, #1a1a2e, #16213e);
+            font-family: 'Consolas', 'Monaco', 'Lucida Console', monospace;
+            overflow: hidden;
+            height: 100vh;
+            color: #ffffff;
+        }
+        
+        .desktop {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        
+        .window {
+            position: absolute;
+            background: rgba(13, 17, 23, 0.95);
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            box-shadow: 0 16px 32px rgba(1, 4, 9, 0.85);
+            backdrop-filter: blur(8px);
+            min-width: 400px;
+            min-height: 300px;
+            resize: both;
+            overflow: hidden;
+        }
+        
+        .window-header {
+            background: linear-gradient(180deg, #21262d 0%, #161b22 100%);
+            padding: 8px 12px;
+            border-bottom: 1px solid #30363d;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: move;
+            user-select: none;
+        }
+        
+        .window-title {
+            font-size: 13px;
+            color: #c9d1d9;
+            font-weight: 500;
+        }
+        
+        .window-controls {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .control-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .close { background: #ff5f56; }
+        .minimize { background: #ffbd2e; }
+        .maximize { background: #27ca3f; }
+        
+        .window-content {
+            height: calc(100% - 40px);
+            overflow: auto;
+            padding: 12px;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        
+        .terminal {
+            background: #0d1117;
+            color: #c9d1d9;
+        }
+        
+        .vscode {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 0;
+        }
+        
+        .ide-sidebar {
+            width: 60px;
+            background: #2d2d30;
+            float: left;
+            height: 100%;
+            border-right: 1px solid #3e3e42;
+        }
+        
+        .ide-main {
+            margin-left: 60px;
+            height: 100%;
+        }
+        
+        .ide-tabs {
+            background: #2d2d30;
+            height: 35px;
+            border-bottom: 1px solid #3e3e42;
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            gap: 2px;
+        }
+        
+        .tab {
+            background: #1e1e1e;
+            padding: 6px 12px;
+            border-radius: 3px 3px 0 0;
+            font-size: 12px;
+            color: #cccccc;
+            border: 1px solid #3e3e42;
+            border-bottom: none;
+        }
+        
+        .tab.active {
+            background: #1e1e1e;
+            color: #ffffff;
+        }
+        
+        .code-editor {
+            padding: 12px;
+            height: calc(100% - 35px);
+            overflow: auto;
+            font-family: 'Fira Code', 'Consolas', monospace;
+        }
+        
+        .line-number {
+            color: #858585;
+            margin-right: 16px;
+            user-select: none;
+            width: 30px;
+            display: inline-block;
+            text-align: right;
+        }
+        
+        .keyword { color: #569cd6; }
+        .string { color: #ce9178; }
+        .comment { color: #6a9955; font-style: italic; }
+        .function { color: #dcdcaa; }
+        .variable { color: #9cdcfe; }
+        .operator { color: #d4d4d4; }
+        .number { color: #b5cea8; }
+        .error { color: #f44747; }
+        .success { color: #4ec9b0; }
+        
+        .bash-prompt { color: #4ec9b0; }
+        .bash-command { color: #c9d1d9; }
+        .bash-output { color: #7c3aed; }
+        .bash-error { color: #f85149; }
+        
+        .python-keyword { color: #ff7b72; }
+        .python-string { color: #a5d6ff; }
+        .python-function { color: #d2a8ff; }
+        .python-comment { color: #8b949e; }
+        
+        .js-keyword { color: #ff7b72; }
+        .js-function { color: #ffa657; }
+        .js-string { color: #a5d6ff; }
+        
+        .sql-keyword { color: #79c0ff; }
+        .sql-table { color: #ffa657; }
+        .sql-string { color: #a5d6ff; }
+        
+        .cursor {
+            animation: blink 1s infinite;
+            background: #c9d1d9;
+            width: 8px;
+            height: 14px;
+            display: inline-block;
+        }
+        
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+        
+        .typing-line {
+            animation: typing 3s steps(50, end);
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+        
+        .network-monitor {
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+        
+        .log-viewer {
+            background: #1a202c;
+            color: #e2e8f0;
+        }
+        
+        .database-client {
+            background: #2d3748;
+            color: #e2e8f0;
+        }
+
+        .blockchain {
+            background: #0a0e27;
+            color: #e2e8f0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quantum {
+            background: radial-gradient(circle, #1a0033 0%, #0d001a 50%, #000 100%);
+            color: #e2e8f0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .status-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 25px;
+            background: #0969da;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 12px;
+            font-size: 12px;
+            z-index: 1000;
+        }
+        
+        .cpu-usage {
+            color: #7c3aed;
+        }
+        
+        .memory-usage {
+            color: #dc2626;
+        }
+        
+        .network-activity {
+            color: #059669;
+        }
+
+       
+        /* Blockchain Animation Styles */
+        .block {
+            width: 80px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: 2px solid #00ff88;
+            margin: 10px;
+            display: inline-block;
+            position: relative;
+            border-radius: 8px;
+            animation: blockPulse 2s infinite;
+        }
+
+        .block::after {
+            content: attr(data-hash);
+            position: absolute;
+            bottom: -20px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 8px;
+            color: #00ff88;
+        }
+
+        .chain-connection {
+            display: inline-block;
+            width: 30px;
+            height: 2px;
+            background: #00ff88;
+            margin: 29px -5px;
+            animation: dataFlow 1.5s infinite;
+        }
+
+        @keyframes blockPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 10px rgba(0, 255, 136, 0.3); }
+            50% { transform: scale(1.05); box-shadow: 0 0 20px rgba(0, 255, 136, 0.6); }
+        }
+
+        @keyframes dataFlow {
+            0% { opacity: 0.3; transform: translateX(-10px); }
+            50% { opacity: 1; transform: translateX(0px); }
+            100% { opacity: 0.3; transform: translateX(10px); }
+        }
+
+        /* Quantum Computing Animations */
+        .qubit {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #ff6b9d;
+            border-radius: 50%;
+            position: absolute;
+            animation: quantumSpin 3s infinite linear;
+        }
+
+        .qubit::before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle, #ff6b9d, transparent);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            animation: quantumPulse 1s infinite;
+        }
+
+        @keyframes quantumSpin {
+            0% { transform: rotate(0deg) scale(1); border-color: #ff6b9d; }
+            25% { transform: rotate(90deg) scale(1.2); border-color: #4ecdc4; }
+            50% { transform: rotate(180deg) scale(1); border-color: #45b7d1; }
+            75% { transform: rotate(270deg) scale(1.2); border-color: #f9ca24; }
+            100% { transform: rotate(360deg) scale(1); border-color: #ff6b9d; }
+        }
+
+        @keyframes quantumPulse {
+            0%, 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            50% { opacity: 0.3; transform: translate(-50%, -50%) scale(1.5); }
+        }
+
+        .quantum-entanglement {
+            position: absolute;
+            width: 2px;
+            background: linear-gradient(45deg, #ff6b9d, #4ecdc4);
+            animation: entangle 2s infinite;
+            transform-origin: center;
+        }
+
+        @keyframes entangle {
+            0%, 100% { opacity: 0.3; transform: rotate(0deg) scaleY(1); }
+            50% { opacity: 1; transform: rotate(180deg) scaleY(1.5); }
+        }
+
+        .recording-indicator {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid #ff0000;
+            border-radius: 20px;
+            padding: 5px 15px;
+            color: #ff4444;
+            font-size: 12px;
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .recording-dot {
+            width: 8px;
+            height: 8px;
+            background: #ff0000;
+            border-radius: 50%;
+            animation: recordBlink 1s infinite;
+        }
+
+        @keyframes recordBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+    </style>
+</head>
+<body>
+    <div class="recording-indicator" id="recordingIndicator">
+        <div class="recording-dot"></div>
+        <span>Recording...</span>
+    </div>
+
+    <div class="download-controls">
+        <button class="download-btn instagram-story" onclick="startRecording('story')">
+            📱 Download Story (9:16)
+        </button>
+        <button class="download-btn instagram-post" onclick="startRecording('post')">
+            📷 Download Post (1:1)
+        </button>
+        <button class="download-btn" onclick="addBlockchainWindow()">
+            ⛓️ Add Blockchain
+        </button>
+        <button class="download-btn" onclick="addQuantumWindow()">
+            🔬 Add Quantum
+        </button>
+    </div>
+    
+    <div class="desktop" id="desktop">
+    </div>
+    
+    <div class="status-bar">
+        <div>
+            <span id="time"></span> | 
+            <span class="cpu-usage">CPU: <span id="cpu">0</span>%</span> | 
+            <span class="memory-usage">RAM: <span id="memory">0</span>GB</span> | 
+            <span class="network-activity">↑<span id="upload">0</span> KB/s ↓<span id="download">0</span> KB/s</span>
+        </div>
+        <div>Connected: 4 devices | Docker: 12 containers running | Git: main ✓</div>
+    </div>
+
+    <script>
+        let windowZIndex = 100;
+        let windows = [];
+        let mediaRecorder;
+        let recordedChunks = [];
+        
+        // Status bar updates
+        function updateStatusBar() {
+            document.getElementById('time').textContent = new Date().toLocaleTimeString();
+            document.getElementById('cpu').textContent = (Math.random() * 100).toFixed(1);
+            document.getElementById('memory').textContent = (Math.random() * 16 + 4).toFixed(1);
+            document.getElementById('upload').textContent = (Math.random() * 1000).toFixed(0);
+            document.getElementById('download').textContent = (Math.random() * 5000).toFixed(0);
+        }
+        setInterval(updateStatusBar, 1000);
+        updateStatusBar();
+
+        // Recording functionality
+        async function startRecording(format) {
+            const desktop = document.getElementById('desktop');
+            const recordingIndicator = document.getElementById('recordingIndicator');
+            
+            try {
+                let constraints;
+                
+                if (format === 'story') {
+                    // Instagram Story: 1080x1920 (9:16)
+                    constraints = {
+                        video: {
+                            mediaSource: 'screen',
+                            width: { ideal: 1080 },
+                            height: { ideal: 1920 },
+                            frameRate: { ideal: 30 }
+                        },
+                        audio: false
+                    };
+                    
+                    // Adjust body for story format
+                    document.body.style.width = '1080px';
+                    document.body.style.height = '1920px';
+                    document.body.style.transform = 'scale(0.5)';
+                    document.body.style.transformOrigin = 'top left';
+                } else {
+                    // Instagram Post: 1080x1080 (1:1)
+                    constraints = {
+                        video: {
+                            mediaSource: 'screen',
+                            width: { ideal: 1080 },
+                            height: { ideal: 1080 },
+                            frameRate: { ideal: 30 }
+                        },
+                        audio: false
+                    };
+                    
+                    // Adjust body for post format
+                    document.body.style.width = '1080px';
+                    document.body.style.height = '1080px';
+                    document.body.style.transform = 'scale(0.8)';
+                    document.body.style.transformOrigin = 'center';
+                }
+
+                const stream = await navigator.mediaDevices.getDisplayMedia(constraints);
+                
+                recordedChunks = [];
+                mediaRecorder = new MediaRecorder(stream, {
+                    mimeType: 'video/webm;codecs=vp8,opus'
+                });
+                
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data.size > 0) {
+                        recordedChunks.push(event.data);
+                    }
+                };
+                
+                mediaRecorder.onstop = () => {
+                    const blob = new Blob(recordedChunks, {
+                        type: 'video/webm'
+                    });
+                    
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = url;
+                    a.download = `dev-environment-${format}-${Date.now()}.webm`;
+                    document.body.appendChild(a);
+                    a.click();
+                    
+                    window.URL.revokeObjectURL(url);
+                    
+                    // Reset body styles
+                    document.body.style.width = '';
+                    document.body.style.height = '';
+                    document.body.style.transform = '';
+                    document.body.style.transformOrigin = '';
+                    
+                    recordingIndicator.style.display = 'none';
+                };
+                
+                recordingIndicator.style.display = 'flex';
+                mediaRecorder.start();
+                
+                // Auto-stop after 30 seconds
+                setTimeout(() => {
+                    if (mediaRecorder && mediaRecorder.state === 'recording') {
+                        mediaRecorder.stop();
+                        stream.getTracks().forEach(track => track.stop());
+                    }
+                }, 30000);
+                
+            } catch (err) {
+                console.error('Error starting recording:', err);
+                alert('Screen recording not supported or permission denied');
+            }
+        }
+        
+        function createWindow(title, content, x, y, width, height, theme = 'terminal') {
+            const windowEl = document.createElement('div');
+            windowEl.className = `window`;
+            windowEl.style.left = x + 'px';
+            windowEl.style.top = y + 'px';
+            windowEl.style.width = width + 'px';
+            windowEl.style.height = height + 'px';
+            windowEl.style.zIndex = windowZIndex++;
+            
+            windowEl.innerHTML = `
+                <div class="window-header">
+                    <div class="window-title">${title}</div>
+                    <div class="window-controls">
+                        <div class="control-btn close" onclick="closeWindow(this)"></div>
+                        <div class="control-btn minimize"></div>
+                        <div class="control-btn maximize"></div>
+                    </div>
+                </div>
+                <div class="window-content ${theme}">
+                    ${content}
+                </div>
+            `;
+            
+            // Make draggable
+            makeWindowDraggable(windowEl);
+            
+            document.getElementById('desktop').appendChild(windowEl);
+            windows.push(windowEl);
+            
+            return windowEl;
+        }
+        
+        function makeWindowDraggable(windowEl) {
+            const header = windowEl.querySelector('.window-header');
+            let isDragging = false;
+            let currentX;
+            let currentY;
+            let initialX;
+            let initialY;
+            
+            header.addEventListener('mousedown', (e) => {
+                if (e.target.classList.contains('control-btn')) return;
+                isDragging = true;
+                windowEl.style.zIndex = windowZIndex++;
+                
+                initialX = e.clientX - windowEl.offsetLeft;
+                initialY = e.clientY - windowEl.offsetTop;
+            });
+            
+            document.addEventListener('mousemove', (e) => {
+                if (isDragging) {
+                    currentX = e.clientX - initialX;
+                    currentY = e.clientY - initialY;
+                    windowEl.style.left = currentX + 'px';
+                    windowEl.style.top = currentY + 'px';
+                }
+            });
+            
+            document.addEventListener('mouseup', () => {
+                isDragging = false;
+            });
+        }
+        
+        function closeWindow(btn) {
+            const window = btn.closest('.window');
+            window.style.transform = 'scale(0)';
+            window.style.opacity = '0';
+            setTimeout(() => {
+                if (window.parentNode) {
+                    window.parentNode.removeChild(window);
+                    windows = windows.filter(w => w !== window);
+                }
+            }, 300);
+        }
+        
+        function typeText(element, text, speed = 50) {
+            let i = 0;
+            const timer = setInterval(() => {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                } else {
+                    clearInterval(timer);
+                    element.innerHTML += '<span class="cursor"></span>';
+                }
+            }, speed);
+        }
+
+        // Blockchain Animation Content
+        function generateBlockchainContent() {
+            return `
+                <div style="text-align: center; padding: 20px;">
+                    <h2 style="color: #00ff88; margin-bottom: 20px;">🔗 Blockchain Network</h2>
+                    
+                    <div style="margin: 20px 0;">
+                        <div class="block" data-hash="a1b2c3d4">Genesis</div>
+                        <div class="chain-connection"></div>
+                        <div class="block" data-hash="e5f6g7h8">Block 1</div>
+                        <div class="chain-connection"></div>
+                        <div class="block" data-hash="i9j0k1l2">Block 2</div>
+                        <div class="chain-connection"></div>
+                        <div class="block" data-hash="m3n4o5p6">Block 3</div>
+                    </div>
+                    
+                    <div style="background: rgba(0,255,136,0.1); padding: 15px; border-radius: 10px; margin: 20px 0;">
+                        <div class="success">✅ Block #${Math.floor(Math.random() * 10000)} mined successfully</div>
+                        <div class="bash-output">⛏️  Mining reward: ${(Math.random() * 12.5).toFixed(4)} BTC</div>
+                        <div class="bash-output">🔒 Hash: 0000${Math.random().toString(36).substring(2, 15)}</div>
+                        <div class="bash-output">⏱️  Block time: ${(Math.random() * 15 + 5).toFixed(1)}s</div>
+                        <div class="bash-output">🔗 Difficulty: ${Math.floor(Math.random() * 50000000000000)}</div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px;">
+                        <div>
+                            <h3 style="color: #4ecdc4;">Network Stats</h3>
+                            <div class="bash-output">Active Nodes: ${Math.floor(Math.random() * 15000 + 5000)}</div>
+                            <div class="bash-output">Hash Rate: ${Math.floor(Math.random() * 200)} EH/s</div>
+                            <div class="success">Consensus: PoW</div>
+                        </div>
+                        <div>
+                            <h3 style="color: #ff6b9d;">Transaction Pool</h3>
+                            <div class="bash-output">Pending: ${Math.floor(Math.random() * 50000)} txn</div>
+                            <div class="bash-output">Fee: ${(Math.random() * 100).toFixed(2)} sat/byte</div>
+                            <div class="bash-error">Mempool: ${(Math.random() * 200).toFixed(1)} MB</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Quantum Computing Animation Content
+        function generateQuantumContent() {
+            const qubits = [];
+            for(let i = 0; i < 8; i++) {
+                const x = 50 + (i % 4) * 120;
+                const y = 80 + Math.floor(i / 4) * 120;
+                qubits.push(`<div class="qubit" style="left: ${x}px; top: ${y}px;"></div>`);
+            }
+            
+            // Generate entanglement lines
+            const entanglements = [
+                `<div class="quantum-entanglement" style="left: 90px; top: 100px; width: 120px; height: 2px;"></div>`,
+                `<div class="quantum-entanglement" style="left: 210px; top: 100px; width: 120px; height: 2px;"></div>`,
+                `<div class="quantum-entanglement" style="left: 110px; top: 120px; width: 2px; height: 100px;"></div>`,
+                `<div class="quantum-entanglement" style="left: 230px; top: 120px; width: 2px; height: 100px;"></div>`
+            ];
+
+            return `
+                <div style="position: relative; height: 100%; padding: 20px;">
+                    <h2 style="color: #ff6b9d; margin-bottom: 20px; text-align: center;">🔬 Quantum Computer</h2>
+                    
+                    <div style="position: relative; height: 300px; border: 1px solid #4ecdc4; border-radius: 10px; margin: 20px 0; background: rgba(255,107,157,0.05);">
+                        ${qubits.join('')}
+                        ${entanglements.join('')}
+                        
+                        <div style="position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); text-align: center;">
+                            <div style="color: #4ecdc4; font-size: 12px;">Quantum State: |ψ⟩ = α|0⟩ + β|1⟩</div>
+                        </div>
+                    </div>
+                    
+                    <div style="background: rgba(69,183,209,0.1); padding: 15px; border-radius: 10px; margin: 20px 0;">
+                        <div class="success">🌀 Quantum Algorithm: Shor's Factorization Running</div>
+                        <div class="bash-output">🔢 Target Number: ${Math.floor(Math.random() * 1000000 + 100000)}</div>
+                        <div class="bash-output">⚛️  Qubits Used: ${Math.floor(Math.random() * 64 + 16)}</div>
+                        <div class="bash-output">🎯 Success Probability: ${(Math.random() * 100).toFixed(2)}%</div>
+                        <div class="bash-output">❄️  Temperature: ${(Math.random() * 0.1).toFixed(3)}K</div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px;">
+                        <div>
+                            <h3 style="color: #f9ca24;">Quantum Gates</h3>
+                            <div class="bash-output">Hadamard: ${Math.floor(Math.random() * 1000)}</div>
+                            <div class="bash-output">Pauli-X: ${Math.floor(Math.random() * 800)}</div>
+                            <div class="bash-output">CNOT: ${Math.floor(Math.random() * 600)}</div>
+                            <div class="success">T-Gate: ${Math.floor(Math.random() * 400)}</div>
+                        </div>
+                        <div>
+                            <h3 style="color: #ff6b9d;">Decoherence</h3>
+                            <div class="bash-output">T1: ${(Math.random() * 100).toFixed(1)} μs</div>
+                            <div class="bash-output">T2: ${(Math.random() * 50).toFixed(1)} μs</div>
+                            <div class="bash-error">Fidelity: ${(Math.random() * 0.1 + 0.9).toFixed(3)}</div>
+                            <div class="bash-output">Error Rate: ${(Math.random() * 0.01).toFixed(4)}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Terminal content generators
+        function generateBashSession() {
+            const commands = [
+                'sudo nmap -sS -O 192.168.1.0/24',
+                'nslookup target-server.com',
+                'ssh -i ~/.ssh/id_rsa admin@192.168.1.100',
+                'cat /etc/passwd | grep -E "sh$"',
+                'find / -name "*.conf" -type f 2>/dev/null',
+                'netstat -tuln | grep LISTEN',
+                'ps aux | grep -v grep | grep apache',
+                'tail -f /var/log/nginx/access.log',
+                'docker ps -a --format "table {{.Names}}\\t{{.Status}}"',
+                'git log --oneline --graph --all',
+                'curl -X POST -H "Content-Type: application/json" -d \'{"query":"SELECT * FROM users"}\' http://api.target.com/graphql'
+            ];
+            
+            let content = '<div class="bash-prompt">root@kali-linux:~# </div>';
+            
+            for (let i = 0; i < 8; i++) {
+                const cmd = commands[Math.floor(Math.random() * commands.length)];
+                content += `<div class="bash-command typing-line">${cmd}</div>`;
+                
+                // Add realistic output
+                if (cmd.includes('nmap')) {
+                    content += `<div class="bash-output">Starting Nmap 7.91 ( https://nmap.org )
+Host: 192.168.1.${Math.floor(Math.random() * 255)} 
+Ports: 22/open/tcp//ssh//OpenSSH 8.4
+       80/open/tcp//http//Apache httpd 2.4.41
+       443/open/tcp//https//Apache httpd 2.4.41</div>`;
+                } else if (cmd.includes('docker')) {
+                    content += `<div class="bash-output">NAMES               STATUS
+nginx-proxy         Up 2 days
+redis-cache         Up 5 hours
+postgresql-db       Up 3 days
+api-server          Up 1 hour</div>`;
+                } else if (cmd.includes('netstat')) {
+                    content += `<div class="bash-output">tcp    0.0.0.0:22    LISTEN    sshd
+tcp    0.0.0.0:80    LISTEN    apache2
+tcp    0.0.0.0:443   LISTEN    apache2
+tcp    0.0.0.0:3306  LISTEN    mysqld</div>`;
+                } else {
+                    content += `<div class="bash-output">[${Math.floor(Math.random() * 10) + 1} results found]</div>`;
+                }
+                
+                content += '<div class="bash-prompt">root@kali-linux:~# </div>';
+            }
+            
+            return content;
+        }
+        
+        function generatePythonCode() {
+            return `<div class="ide-sidebar"></div>
+<div class="ide-main">
+    <div class="ide-tabs">
+        <div class="tab active">exploit.py</div>
+        <div class="tab">scanner.py</div>
+        <div class="tab">payload.py</div>
+    </div>
+    <div class="code-editor">
+<span class="line-number">1</span><span class="python-comment"># Advanced Network Penetration Script</span>
+<span class="line-number">2</span><span class="python-keyword">import</span> socket, threading, hashlib, base64
+<span class="line-number">3</span><span class="python-keyword">from</span> scapy.all <span class="python-keyword">import</span> *
+<span class="line-number">4</span><span class="python-keyword">import</span> requests, json, time
+<span class="line-number">5</span>
+<span class="line-number">6</span><span class="python-keyword">class</span> <span class="python-function">NetworkScanner</span>:
+<span class="line-number">7</span>    <span class="python-keyword">def</span> <span class="python-function">__init__</span>(<span class="variable">self</span>, <span class="variable">target_range</span>):
+<span class="line-number">8</span>        <span class="variable">self.target_range</span> = <span class="variable">target_range</span>
+<span class="line-number">9</span>        <span class="variable">self.open_ports</span> = []
+<span class="line-number">10</span>        <span class="variable">self.vulnerabilities</span> = {}
+<span class="line-number">11</span>
+<span class="line-number">12</span>    <span class="python-keyword">def</span> <span class="python-function">port_scan</span>(<span class="variable">self</span>, <span class="variable">host</span>, <span class="variable">port</span>):
+<span class="line-number">13</span>        <span class="python-keyword">try</span>:
+<span class="line-number">14</span>            <span class="variable">sock</span> = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+<span class="line-number">15</span>            <span class="variable">sock</span>.settimeout(<span class="number">1</span>)
+<span class="line-number">16</span>            <span class="variable">result</span> = <span class="variable">sock</span>.connect_ex((<span class="variable">host</span>, <span class="variable">port</span>))
+<span class="line-number">17</span>            <span class="python-keyword">if</span> <span class="variable">result</span> == <span class="number">0</span>:
+<span class="line-number">18</span>                <span class="python-keyword">print</span>(<span class="python-string">f"Port {port} is open on {host}"</span>)
+<span class="line-number">19</span>                <span class="variable">self.open_ports</span>.append((<span class="variable">host</span>, <span class="variable">port</span>))
+<span class="line-number">20</span>            <span class="variable">sock</span>.close()
+<span class="line-number">21</span>        <span class="python-keyword">except</span> Exception <span class="python-keyword">as</span> <span class="variable">e</span>:
+<span class="line-number">22</span>            <span class="python-keyword">pass</span>
+<span class="line-number">23</span>
+<span class="line-number">24</span>    <span class="python-keyword">def</span> <span class="python-function">exploit_ssh</span>(<span class="variable">self</span>, <span class="variable">target</span>, <span class="variable">username</span>, <span class="variable">password</span>):
+<span class="line-number">25</span>        <span class="python-comment"># SSH brute force implementation</span>
+<span class="line-number">26</span>        <span class="python-keyword">return</span> <span class="python-function">paramiko_connect</span>(<span class="variable">target</span>, <span class="variable">username</span>, <span class="variable">password</span>)
+<span class="cursor"></span>
+    </div>
+</div>`;
+        }
+        
+        function generateJavaScriptCode() {
+            return `<div class="ide-sidebar"></div>
+<div class="ide-main">
+    <div class="ide-tabs">
+        <div class="tab active">payload.js</div>
+        <div class="tab">inject.js</div>
+        <div class="tab">crypto.js</div>
+    </div>
+    <div class="code-editor">
+<span class="line-number">1</span><span class="js-keyword">const</span> <span class="variable">crypto</span> = <span class="js-keyword">require</span>(<span class="js-string">'crypto'</span>);
+<span class="line-number">2</span><span class="js-keyword">const</span> <span class="variable">net</span> = <span class="js-keyword">require</span>(<span class="js-string">'net'</span>);
+<span class="line-number">3</span><span class="js-keyword">const</span> <span class="variable">fs</span> = <span class="js-keyword">require</span>(<span class="js-string">'fs'</span>);
+<span class="line-number">4</span>
+<span class="line-number">5</span><span class="js-keyword">class</span> <span class="js-function">CryptoMiner</span> {
+<span class="line-number">6</span>    <span class="js-function">constructor</span>(<span class="variable">poolAddress</span>, <span class="variable">walletAddress</span>) {
+<span class="line-number">7</span>        <span class="js-keyword">this</span>.<span class="variable">pool</span> = <span class="variable">poolAddress</span>;
+<span class="line-number">8</span>        <span class="js-keyword">this</span>.<span class="variable">wallet</span> = <span class="variable">walletAddress</span>;
+<span class="line-number">9</span>        <span class="js-keyword">this</span>.<span class="variable">hashRate</span> = <span class="number">0</span>;
+<span class="line-number">10</span>    }
+<span class="line-number">11</span>
+<span class="line-number">12</span>    <span class="js-keyword">async</span> <span class="js-function">startMining</span>() {
+<span class="line-number">13</span>        <span class="js-keyword">const</span> <span class="variable">socket</span> = <span class="js-keyword">new</span> net.<span class="js-function">Socket</span>();
+<span class="line-number">14</span>        <span class="variable">socket</span>.<span class="js-function">connect</span>(<span class="number">4444</span>, <span class="js-keyword">this</span>.<span class="variable">pool</span>);
+<span class="line-number">15</span>        
+<span class="line-number">16</span>        <span class="variable">socket</span>.<span class="js-function">on</span>(<span class="js-string">'data'</span>, (<span class="variable">data</span>) => {
+<span class="line-number">17</span>            <span class="js-keyword">const</span> <span class="variable">job</span> = JSON.<span class="js-function">parse</span>(<span class="variable">data</span>);
+<span class="line-number">18</span>            <span class="js-keyword">this</span>.<span class="js-function">processJob</span>(<span class="variable">job</span>);
+<span class="line-number">19</span>        });
+<span class="line-number">20</span>    }
+<span class="line-number">21</span>
+<span class="line-number">22</span>    <span class="js-function">processJob</span>(<span class="variable">job</span>) {
+<span class="line-number">23</span>        <span class="js-keyword">for</span> (<span class="js-keyword">let</span> <span class="variable">nonce</span> = <span class="number">0</span>; <span class="variable">nonce</span> < <span class="number">0xFFFFFFFF</span>; <span class="variable">nonce</span>++) {
+<span class="line-number">24</span>            <span class="js-keyword">const</span> <span class="variable">hash</span> = crypto.<span class="js-function">createHash</span>(<span class="js-string">'sha256'</span>);
+<span class="line-number">25</span>            <span class="variable">hash</span>.<span class="js-function">update</span>(<span class="variable">job</span>.<span class="variable">data</span> + <span class="variable">nonce</span>);
+<span class="line-number">26</span>            <span class="js-keyword">const</span> <span class="variable">result</span> = <span class="variable">hash</span>.<span class="js-function">digest</span>(<span class="js-string">'hex'</span>);
+<span class="line-number">27</span>            
+<span class="line-number">28</span>            <span class="js-keyword">if</span> (<span class="variable">result</span>.<span class="js-function">startsWith</span>(<span class="js-string">'0000'</span>)) {
+<span class="line-number">29</span>                console.<span class="js-function">log</span>(<span class="js-string">\`Found hash: \${result}\`</span>);
+<span class="line-number">30</span>                <span class="js-keyword">return</span> <span class="variable">nonce</span>;
+<span class="line-number">31</span>            }
+<span class="line-number">32</span>        }
+<span class="line-number">33</span>    }
+<span class="line-number">34</span>}<span class="cursor"></span>
+    </div>
+</div>`;
+        }
+        
+        function generateSQLContent() {
+            return `<span class="line-number">1</span><span class="sql-keyword">SELECT</span> u.username, u.email, u.password_hash,
+<span class="line-number">2</span>       p.profile_data, a.access_token, a.created_at
+<span class="line-number">3</span><span class="sql-keyword">FROM</span> <span class="sql-table">users</span> u
+<span class="line-number">4</span><span class="sql-keyword">LEFT JOIN</span> <span class="sql-table">profiles</span> p <span class="sql-keyword">ON</span> u.id = p.user_id
+<span class="line-number">5</span><span class="sql-keyword">LEFT JOIN</span> <span class="sql-table">access_tokens</span> a <span class="sql-keyword">ON</span> u.id = a.user_id
+<span class="line-number">6</span><span class="sql-keyword">WHERE</span> u.role = <span class="sql-string">'admin'</span>
+<span class="line-number">7</span>   <span class="sql-keyword">AND</span> a.expires_at > <span class="sql-keyword">NOW</span>()
+<span class="line-number">8</span><span class="sql-keyword">ORDER BY</span> u.last_login <span class="sql-keyword">DESC</span>;
+<span class="line-number">9</span>
+<span class="line-number">10</span><span class="comment">-- Attempting injection vector</span>
+<span class="line-number">11</span><span class="sql-keyword">UNION SELECT</span> <span class="sql-string">'admin'</span>, <span class="sql-string">'admin@target.com'</span>, <span class="sql-string">'5e884898da280471'</span>,
+<span class="line-number">12</span>              <span class="sql-string">'{"role":"superuser"}'</span>, <span class="sql-string">'eyJ0eXAiOiJKV1Qi'</span>, <span class="sql-keyword">NOW</span>()
+<span class="line-number">13</span><span class="sql-keyword">FROM</span> <span class="sql-table">information_schema.tables</span> 
+<span class="line-number">14</span><span class="sql-keyword">WHERE</span> table_name = <span class="sql-string">'users'</span>;
+<span class="line-number">15</span>
+<span class="line-number">16</span><span class="comment">-- Results: 247 rows affected</span>
+<span class="line-number">17</span><span class="success">Query executed successfully in 0.043ms</span><span class="cursor"></span>`;
+        }
+        
+        function generateLogViewer() {
+            const logs = [
+                '[2024-08-12 15:23:45] INFO: SSH connection established from 192.168.1.105',
+                '[2024-08-12 15:23:47] WARNING: Failed login attempt for user "admin" from 192.168.1.105',
+                '[2024-08-12 15:23:49] WARNING: Failed login attempt for user "root" from 192.168.1.105',
+                '[2024-08-12 15:23:52] SUCCESS: User "backup" authenticated from 192.168.1.105',
+                '[2024-08-12 15:24:01] INFO: File download initiated: /etc/shadow',
+                '[2024-08-12 15:24:03] ERROR: Permission denied accessing /etc/shadow',
+                '[2024-08-12 15:24:05] INFO: Privilege escalation attempt detected',
+                '[2024-08-12 15:24:07] CRITICAL: Root access granted to user "backup"',
+                '[2024-08-12 15:24:10] INFO: System configuration backup created',
+                '[2024-08-12 15:24:15] WARNING: Unusual network activity detected on port 4444',
+                '[2024-08-12 15:24:18] INFO: Database connection pool exhausted',
+                '[2024-08-12 15:24:22] ERROR: Memory usage above 85% threshold'
+            ];
+            
+            let content = '';
+            logs.forEach((log, index) => {
+                let className = 'bash-output';
+                if (log.includes('ERROR') || log.includes('CRITICAL')) className = 'bash-error';
+                if (log.includes('SUCCESS')) className = 'success';
+                if (log.includes('WARNING')) className = 'bash-output';
+                
+                content += `<div class="${className}">${log}</div>`;
+            });
+            
+            return content + '<span class="cursor"></span>';
+        }
+        
+        function generateNetworkMonitor() {
+            return `<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <h3 style="color: #4ec9b0; margin-bottom: 10px;">Active Connections</h3>
+                    <div class="bash-output">TCP  192.168.1.105:22    ESTABLISHED</div>
+                    <div class="bash-output">TCP  192.168.1.105:80    TIME_WAIT</div>
+                    <div class="bash-output">TCP  10.0.0.15:443      ESTABLISHED</div>
+                    <div class="bash-output">UDP  8.8.8.8:53         OPEN</div>
+                    <div class="bash-output">TCP  192.168.1.200:3306 ESTABLISHED</div>
+                    <div class="bash-output">TCP  172.16.0.50:445    LISTENING</div>
+                </div>
+                <div>
+                    <h3 style="color: #ffa657; margin-bottom: 10px;">Traffic Analysis</h3>
+                    <div class="success">Packets captured: 15,847</div>
+                    <div class="bash-output">HTTP requests: 2,344</div>
+                    <div class="bash-output">HTTPS requests: 8,901</div>
+                    <div class="bash-error">Suspicious packets: 23</div>
+                    <div class="bash-output">Bandwidth: ↑ 2.4 MB/s ↓ 15.8 MB/s</div>
+                </div>
+            </div>
+            <div style="margin-top: 20px;">
+                <h3 style="color: #d2a8ff; margin-bottom: 10px;">Port Scan Results</h3>
+                <div class="success">192.168.1.100 - Port 22 (SSH) OPEN</div>
+                <div class="success">192.168.1.100 - Port 80 (HTTP) OPEN</div>
+                <div class="success">192.168.1.100 - Port 443 (HTTPS) OPEN</div>
+                <div class="bash-error">192.168.1.100 - Port 21 (FTP) FILTERED</div>
+                <div class="bash-output">192.168.1.100 - Port 3389 (RDP) CLOSED</div>
+            </div><span class="cursor"></span>`;
+        }
+
+        // Add new window functions
+        function addBlockchainWindow() {
+            const x = Math.random() * (window.innerWidth - 600);
+            const y = Math.random() * (window.innerHeight - 400);
+            createWindow('Blockchain Network - Bitcoin Core', generateBlockchainContent(), x, y, 800, 600, 'blockchain');
+        }
+
+        function addQuantumWindow() {
+            const x = Math.random() * (window.innerWidth - 600);
+            const y = Math.random() * (window.innerHeight - 400);
+            createWindow('Quantum Computing - IBM Q System', generateQuantumContent(), x, y, 750, 550, 'quantum');
+        }
+        
+        // Initialize windows
+        setTimeout(() => {
+            createWindow('Terminal - Kali Linux', generateBashSession(), 50, 50, 800, 500, 'terminal');
+        }, 500);
+        
+        setTimeout(() => {
+            createWindow('VSCode - exploit.py', generatePythonCode(), 300, 100, 900, 600, 'vscode');
+        }, 1500);
+        
+        setTimeout(() => {
+            createWindow('Database Client - PostgreSQL', generateSQLContent(), 200, 200, 700, 400, 'database-client');
+        }, 2500);
+        
+        setTimeout(() => {
+            createWindow('System Logs - /var/log/auth.log', generateLogViewer(), 500, 150, 800, 450, 'log-viewer');
+        }, 3500);
+        
+        setTimeout(() => {
+            createWindow('Network Monitor - Wireshark', generateNetworkMonitor(), 100, 300, 750, 500, 'network-monitor');
+        }, 4500);
+        
+        setTimeout(() => {
+            createWindow('Node.js - crypto-miner.js', generateJavaScriptCode(), 600, 80, 850, 550, 'vscode');
+        }, 5500);
+
+        // Add blockchain and quantum windows
+        setTimeout(() => {
+            addBlockchainWindow();
+        }, 6500);
+
+        setTimeout(() => {
+            addQuantumWindow();
+        }, 7500);
+        
+        // Continuous content updates
+        function updateTerminalContent() {
+            const terminals = document.querySelectorAll('.terminal .window-content');
+            terminals.forEach(terminal => {
+                if (Math.random() > 0.7) {
+                    const newCommands = [
+                        '<div class="bash-prompt">root@kali-linux:~# </div><div class="bash-command">hydra -l admin -P /usr/share/wordlists/rockyou.txt ssh://192.168.1.100</div><div class="bash-output">Hydra v9.1 starting at 2024-08-12 15:25:30</div>',
+                        '<div class="bash-prompt">root@kali-linux:~# </div><div class="bash-command">sqlmap -u "http://target.com/login.php" --data="username=admin&password=test" --dump</div><div class="bash-output">Database: mysql [5 tables]</div>',
+                        '<div class="bash-prompt">root@kali-linux:~# </div><div class="bash-command">msfconsole -q -x "use exploit/windows/smb/ms17_010_eternalblue"</div><div class="bash-output">msf exploit(windows/smb/ms17_010_eternalblue) ></div>'
+                    ];
+                    
+                    const randomCommand = newCommands[Math.floor(Math.random() * newCommands.length)];
+                    terminal.innerHTML += randomCommand;
+                    terminal.scrollTop = terminal.scrollHeight;
+                }
+            });
+        }
+        
+        function updateLogContent() {
+            const logs = document.querySelectorAll('.log-viewer .window-content');
+            logs.forEach(log => {
+                if (Math.random() > 0.8) {
+                    const newLogs = [
+                        `<div class="bash-output">[${new Date().toLocaleTimeString()}] INFO: New connection from 192.168.1.${Math.floor(Math.random() * 255)}</div>`,
+                        `<div class="bash-error">[${new Date().toLocaleTimeString()}] ERROR: Authentication failed for user "admin"</div>`,
+                        `<div class="success">[${new Date().toLocaleTimeString()}] SUCCESS: File transfer completed</div>`,
+                        `<div class="bash-output">[${new Date().toLocaleTimeString()}] WARNING: High CPU usage detected</div>`
+                    ];
+                    
+                    const randomLog = newLogs[Math.floor(Math.random() * newLogs.length)];
+                    log.innerHTML += randomLog;
+                    log.scrollTop = log.scrollHeight;
+                }
+            });
+        }
+        
+        function updateNetworkMonitor() {
+            const monitors = document.querySelectorAll('.network-monitor .window-content');
+            monitors.forEach(monitor => {
+                if (Math.random() > 0.9) {
+                    // Update packet counts and traffic stats
+                    const content = monitor.innerHTML;
+                    const updatedContent = content.replace(/Packets captured: \d+,\d+/, `Packets captured: ${Math.floor(Math.random() * 50000 + 10000).toLocaleString()}`);
+                    monitor.innerHTML = updatedContent;
+                }
+            });
+        }
+
+        function updateBlockchainContent() {
+            const blockchain = document.querySelectorAll('.blockchain .window-content');
+            blockchain.forEach(block => {
+                if (Math.random() > 0.85) {
+                    const newBlock = `<div class="bash-output">⛏️  New block mined: #${Math.floor(Math.random() * 10000)}</div>`;
+                    block.innerHTML += newBlock;
+                    block.scrollTop = block.scrollHeight;
+                }
+            });
+        }
+
+        function updateQuantumContent() {
+            const quantum = document.querySelectorAll('.quantum .window-content');
+            quantum.forEach(q => {
+                if (Math.random() > 0.88) {
+                    const newQuantum = `<div class="success">🔬 Quantum measurement completed: |${Math.random() > 0.5 ? '1' : '0'}⟩</div>`;
+                    q.innerHTML += newQuantum;
+                    q.scrollTop = q.scrollHeight;
+                }
+            });
+        }
+        
+        // Auto-spawn new windows occasionally
+        function spawnRandomWindow() {
+            if (windows.length < 10) {
+                const windowTypes = [
+                    { title: 'Metasploit Console', content: generateBashSession(), theme: 'terminal' },
+                    { title: 'Burp Suite - Proxy', content: generateLogViewer(), theme: 'log-viewer' },
+                    { title: 'Nessus Vulnerability Scanner', content: generateNetworkMonitor(), theme: 'network-monitor' },
+                    { title: 'John the Ripper', content: generateBashSession(), theme: 'terminal' },
+                    { title: 'Aircrack-ng', content: generateBashSession(), theme: 'terminal' },
+                    { title: 'Ethereum Mining Pool', content: generateBlockchainContent(), theme: 'blockchain' },
+                    { title: 'Google Quantum AI', content: generateQuantumContent(), theme: 'quantum' }
+                ];
+                
+                const randomType = windowTypes[Math.floor(Math.random() * windowTypes.length)];
+                const x = Math.random() * (window.innerWidth - 600);
+                const y = Math.random() * (window.innerHeight - 400);
+                
+                createWindow(randomType.title, randomType.content, x, y, 700, 450, randomType.theme);
+            }
+        }
+        
+        // Update intervals
+        setInterval(updateTerminalContent, 3000);
+        setInterval(updateLogContent, 2000);
+        setInterval(updateNetworkMonitor, 5000);
+        setInterval(updateBlockchainContent, 4000);
+        setInterval(updateQuantumContent, 6000);
+        setInterval(spawnRandomWindow, 15000);
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 't') {
+                e.preventDefault();
+                spawnRandomWindow();
+            }
+            if (e.ctrlKey && e.key === 'b') {
+                e.preventDefault();
+                addBlockchainWindow();
+            }
+            if (e.ctrlKey && e.key === 'q') {
+                e.preventDefault();
+                addQuantumWindow();
+            }
+            if (e.key === 'F11') {
+                e.preventDefault();
+                document.documentElement.requestFullscreen();
+            }
+        });
+        
+        // Click to focus windows
+        document.addEventListener('click', (e) => {
+            const window = e.target.closest('.window');
+            if (window) {
+                window.style.zIndex = windowZIndex++;
+            }
+        });
+    </script>
+</body>
+</html>

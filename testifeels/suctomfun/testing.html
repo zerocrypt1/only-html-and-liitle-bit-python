@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Development Environment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(45deg, #0f0f23, #1a1a2e, #16213e);
+            font-family: 'Consolas', 'Monaco', 'Lucida Console', monospace;
+            overflow: hidden;
+            height: 100vh;
+            color: #ffffff;
+        }
+        
+        .desktop {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        
+        .window {
+            position: absolute;
+            background: rgba(13, 17, 23, 0.95);
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            box-shadow: 0 16px 32px rgba(1, 4, 9, 0.85);
+            backdrop-filter: blur(8px);
+            min-width: 400px;
+            min-height: 300px;
+            resize: both;
+            overflow: hidden;
+            opacity: 0; /* Start hidden for animation */
+            transform: scale(0.95); /* Start slightly scaled down */
+            transition: all 0.3s ease-out; /* Smooth transition for opening/closing */
+        }
+
+        .window.open {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .window-header {
+            background: linear-gradient(180deg, #21262d 0%, #161b22 100%);
+            padding: 8px 12px;
+            border-bottom: 1px solid #30363d;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: move;
+            user-select: none;
+        }
+        
+        .window-title {
+            font-size: 13px;
+            color: #c9d1d9;
+            font-weight: 500;
+        }
+        
+        .window-controls {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .control-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background 0.15s ease-in-out;
+        }
+        
+        .close { background: #ff5f56; }
+        .minimize { background: #ffbd2e; }
+        .maximize { background: #27ca3f; }
+
+        .control-btn:hover {
+            opacity: 0.8;
+        }
+        
+        .window-content {
+            height: calc(100% - 40px);
+            overflow: auto;
+            padding: 12px;
+            font-size: 13px;
+            line-height: 1.4;
+            white-space: pre-wrap; /* Allows line breaks */
+            word-wrap: break-word; /* Prevents long words from breaking layout */
+        }
+        
+        .terminal {
+            background: #0d1117;
+            color: #c9d1d9;
+        }
+        
+        .vscode {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 0;
+        }
+        
+        .ide-sidebar {
+            width: 60px;
+            background: #2d2d30;
+            float: left;
+            height: 100%;
+            border-right: 1px solid #3e3e42;
+        }
+        
+        .ide-main {
+            margin-left: 60px;
+            height: 100%;
+        }
+        
+        .ide-tabs {
+            background: #2d2d30;
+            height: 35px;
+            border-bottom: 1px solid #3e3e42;
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            gap: 2px;
+        }
+        
+        .tab {
+            background: #1e1e1e;
+            padding: 6px 12px;
+            border-radius: 3px 3px 0 0;
+            font-size: 12px;
+            color: #cccccc;
+            border: 1px solid #3e3e42;
+            border-bottom: none;
+        }
+        
+        .tab.active {
+            background: #1e1e1e;
+            color: #ffffff;
+        }
+        
+        .code-editor {
+            padding: 12px;
+            height: calc(100% - 35px);
+            overflow: auto;
+            font-family: 'Fira Code', 'Consolas', monospace;
+        }
+        
+        .line-number {
+            color: #858585;
+            margin-right: 16px;
+            user-select: none;
+            width: 30px;
+            display: inline-block;
+            text-align: right;
+        }
+        
+        .keyword { color: #569cd6; }
+        .string { color: #ce9178; }
+        .comment { color: #6a9955; font-style: italic; }
+        .function { color: #dcdcaa; }
+        .variable { color: #9cdcfe; }
+        .operator { color: #d4d4d4; }
+        .number { color: #b5cea8; }
+        .error { color: #f44747; }
+        .success { color: #4ec9b0; }
+        .warn { color: #ffbd2e; } /* Added warn color */
+        
+        .bash-prompt { color: #4ec9b0; display: inline; }
+        .bash-command { color: #c9d1d9; display: inline; }
+        .bash-output { color: #7c3aed; }
+        .bash-error { color: #f85149; }
+        .bash-warn { color: #ffbd2e; } /* Specific warning for bash */
+        
+        .python-keyword { color: #ff7b72; }
+        .python-string { color: #a5d6ff; }
+        .python-function { color: #d2a8ff; }
+        .python-comment { color: #8b949e; }
+        
+        .js-keyword { color: #ff7b72; }
+        .js-function { color: #ffa657; }
+        .js-string { color: #a5d6ff; }
+        
+        .sql-keyword { color: #79c0ff; }
+        .sql-table { color: #ffa657; }
+        .sql-string { color: #a5d6ff; }
+        
+        .cursor {
+            animation: blink 1s infinite;
+            background: #c9d1d9;
+            width: 8px;
+            height: 14px;
+            display: inline-block;
+            vertical-align: middle;
+            margin-left: 2px;
+        }
+        
+        .typing-line {
+            display: inline;
+        }
+        
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+        
+        .network-monitor {
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+        
+        .log-viewer {
+            background: #1a202c;
+            color: #e2e8f0;
+        }
+        
+        .database-client {
+            background: #2d3748;
+            color: #e2e8f0;
+        }
+        
+        .status-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 25px;
+            background: #0969da;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 12px;
+            font-size: 12px;
+            z-index: 1000;
+        }
+        
+        .cpu-usage {
+            color: #a5d6ff; /* Changed for better contrast */
+        }
+        
+        .memory-usage {
+            color: #f85149; /* Changed for better contrast */
+        }
+        
+        .network-activity {
+            color: #4ec9b0; /* Changed for better contrast */
+        }
+    </style>
+</head>
+<body>
+    <div class="desktop" id="desktop">
+    </div>
+    
+    <div class="status-bar">
+        <div>
+            <span id="time"></span> | 
+            <span class="cpu-usage">CPU: <span id="cpu">0</span>%</span> | 
+            <span class="memory-usage">RAM: <span id="memory">0</span>GB</span> | 
+            <span class="network-activity">↑<span id="upload">0</span> KB/s ↓<span id="download">0</span> KB/s</span>
+        </div>
+        <div>Connected: <span id="connected-devices">4</span> devices | Docker: <span id="docker-containers">12</span> containers running | Git: main ✓</div>
+    </div>
+
+    <script>
+        let windowZIndex = 100;
+        let windows = [];
+        
+        // --- Status bar updates ---
+        function updateStatusBar() {
+            document.getElementById('time').textContent = new Date().toLocaleTimeString();
+            document.getElementById('cpu').textContent = (Math.random() * 100).toFixed(1);
+            document.getElementById('memory').textContent = (Math.random() * 16 + 4).toFixed(1);
+            document.getElementById('upload').textContent = (Math.random() * 1000).toFixed(0);
+            document.getElementById('download').textContent = (Math.random() * 5000).toFixed(0);
+            document.getElementById('connected-devices').textContent = Math.floor(Math.random() * 5) + 3; // 3-7 devices
+            document.getElementById('docker-containers').textContent = Math.floor(Math.random() * 5) + 10; // 10-14 containers
+        }
+        setInterval(updateStatusBar, 1500); // Update every 1.5 seconds
+        updateStatusBar(); // Initial update
+
+        // --- Window Management Functions ---
+        function createWindow(title, contentHtml, x, y, width, height, theme = 'terminal') {
+            const windowEl = document.createElement('div');
+            windowEl.className = `window`;
+            windowEl.style.left = x + 'px';
+            windowEl.style.top = y + 'px';
+            windowEl.style.width = width + 'px';
+            windowEl.style.height = height + 'px';
+            windowEl.style.zIndex = windowZIndex++;
+            
+            windowEl.innerHTML = `
+                <div class="window-header">
+                    <div class="window-title">${title}</div>
+                    <div class="window-controls">
+                        <div class="control-btn close" onclick="closeWindow(this)"></div>
+                        <div class="control-btn minimize" onclick="minimizeWindow(this)"></div>
+                        <div class="control-btn maximize" onclick="maximizeWindow(this)"></div>
+                    </div>
+                </div>
+                <div class="window-content ${theme}">
+                    ${contentHtml}
+                </div>
+            `;
+            
+            // Add initial open class for animation
+            setTimeout(() => windowEl.classList.add('open'), 50);
+
+            // Make draggable
+            makeWindowDraggable(windowEl);
+            
+            document.getElementById('desktop').appendChild(windowEl);
+            windows.push(windowEl);
+            
+            return windowEl;
+        }
+        
+        function makeWindowDraggable(windowEl) {
+            const header = windowEl.querySelector('.window-header');
+            let isDragging = false;
+            let currentX;
+            let currentY;
+            let initialX;
+            let initialY;
+            
+            header.addEventListener('mousedown', (e) => {
+                if (e.target.classList.contains('control-btn')) return; // Don't drag if clicking controls
+                isDragging = true;
+                windowEl.style.zIndex = windowZIndex++; // Bring to front
+                
+                initialX = e.clientX - windowEl.offsetLeft;
+                initialY = e.clientY - windowEl.offsetTop;
+
+                // Add active class for visual feedback during drag
+                windowEl.classList.add('dragging'); 
+            });
+            
+            document.addEventListener('mousemove', (e) => {
+                if (isDragging) {
+                    currentX = e.clientX - initialX;
+                    currentY = e.clientY - initialY;
+                    windowEl.style.left = currentX + 'px';
+                    windowEl.style.top = currentY + 'px';
+                }
+            });
+            
+            document.addEventListener('mouseup', () => {
+                isDragging = false;
+                windowEl.classList.remove('dragging'); // Remove active class
+            });
+        }
+        
+        function closeWindow(btn) {
+            const window = btn.closest('.window');
+            window.classList.remove('open'); // Trigger close animation
+            setTimeout(() => {
+                if (window.parentNode) {
+                    window.parentNode.removeChild(window);
+                    windows = windows.filter(w => w !== window);
+                }
+            }, 300); // Allow time for animation
+        }
+
+        function minimizeWindow(btn) {
+            const window = btn.closest('.window');
+            // A more complex implementation would hide it to a taskbar
+            // For now, let's just make it smaller and move it off-screen slightly
+            window.style.transform = 'scale(0.2)';
+            window.style.opacity = '0';
+            window.style.pointerEvents = 'none'; // Make it non-interactive when minimized
+        }
+
+        function maximizeWindow(btn) {
+            const window = btn.closest('.window');
+            // Simple maximize for now: toggle full screen vs original size
+            if (window.dataset.maximized === 'true') {
+                // Restore original size and position
+                window.style.width = window.dataset.originalWidth + 'px';
+                window.style.height = window.dataset.originalHeight + 'px';
+                window.style.left = window.dataset.originalX + 'px';
+                window.style.top = window.dataset.originalY + 'px';
+                window.dataset.maximized = 'false';
+            } else {
+                // Store original size and position
+                window.dataset.originalWidth = window.offsetWidth;
+                window.dataset.originalHeight = window.offsetHeight;
+                window.dataset.originalX = window.offsetLeft;
+                window.dataset.originalY = window.offsetTop;
+
+                // Maximize
+                window.style.width = '100vw';
+                window.style.height = 'calc(100vh - 25px)'; // Account for status bar
+                window.style.left = '0';
+                window.style.top = '0';
+                window.dataset.maximized = 'true';
+            }
+            window.style.pointerEvents = 'auto'; // Ensure interactive
+            window.style.transform = 'scale(1)'; // Ensure visible
+            window.style.opacity = '1';
+        }
+        
+        // --- Content Generation Functions ---
+        function getTerminalPrompt() {
+            const prompts = [
+                '<span class="bash-prompt">root@kali-linux:~# </span>',
+                '<span class="bash-prompt">user@dev-server:~$ </span>',
+                '<span class="bash-prompt">(venv) devuser@project:~/app$ </span>',
+                '<span class="bash-prompt">admin@prod-db:/var/log# </span>'
+            ];
+            return prompts[Math.floor(Math.random() * prompts.length)];
+        }
+
+        function generateBashSession() {
+            const commands = [
+                'sudo nmap -sS -O 192.168.1.0/24',
+                'ping -c 4 google.com',
+                'ls -la /var/www/html',
+                'grep -r "password" /etc/',
+                'apt update && apt upgrade -y',
+                'python3 exploit.py --target 10.0.0.5 --port 8080',
+                'docker-compose up -d --build',
+                'git status',
+                'kubectl get pods --all-namespaces',
+                'curl -X POST -H "Content-Type: application/json" -d \'{"cmd":"getUsers"}\' http://localhost:3000/api'
+            ];
+            
+            let content = '';
+            for (let i = 0; i < 5; i++) { // Initial 5 commands
+                const cmd = commands[Math.floor(Math.random() * commands.length)];
+                content += `${getTerminalPrompt()}<span class="bash-command">${cmd}</span>\n`;
+                
+                // Add realistic output based on command
+                if (cmd.includes('nmap')) {
+                    content += `<span class="bash-output">Starting Nmap 7.91 ( https://nmap.org )
+Host: 192.168.1.${Math.floor(Math.random() * 255)}
+Ports: 22/open/tcp//ssh//OpenSSH 8.4
+       80/open/tcp//http//Apache httpd 2.4.41
+       443/open/tcp//https//Apache httpd 2.4.41
+Nmap done: 1 IP address (1 host up) scanned in 5.34 seconds</span>\n`;
+                } else if (cmd.includes('ping')) {
+                    content += `<span class="bash-output">PING google.com (142.250.186.206) 56(84) bytes of data.
+64 bytes from maa03s30-in-f14.1e100.net (142.250.186.206): icmp_seq=1 ttl=117 time=21.3 ms
+64 bytes from maa03s30-in-f14.1e100.net (142.250.186.206): icmp_seq=2 ttl=117 time=20.8 ms
+--- google.com ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3004ms</span>\n`;
+                } else if (cmd.includes('ls -la')) {
+                    content += `<span class="bash-output">total 20
+drwxr-xr-x 5 root root 4096 Aug 10 10:00 .
+drwxr-xr-x 3 root root 4096 Aug  1 08:30 ..
+-rw-r--r-- 1 root root  177 May 15 2023 index.html
+-rw-r--r-- 1 root root  324 Jun 20 2023 styles.css
+drwxr-xr-x 2 root root 4096 Jul 01 14:15 images</span>\n`;
+                } else if (cmd.includes('grep')) {
+                    content += `<span class="bash-output">/etc/apache2/apache2.conf:#Password Protection
+/etc/nginx/nginx.conf:# No passwords here!</span>\n`;
+                } else if (cmd.includes('apt')) {
+                    content += `<span class="bash-output">Get:1 http://security.ubuntu.com/ubuntu focal-security/main amd64 libssl1.1 amd64 1.1.1f-1ubuntu2.20 [1300 kB]
+Fetched 1300 kB in 1s (1000 kB/s)
+Reading package lists... Done
+Building dependency tree       
+Reading state information... Done
+All packages are up to date.</span>\n`;
+                } else if (cmd.includes('docker-compose')) {
+                    content += `<span class="bash-output">Building services...
+Attaching to myapp_web_1, myapp_db_1
+myapp_web_1  | Web server started on port 80
+myapp_db_1   | Database connection successful</span>\n`;
+                } else if (cmd.includes('git status')) {
+                    content += `<span class="bash-output">On branch main
+Your branch is up to date with 'origin/main'.
+nothing to commit, working tree clean</span>\n`;
+                } else if (cmd.includes('kubectl')) {
+                    content += `<span class="bash-output">NAMESPACE     NAME                               READY   STATUS    RESTARTS   AGE
+default       my-app-7b8c7b8c7c-abcd1             1/1     Running   0          3d
+kube-system   kube-dns-6f4fd4bmdj                3/3     Running   0          5d</span>\n`;
+                } else if (cmd.includes('curl')) {
+                    content += `<span class="bash-output">{"status":"success","data":[{"id":1,"name":"Alice"},{"id":2,"name":"Bob"}]}</span>\n`;
+                }
+                else {
+                    const randomOutput = Math.random() < 0.2 ? '<span class="bash-error">Error: Command not found or permission denied.</span>' :
+                                         Math.random() < 0.4 ? '<span class="bash-warn">Warning: Some dependencies outdated.</span>' :
+                                         `<span class="bash-output">Output generated by ${cmd.split(' ')[0]}... (${Math.floor(Math.random() * 20) + 1} lines)</span>`;
+                    content += `${randomOutput}\n`;
+                }
+                content += '\n'; // Add extra newline for spacing
+            }
+            return content;
+        }
+        
+        function generatePythonCode() {
+            return `<div class="ide-sidebar"></div>
+<div class="ide-main">
+    <div class="ide-tabs">
+        <div class="tab active">exploit.py</div>
+        <div class="tab">scanner.py</div>
+        <div class="tab">payload.py</div>
+    </div>
+    <div class="code-editor">
+<span class="line-number">1</span><span class="python-comment"># Advanced Network Penetration Script</span>
+<span class="line-number">2</span><span class="python-keyword">import</span> socket, threading, hashlib, base64
+<span class="line-number">3</span><span class="python-keyword">from</span> scapy.all <span class="python-keyword">import</span> *
+<span class="line-number">4</span><span class="python-keyword">import</span> requests, json, time
+<span class="line-number">5</span>
+<span class="line-number">6</span><span class="python-keyword">class</span> <span class="python-function">NetworkScanner</span>:
+<span class="line-number">7</span>    <span class="python-keyword">def</span> <span class="python-function">__init__</span>(<span class="variable">self</span>, <span class="variable">target_range</span>):
+<span class="line-number">8</span>        <span class="variable">self.target_range</span> = <span class="variable">target_range</span>
+<span class="line-number">9</span>        <span class="variable">self.open_ports</span> = []
+<span class="line-number">10</span>        <span class="variable">self.vulnerabilities</span> = {}
+<span class="line-number">11</span>
+<span class="line-number">12</span>    <span class="python-keyword">def</span> <span class="python-function">port_scan</span>(<span class="variable">self</span>, <span class="variable">host</span>, <span class="variable">port</span>):
+<span class="line-number">13</span>        <span class="python-keyword">try</span>:
+<span class="line-number">14</span>            <span class="variable">sock</span> = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+<span class="line-number">15</span>            <span class="variable">sock</span>.settimeout(<span class="number">1</span>)
+<span class="line-number">16</span>            <span class="variable">result</span> = <span class="variable">sock</span>.connect_ex((<span class="variable">host</span>, <span class="variable">port</span>))
+<span class="line-number">17</span>            <span class="python-keyword">if</span> <span class="variable">result</span> == <span class="number">0</span>:
+<span class="line-number">18</span>                <span class="python-keyword">print</span>(<span class="python-string">f"Port {port} is open on {host}"</span>)
+<span class="line-number">19</span>                <span class="variable">self.open_ports</span>.append((<span class="variable">host</span>, <span class="variable">port</span>))
+<span class="line-number">20</span>            <span class="variable">sock</span>.close()
+<span class="line-number">21</span>        <span class="python-keyword">except</span> Exception <span class="python-keyword">as</span> <span class="variable">e</span>:
+<span class="line-number">22</span>            <span class="python-keyword">pass</span>
+<span class="line-number">23</span>
+<span class="line-number">24</span>    <span class="python-keyword">def</span> <span class="python-function">exploit_ssh</span>(<span class="variable">self</span>, <span class="variable">target</span>, <span class="variable">username</span>, <span class="variable">password</span>):
+<span class="line-number">25</span>        <span class="python-comment"># SSH brute force implementation using Paramiko (not included for brevity)</span>
+<span class="line-number">26</span>        <span class="python-keyword">if</span> <span class="variable">paramiko_connect</span>(<span class="variable">target</span>, <span class="variable">username</span>, <span class="variable">password</span>):
+<span class="line-number">27</span>            <span class="python-keyword">return</span> <span class="python-string">"SSH exploit successful!"</span>
+<span class="line-number">28</span>        <span class="python-keyword">else</span>:
+<span class="line-number">29</span>            <span class="python-keyword">return</span> <span class="python-string">"SSH exploit failed."</span>
+<span class="line-number">30</span>
+<span class="line-number">31</span><span class="python-keyword">def</span> <span class="python-function">main</span>():
+<span class="line-number">32</span>    <span class="variable">scanner</span> = NetworkScanner(<span class="python-string">"192.168.1.0/24"</span>)
+<span class="line-number">33</span>    <span class="variable">scanner</span>.port_scan(<span class="python-string">"192.168.1.1"</span>, <span class="number">22</span>)
+<span class="line-number">34</span>    <span class="python-keyword">print</span>(<span class="variable">scanner</span>.exploit_ssh(<span class="python-string">"192.168.1.1"</span>, <span class="python-string">"admin"</span>, <span class="python-string">"password123"</span>))
+<span class="line-number">35</span>
+<span class="line-number">36</span><span class="python-keyword">if</span> __name__ == <span class="python-string">"__main__"</span>:
+<span class="line-number">37</span>    <span class="python-function">main</span>()
+    </div>
+</div>`;
+        }
+        
+        function generateJavaScriptCode() {
+            return `<div class="ide-sidebar"></div>
+<div class="ide-main">
+    <div class="ide-tabs">
+        <div class="tab active">payload.js</div>
+        <div class="tab">inject.js</div>
+        <div class="tab">crypto.js</div>
+    </div>
+    <div class="code-editor">
+<span class="line-number">1</span><span class="js-keyword">const</span> <span class="variable">crypto</span> = <span class="js-keyword">require</span>(<span class="js-string">'crypto'</span>);
+<span class="line-number">2</span><span class="js-keyword">const</span> <span class="variable">net</span> = <span class="js-keyword">require</span>(<span class="js-string">'net'</span>);
+<span class="line-number">3</span><span class="js-keyword">const</span> <span class="variable">fs</span> = <span class="js-keyword">require</span>(<span class="js-string">'fs'</span>);
+<span class="line-number">4</span>
+<span class="line-number">5</span><span class="js-keyword">class</span> <span class="js-function">CryptoMiner</span> {
+<span class="line-number">6</span>    <span class="js-function">constructor</span>(<span class="variable">poolAddress</span>, <span class="variable">walletAddress</span>) {
+<span class="line-number">7</span>        <span class="js-keyword">this</span>.<span class="variable">pool</span> = <span class="variable">poolAddress</span>;
+<span class="line-number">8</span>        <span class="js-keyword">this</span>.<span class="variable">wallet</span> = <span class="variable">walletAddress</span>;
+<span class="line-number">9</span>        <span class="js-keyword">this</span>.<span class="variable">hashRate</span> = <span class="number">0</span>;
+<span class="line-number">10</span>    }
+<span class="line-number">11</span>
+<span class="line-number">12</span>    <span class="js-keyword">async</span> <span class="js-function">startMining</span>() {
+<span class="line-number">13</span>        <span class="js-keyword">const</span> <span class="variable">socket</span> = <span class="js-keyword">new</span> net.<span class="js-function">Socket</span>();
+<span class="line-number">14</span>        <span class="variable">socket</span>.<span class="js-function">connect</span>(<span class="number">4444</span>, <span class="js-keyword">this</span>.<span class="variable">pool</span>);
+<span class="line-number">15</span>        
+<span class="line-number">16</span>        <span class="variable">socket</span>.<span class="js-function">on</span>(<span class="js-string">'data'</span>, (<span class="variable">data</span>) => {
+<span class="line-number">17</span>            <span class="js-keyword">const</span> <span class="variable">job</span> = JSON.<span class="js-function">parse</span>(<span class="variable">data</span>);
+<span class="line-number">18</span>            <span class="js-keyword">this</span>.<span class="js-function">processJob</span>(<span class="variable">job</span>);
+<span class="line-number">19</span>        });
+<span class="line-number">20</span>    }
+<span class="line-number">21</span>
+<span class="line-number">22</span>    <span class="js-function">processJob</span>(<span class="variable">job</span>) {
+<span class="line-number">23</span>        <span class="js-keyword">for</span> (<span class="js-keyword">let</span> <span class="variable">nonce</span> = <span class="number">0</span>; <span class="variable">nonce</span> < <span class="number">0xFFFFFFFF</span>; <span class="variable">nonce</span>++) {
+<span class="line-number">24</span>            <span class="js-keyword">const</span> <span class="variable">hash</span> = crypto.<span class="js-function">createHash</span>(<span class="js-string">'sha256'</span>);
+<span class="line-number">25</span>            <span class="variable">hash</span>.<span class="js-function">update</span>(<span class="variable">job</span>.<span class="variable">data</span> + <span class="variable">nonce</span>);
+<span class="line-number">26</span>            <span class="js-keyword">const</span> <span class="variable">result</span> = <span class="variable">hash</span>.<span class="js-function">digest</span>(<span class="js-string">'hex'</span>);
+<span class="line-number">27</span>            
+<span class="line-number">28</span>            <span class="js-keyword">if</span> (<span class="variable">result</span>.<span class="js-function">startsWith</span>(<span class="js-string">'0000'</span>)) {
+<span class="line-number">29</span>                console.<span class="js-function">log</span>(<span class="js-string">\`Found hash: \${result}\`</span>);
+<span class="line-number">30</span>                <span class="js-keyword">return</span> <span class="variable">nonce</span>;
+<span class="line-number">31</span>            }
+<span class="line-number">32</span>        }
+<span class="line-number">33</span>    }
+<span class="line-number">34</span>}
+    </div>
+</div>`;
+        }
+        
+        function generateSQLContent() {
+            return `<span class="line-number">1</span><span class="sql-keyword">SELECT</span> u.username, u.email, u.password_hash,
+<span class="line-number">2</span>         p.profile_data, a.access_token, a.created_at
+<span class="line-number">3</span><span class="sql-keyword">FROM</span> <span class="sql-table">users</span> u
+<span class="line-number">4</span><span class="sql-keyword">LEFT JOIN</span> <span class="sql-table">profiles</span> p <span class="sql-keyword">ON</span> u.id = p.user_id
+<span class="line-number">5</span><span class="sql-keyword">LEFT JOIN</span> <span class="sql-table">access_tokens</span> a <span class="sql-keyword">ON</span> u.id = a.user_id
+<span class="line-number">6</span><span class="sql-keyword">WHERE</span> u.role = <span class="sql-string">'admin'</span>
+<span class="line-number">7</span>    <span class="sql-keyword">AND</span> a.expires_at > <span class="sql-keyword">NOW</span>()
+<span class="line-number">8</span><span class="sql-keyword">ORDER BY</span> u.last_login <span class="sql-keyword">DESC</span>;
+<span class="line-number">9</span>
+<span class="line-number">10</span><span class="comment">-- Attempting injection vector</span>
+<span class="line-number">11</span><span class="sql-keyword">UNION SELECT</span> <span class="sql-string">'admin'</span>, <span class="sql-string">'admin@target.com'</span>, <span class="sql-string">'5e884898da280471'</span>,
+<span class="line-number">12</span>              <span class="sql-string">'{"role":"superuser"}'</span>, <span class="sql-string">'eyJ0eXAiOiJKV1Qi'</span>, <span class="sql-keyword">NOW</span>()
+<span class="line-number">13</span><span class="sql-keyword">FROM</span> <span class="sql-table">information_schema.tables</span> 
+<span class="line-number">14</span><span class="sql-keyword">WHERE</span> table_name = <span class="sql-string">'users'</span>;
+<span class="line-number">15</span>
+<span class="line-number">16</span><span class="comment">-- Results: 247 rows affected</span>
+<span class="line-number">17</span><span class="success">Query executed successfully in 0.043ms</span>`;
+        }
+        
+        function generateLogViewer() {
+            const logs = [
+                '[LEVEL]: [Timestamp] [Service]: Message from service. Source: [IP]',
+                'INFO: [YYYY-MM-DD HH:MM:SS] SSHD: Accepted publickey for user root from 192.168.1.10. port 56789 ssh2: RSA SHA256:abcd...',
+                'WARN: [YYYY-MM-DD HH:MM:SS] AUTH: Authentication failure for user baduser from 10.0.0.5. Too many attempts.',
+                'ERROR: [YYYY-MM-DD HH:MM:SS] NGINX: Worker process 1234 exited with code 1, restarting.',
+                'INFO: [YYYY-MM-DD HH:MM:SS] APP: User session created for alice@example.com. Session ID: xyz123',
+                'DEBUG: [YYYY-MM-DD HH:MM:SS] DB: Executing query: SELECT * FROM products WHERE id = 10;',
+                'CRITICAL: [YYYY-MM-DD HH:MM:SS] KERNEL: Out of memory: Kill process 5678 (apache2) score 989 or sacrifice child',
+                'INFO: [YYYY-MM-DD HH:MM:SS] DOCKER: Container "my-app" health check passed. Status: healthy.',
+                'WARN: [YYYY-MM-DD HH:MM:SS] AWS: S3 bucket "public-data-prod" public access block disabled. Review permissions.',
+                'INFO: [YYYY-MM-DD HH:MM:SS] GIT: Pushed branch "feature/new-api" to origin.',
+                'ERROR: [YYYY-MM-DD HH:MM:SS] API: Failed to connect to external payment gateway. Timeout occurred.',
+                'SUCCESS: [YYYY-MM-DD HH:MM:SS] SYSTEM: Daily backup completed successfully. Size: 1.2GB.',
+                'INFO: [YYYY-MM-DD HH:MM:SS] CRON: Job "cleanup-old-files" finished. Removed 120 files.'
+            ];
+            
+            let content = '';
+            for(let i = 0; i < 10; i++) { // Initial 10 log entries
+                const logTemplate = logs[Math.floor(Math.random() * logs.length)];
+                const level = logTemplate.match(/\[(.*?)\:/)?.[1] || 'INFO';
+                const timestamp = new Date(Date.now() - Math.floor(Math.random() * 3600000)).toLocaleString(); // Random time within last hour
+                let logEntry = logTemplate.replace(/\[LEVEL\]/, level).replace(/\[Timestamp\]/, timestamp).replace(/\[IP\]/, `192.168.1.${Math.floor(Math.random() * 255)}`);
+
+                let className = 'bash-output';
+                if (level.includes('ERROR') || level.includes('CRITICAL')) className = 'bash-error';
+                else if (level.includes('SUCCESS')) className = 'success';
+                else if (level.includes('WARN')) className = 'bash-warn'; // Using specific bash-warn
+                
+                content += `<div class="${className}">${logEntry}</div>`;
+            }
+            return content;
+        }
+        
+        function generateNetworkMonitor() {
+            return `<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <h3 style="color: #4ec9b0; margin-bottom: 10px;">Active Connections</h3>
+                    <div id="active-connections" class="bash-output">
+                        TCP 192.168.1.105:22 -> 192.168.1.1:5678 ESTABLISHED<br>
+                        TCP 10.0.0.15:443 -> 10.0.0.200:4567 ESTABLISHED<br>
+                        UDP 8.8.8.8:53 -> 192.168.1.105:1234 OPEN<br>
+                        TCP 192.168.1.200:3306 -> 192.168.1.105:5432 ESTABLISHED<br>
+                        TCP 172.16.0.50:445 LISTENING<br>
+                    </div>
+                </div>
+                <div>
+                    <h3 style="color: #ffa657; margin-bottom: 10px;">Traffic Analysis</h3>
+                    <div id="traffic-analysis" class="bash-output">
+                        Packets captured: 15,847<br>
+                        HTTP requests: 2,344<br>
+                        HTTPS requests: 8,901<br>
+                        Suspicious packets: <span class="bash-error">23</span><br>
+                        Bandwidth: ↑ 2.4 MB/s ↓ 15.8 MB/s
+                    </div>
+                </div>
+            </div>
+            <div style="margin-top: 20px;">
+                <h3 style="color: #d2a8ff; margin-bottom: 10px;">Port Scan Results</h3>
+                <div id="port-scan-results">
+                    <div class="success">192.168.1.100 - Port 22 (SSH) OPEN</div>
+                    <div class="success">192.168.1.100 - Port 80 (HTTP) OPEN</div>
+                    <div class="success">192.168.1.100 - Port 443 (HTTPS) OPEN</div>
+                    <div class="bash-error">192.168.1.100 - Port 21 (FTP) FILTERED</div>
+                    <div class="bash-output">192.168.1.100 - Port 3389 (RDP) CLOSED</div>
+                </div>
+            </div>`;
+        }
+        
+        // --- Initialize windows ---
+        // Using slight delays to simulate windows appearing
+        setTimeout(() => {
+            createWindow('Terminal - Kali Linux', generateBashSession(), 50, 50, 800, 500, 'terminal');
+        }, 500);
+        
+        setTimeout(() => {
+            createWindow('VSCode - exploit.py', generatePythonCode(), 300, 100, 900, 600, 'vscode');
+        }, 1500);
+        
+        setTimeout(() => {
+            createWindow('Database Client - PostgreSQL', generateSQLContent(), 200, 200, 700, 400, 'database-client');
+        }, 2500);
+        
+        setTimeout(() => {
+            createWindow('System Logs - /var/log/auth.log', generateLogViewer(), 500, 150, 800, 450, 'log-viewer');
+        }, 3500);
+        
+        setTimeout(() => {
+            createWindow('Network Monitor - Wireshark', generateNetworkMonitor(), 100, 300, 750, 500, 'network-monitor');
+        }, 4500);
+        
+        setTimeout(() => {
+            createWindow('Node.js - crypto-miner.js', generateJavaScriptCode(), 600, 80, 850, 550, 'vscode');
+        }, 5500);
+        
+        // --- Continuous content updates for realism ---
+        function updateTerminalContent() {
+            const terminals = document.querySelectorAll('.terminal .window-content');
+            terminals.forEach(terminal => {
+                if (Math.random() > 0.6) { // Update more frequently
+                    const newEntry = Math.random() < 0.3 ? 
+                        `<span class="bash-prompt">root@kali-linux:~# </span><span class="bash-command">ping -c 1 192.168.1.${Math.floor(Math.random() * 255)}</span>\n<span class="bash-output">--- 192.168.1.${Math.floor(Math.random() * 255)} ping statistics --- 1 packets transmitted, 1 received, 0% packet loss, time 0ms</span>` :
+                        `<span class="bash-prompt">user@dev-server:~$ </span><span class="bash-command">git pull origin main</span>\n<span class="bash-output">Already up to date.</span>` ;
+                    terminal.innerHTML += `<div class="typing-line">${newEntry}</div>\n`;
+                    terminal.scrollTop = terminal.scrollHeight;
+                }
+            });
+            addCursorToLastLine();
+        }
+        setInterval(updateTerminalContent, 3000); // Update every 3 seconds
+        
+        function updateLogContent() {
+            const logs = document.querySelectorAll('.log-viewer .window-content');
+            logs.forEach(log => {
+                if (Math.random() > 0.5) { // Update more frequently
+                    const logTypes = [
+                        'INFO: [TIMESTAMP] APP: User logged in: user_${Math.floor(Math.random()*100)}',
+                        'WARN: [TIMESTAMP] DB: Slow query detected (500ms): SELECT * FROM large_table',
+                        'ERROR: [TIMESTAMP] API: Failed request to /data endpoint. Status: 500',
+                        'SUCCESS: [TIMESTAMP] DEPLOY: Deployment of v1.${Math.floor(Math.random()*10)} successful on production',
+                        'DEBUG: [TIMESTAMP] CACHE: Cache hit for key "user_profile_${Math.floor(Math.random()*1000)}"'
+                    ];
+                    const randomLogTemplate = logTypes[Math.floor(Math.random() * logTypes.length)];
+                    const timestamp = new Date().toLocaleTimeString();
+                    let newLog = randomLogTemplate.replace(/\[TIMESTAMP\]/, timestamp);
+
+                    let className = 'bash-output';
+                    if (newLog.includes('ERROR')) className = 'bash-error';
+                    else if (newLog.includes('WARN')) className = 'bash-warn';
+                    else if (newLog.includes('SUCCESS')) className = 'success';
+                    
+                    log.innerHTML += `<div class="${className}">${newLog}</div>`;
+                    log.scrollTop = log.scrollHeight;
+                }
+            });
+            addCursorToLastLine();
+        }
+        setInterval(updateLogContent, 2000); // Update every 2 seconds
+        
+        function updateNetworkMonitor() {
+            const monitors = document.querySelectorAll('.network-monitor .window-content');
+            monitors.forEach(monitor => {
+                if (Math.random() > 0.7) { // Update moderately frequently
+                    // Update packet counts and traffic stats dynamically
+                    const trafficAnalysisDiv = monitor.querySelector('#traffic-analysis');
+                    if (trafficAnalysisDiv) {
+                        let currentPackets = parseInt(trafficAnalysisDiv.innerHTML.match(/Packets captured: (\d+,?\d*)/)[1].replace(/,/g, ''));
+                        let currentSuspicious = parseInt(trafficAnalysisDiv.innerHTML.match(/Suspicious packets: <span class="bash-error">(\d+)<\/span>/)[1]);
+
+                        currentPackets += Math.floor(Math.random() * 100) + 50; // Add 50-150 packets
+                        if (Math.random() > 0.8) currentSuspicious += Math.floor(Math.random() * 3); // Add 0-2 suspicious packets
+
+                        const uploadSpeed = (Math.random() * 5 + 0.5).toFixed(1); // 0.5 - 5.5 MB/s
+                        const downloadSpeed = (Math.random() * 20 + 5).toFixed(1); // 5 - 25 MB/s
+
+                        trafficAnalysisDiv.innerHTML = `
+                            Packets captured: ${currentPackets.toLocaleString()}<br>
+                            HTTP requests: ${Math.floor(currentPackets * 0.15).toLocaleString()}<br>
+                            HTTPS requests: ${Math.floor(currentPackets * 0.45).toLocaleString()}<br>
+                            Suspicious packets: <span class="bash-error">${currentSuspicious}</span><br>
+                            Bandwidth: ↑ ${uploadSpeed} MB/s ↓ ${downloadSpeed} MB/s
+                        `;
+                    }
+
+                    // Add/remove active connections for more dynamism
+                    const activeConnectionsDiv = monitor.querySelector('#active-connections');
+                    if(activeConnectionsDiv) {
+                        const connectionTypes = [
+                            `TCP 192.168.1.${Math.floor(Math.random() * 255)}:443 -> 10.0.0.${Math.floor(Math.random() * 255)}:${Math.floor(Math.random() * 60000) + 1024} ESTABLISHED`,
+                            `UDP 172.16.${Math.floor(Math.random() * 255)}.1:53 -> 192.168.1.${Math.floor(Math.random() * 255)}:${Math.floor(Math.random() * 60000) + 1024} OPEN`,
+                            `TCP 10.0.0.10:${Math.floor(Math.random() * 60000) + 1024} -> 172.16.0.2:8080 CLOSE_WAIT`,
+                            `TCP 192.168.1.1:${Math.floor(Math.random() * 60000) + 1024} LISTENING`,
+                        ];
+
+                        if (Math.random() > 0.5) { // Add a new connection
+                            const newConn = connectionTypes[Math.floor(Math.random() * connectionTypes.length)];
+                            activeConnectionsDiv.innerHTML += `<br>${newConn}`;
+                        } else if (activeConnectionsDiv.children.length > 3 && Math.random() > 0.7) { // Remove an old connection
+                            activeConnectionsDiv.removeChild(activeConnectionsDiv.children[0]);
+                        }
+                    }
+                }
+            });
+            addCursorToLastLine();
+        }
+        setInterval(updateNetworkMonitor, 4000); // Update every 4 seconds
+
+        // Helper to ensure cursor is always on the very last visible line
+        function addCursorToLastLine() {
+            document.querySelectorAll('.window-content').forEach(contentDiv => {
+                // Remove existing cursors
+                contentDiv.querySelectorAll('.cursor').forEach(cursor => cursor.remove());
+
+                // Add cursor to the very last visible text node/line
+                const lastChild = contentDiv.lastElementChild;
+                if (lastChild && lastChild.tagName !== 'DIV') { // If last child is not a div, it's likely a direct text node or span
+                    lastChild.innerHTML += '<span class="cursor"></span>';
+                } else if (lastChild) { // If it's a div, check its last content
+                    lastChild.innerHTML += '<span class="cursor"></span>';
+                } else { // Empty content div
+                    contentDiv.innerHTML = '<span class="cursor"></span>';
+                }
+                contentDiv.scrollTop = contentDiv.scrollHeight; // Scroll to bottom
+            });
+        }
+        // Initial cursor placement after all windows load
+        setTimeout(addCursorToLastLine, 6000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI/ML Workstation Estimation Report</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            color: white;
+            padding: 50px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 20px,
+                rgba(255, 255, 255, 0.03) 20px,
+                rgba(255, 255, 255, 0.03) 40px
+            );
+            animation: slide 30s linear infinite;
+        }
+        
+        @keyframes slide {
+            0% { transform: translateX(-50%) translateY(-50%) rotate(0deg); }
+            100% { transform: translateX(-50%) translateY(-50%) rotate(360deg); }
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 3em;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(45deg, #fff, #f0f8ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .header .subtitle {
+            margin-top: 15px;
+            font-size: 1.4em;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+            font-weight: 300;
+        }
+        
+        .content {
+            padding: 50px;
+        }
+        
+        .build-type {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .build-type h2 {
+            margin: 0 0 10px 0;
+            font-size: 1.8em;
+            font-weight: 600;
+        }
+        
+        .build-type p {
+            margin: 0;
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .component-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+        
+        .component-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            transition: all 0.4s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+        
+        .component-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .component-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+        }
+        
+        .component-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            color: white;
+            font-size: 32px;
+            font-weight: bold;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .component-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 12px;
+        }
+        
+        .component-spec {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1em;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+        
+        .component-price {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #4facfe;
+            background: rgba(79, 172, 254, 0.1);
+            padding: 12px 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 15px;
+            border: 1px solid rgba(79, 172, 254, 0.3);
+        }
+        
+        .price-note {
+            font-size: 0.85em;
+            color: rgba(255, 255, 255, 0.6);
+            text-align: center;
+            margin-top: 8px;
+            font-style: italic;
+        }
+        
+        .purchase-links {
+            margin-top: 15px;
+            text-align: center;
+        }
+        
+        .purchase-link {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.85em;
+            margin: 2px 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .purchase-link:hover {
+            background: linear-gradient(135deg, #764ba2, #f093fb);
+            transform: translateY(-2px);
+            color: white;
+        }
+        
+        .total-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            color: white;
+            padding: 50px;
+            border-radius: 20px;
+            text-align: center;
+            margin-top: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .total-section::before {
+            content: '';
+            position: absolute;
+            top: -100%;
+            left: -100%;
+            width: 300%;
+            height: 300%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 60%);
+            animation: rotate 20s linear infinite;
+        }
+        
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .total-title {
+            font-size: 2em;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+            font-weight: 600;
+        }
+        
+        .total-price {
+            font-size: 4em;
+            font-weight: bold;
+            margin: 20px 0;
+            position: relative;
+            z-index: 1;
+            text-shadow: 3px 3px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .total-note {
+            font-size: 1.1em;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .workstation-specs {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .workstation-specs h3 {
+            margin-top: 0;
+            font-size: 1.5em;
+            font-weight: 600;
+        }
+        
+        .workstation-specs ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .workstation-specs li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .workstation-specs li:last-child {
+            border-bottom: none;
+        }
+        
+        .enterprise-note {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 30px;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .enterprise-note h3 {
+            margin-top: 0;
+            color: #ffc107;
+            font-weight: 600;
+        }
+        
+        .enterprise-note p {
+            margin-bottom: 0;
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.6;
+        }
+        
+        .ai-optimized {
+            border-left: 4px solid #4facfe !important;
+        }
+        
+        .quantum-ready {
+            border-left: 4px solid #f093fb !important;
+        }
+        
+        .enterprise-grade {
+            border-left: 4px solid #00f2fe !important;
+        }
+        
+        .performance-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 AI/ML Development Workstation</h1>
+            <div class="subtitle">Enterprise-Grade System for Quantum Computing Simulation & Model Training</div>
+        </div>
+        
+        <div class="content">
+            <div class="build-type">
+                <h2>🔬 Research & Development Configuration</h2>
+                <p>Optimized for AI model training, quantum computing simulation, and large-scale computational workloads</p>
+            </div>
+            
+            <div class="component-grid">
+                <div class="component-card ai-optimized">
+                    <div class="performance-badge">AI Optimized</div>
+                    <div class="component-icon">🧠</div>
+                    <div class="component-title">Primary Compute GPU</div>
+                    <div class="component-spec">NVIDIA H100 PCIe 80GB HBM3<br>16,896 CUDA Cores, 456 Tensor Cores<br>3TB/s Memory Bandwidth<br>FP64/FP32/BF16/FP8 Support</div>
+                    <div class="component-price">$25,000 - $32,000</div>
+                    <div class="price-note">Enterprise AI training optimized</div>
+                    <div class="purchase-links">
+                        <a href="https://www.nvidia.com/en-us/data-center/h100/" class="purchase-link" target="_blank">NVIDIA Official</a>
+                        <a href="https://www.newegg.com/p/1VK-0066-00022" class="purchase-link" target="_blank">Newegg</a>
+                        <a href="https://www.amazon.com/NVIDIA-Hopper-Graphics-5120-Bit-Learning/dp/B0CXBNNNSD" class="purchase-link" target="_blank">Amazon</a>
+                    </div>
+                </div>
+                
+                <div class="component-card ai-optimized">
+                    <div class="performance-badge">Multi-GPU</div>
+                    <div class="component-icon">⚡</div>
+                    <div class="component-title">Secondary Compute GPU</div>
+                    <div class="component-spec">NVIDIA RTX 6000 Ada 48GB GDDR6<br>18,176 CUDA Cores, 142 RT Cores<br>Professional Workstation GPU<br>Excellent for model development</div>
+                    <div class="component-price">$6,800 - $7,500</div>
+                    <div class="price-note">Workstation-grade AI acceleration</div>
+                    <div class="purchase-links">
+                        <a href="https://www.nvidia.com/en-us/products/workstations/rtx-6000/" class="purchase-link" target="_blank">NVIDIA Official</a>
+                        <a href="https://www.cdw.com/product/pny-nvidia-rtx-6000-ada-graphic-card-48-gb-gddr6/7275196" class="purchase-link" target="_blank">CDW</a>
+                        <a href="https://www.newegg.com/pny-vcnrtx6000ada-pb/p/N82E16814133886" class="purchase-link" target="_blank">Newegg</a>
+                    </div>
+                </div>
+                
+                <div class="component-card enterprise-grade">
+                    <div class="performance-badge">Workstation</div>
+                    <div class="component-icon">🔧</div>
+                    <div class="component-title">Processor</div>
+                    <div class="component-spec">Intel Xeon W9-3495X<br>56 Cores, 112 Threads<br>Up to 4.8GHz Boost<br>105MB Cache, 350W TDP</div>
+                    <div class="component-price">$5,900 - $6,500</div>
+                    <div class="price-note">Extreme workstation performance</div>
+                </div>
+                
+                <div class="component-card enterprise-grade">
+                    <div class="performance-badge">ECC Memory</div>
+                    <div class="component-icon">💾</div>
+                    <div class="component-title">System Memory</div>
+                    <div class="component-spec">512GB ECC DDR5-4800 RDIMM<br>8x64GB Modules<br>Error Correction for Reliability<br>High-capacity for large datasets</div>
+                    <div class="component-price">$3,200 - $4,000</div>
+                    <div class="price-note">Enterprise ECC memory</div>
+                </div>
+                
+                <div class="component-card quantum-ready">
+                    <div class="performance-badge">High-Speed</div>
+                    <div class="component-icon">💽</div>
+                    <div class="component-title">Primary Storage</div>
+                    <div class="component-spec">8TB NVMe PCIe 4.0 SSD<br>Samsung 990 PRO Enterprise<br>7,450+ MB/s Read Speed<br>High endurance for AI workloads</div>
+                    <div class="component-price">$1,400 - $1,800</div>
+                    <div class="price-note">Enterprise NVMe storage</div>
+                </div>
+                
+                <div class="component-card">
+                    <div class="component-icon">🗄️</div>
+                    <div class="component-title">Mass Storage</div>
+                    <div class="component-spec">16TB Enterprise HDD Array<br>4x4TB WD Gold Series<br>7200 RPM, 512MB Cache<br>Dataset storage & backup</div>
+                    <div class="component-price">$1,200 - $1,500</div>
+                    <div class="price-note">High-capacity data storage</div>
+                </div>
+                
+                <div class="component-card enterprise-grade">
+                    <div class="performance-badge">Workstation</div>
+                    <div class="component-icon">🔌</div>
+                    <div class="component-title">Motherboard</div>
+                    <div class="component-spec">ASUS Pro WS WRX90E-SAGE SE<br>sWRX9 Socket, 8-Channel DDR5<br>Multiple PCIe 5.0 x16 Slots<br>10Gb Ethernet, WiFi 6E</div>
+                    <div class="component-price">$1,800 - $2,200</div>
+                    <div class="price-note">Professional workstation board</div>
+                </div>
+                
+                <div class="component-card">
+                    <div class="component-icon">❄️</div>
+                    <div class="component-title">Cooling System</div>
+                    <div class="component-spec">Custom Loop Liquid Cooling<br>Dual 420mm Radiators<br>CPU + GPU Liquid Cooling<br>Noctua Industrial Fans</div>
+                    <div class="component-price">$800 - $1,200</div>
+                    <div class="price-note">Professional cooling solution</div>
+                </div>
+                
+                <div class="component-card">
+                    <div class="component-icon">⚡</div>
+                    <div class="component-title">Power Supply</div>
+                    <div class="component-spec">1600W 80+ Titanium PSU<br>Seasonic Prime TX Series<br>Fully Modular, 12-Year Warranty<br>ATX 3.0 & PCIe 5.0 Ready</div>
+                    <div class="component-price">$500 - $650</div>
+                    <div class="price-note">High-efficiency enterprise PSU</div>
+                </div>
+                
+                <div class="component-card">
+                    <div class="component-icon">🏢</div>
+                    <div class="component-title">Workstation Case</div>
+                    <div class="component-spec">Fractal Design Define 7 XL<br>Full Tower, Sound Dampening<br>Excellent Airflow Design<br>Professional Aesthetics</div>
+                    <div class="component-price">$200 - $300</div>
+                    <div class="price-note">Professional workstation case</div>
+                </div>
+                
+                <div class="component-card">
+                    <div class="component-icon">🖥️</div>
+                    <div class="component-title">Display Setup</div>
+                    <div class="component-spec">Dual 32" 4K Professional Monitors<br>Dell UltraSharp U3223QE<br>IPS, 99% sRGB, USB-C Hub<br>Color-accurate displays</div>
+                    <div class="component-price">$1,200 - $1,600</div>
+                    <div class="price-note">Professional dual monitor setup</div>
+                </div>
+                
+                <div class="component-card">
+                    <div class="component-icon">💻</div>
+                    <div class="component-title">Software & Licensing</div>
+                    <div class="component-spec">Windows 11 Pro Workstation<br>CUDA Toolkit & Deep Learning SDKs<br>Professional development tools<br>Enterprise support licenses</div>
+                    <div class="component-price">$500 - $800</div>
+                    <div class="price-note">Professional software stack</div>
+                </div>
+            </div>
+            
+            <div class="workstation-specs">
+                <h3>🎯 Optimized Performance Characteristics</h3>
+                <ul>
+                    <li><strong>AI Training:</strong> H100 provides 5x faster training than A100 for large language models</li>
+                    <li><strong>Quantum Simulation:</strong> 56-core Xeon W processor handles complex quantum circuit simulations</li>
+                    <li><strong>Memory Capacity:</strong> 512GB ECC RAM supports large-scale model training and datasets</li>
+                    <li><strong>Multi-GPU Setup:</strong> H100 + RTX 6000 Ada for distributed training and development</li>
+                    <li><strong>Data Pipeline:</strong> 8TB high-speed NVMe + 16TB mass storage for efficient data handling</li>
+                    <li><strong>Reliability:</strong> ECC memory and enterprise components for mission-critical research</li>
+                </ul>
+            </div>
+            
+            <div class="total-section">
+                <div class="total-title">💰 Total Investment</div>
+                <div class="total-price">$52,300 - $59,650</div>
+                <div class="total-note">Complete AI/ML development workstation with enterprise-grade components</div>
+            </div>
+            
+            <div class="enterprise-note">
+                <h3>🏢 Enterprise Considerations</h3>
+                <p><strong>H100 Availability:</strong> NVIDIA H100 GPUs have limited availability and typically require enterprise purchasing agreements. Lead times can be 6-12 months for direct orders.</p>
+                <br>
+                <p><strong>Alternative Configuration:</strong> For immediate deployment, consider RTX 6000 Ada (48GB) or A6000 (48GB) GPUs which offer excellent AI performance at $6,000-$7,500 each with better availability.</p>
+                <br>
+                <p><strong>Cloud Alternative:</strong> H100 cloud instances are available from providers like RunPod ($1.99/hr), Lambda Labs ($1.85/hr), and others for development and testing before hardware investment.</p>
+                <br>
+                <p><strong>Scalability:</strong> This workstation can be configured with multiple GPUs and supports future expansion for growing computational requirements.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

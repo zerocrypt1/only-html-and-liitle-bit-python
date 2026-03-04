@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Computing: A Journey Into Tomorrow</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        /*
+        * Updated CSS for a cleaner, modern look
+        * - Replaced heavy gradients with subtle, flat colors
+        * - Improved spacing and typography for readability
+        * - Ensured responsiveness by using relative units
+        */
+
+        :root {
+            --primary-color: #0077b6;
+            --secondary-color: #48cae4;
+            --accent-color: #f7a23c;
+            --text-color: #2c3e50;
+            --background-light: #f8f9fa;
+            --background-dark: #e9ecef;
+            --font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--background-light);
+            color: var(--text-color);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .section {
+            min-height: 100vh;
+            padding: 80px 0;
+            position: relative;
+        }
+
+        .title {
+            font-size: clamp(2.5em, 6vw, 4em);
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+
+        .subtitle {
+            font-size: clamp(1.8em, 4vw, 2.5em);
+            color: var(--text-color);
+            text-align: center;
+            font-weight: 600;
+            position: relative;
+            margin: 30px 0 50px;
+        }
+
+        .subtitle::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background-color: var(--secondary-color);
+            border-radius: 2px;
+        }
+
+        .content {
+            font-size: 1.1em;
+            line-height: 1.8;
+            margin: 25px 0;
+            text-align: left;
+            color: var(--text-color);
+        }
+
+        .math-formula, .demo-box, .application-card, .concept-highlight {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            margin: 30px 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--background-dark);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .demo-box:hover, .application-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .visualization {
+            width: 100%;
+            height: clamp(300px, 50vw, 500px);
+            border-radius: 12px;
+            margin: 30px 0;
+            background-color: var(--background-dark);
+            border: 2px solid var(--primary-color);
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-bar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 10px 20px;
+            border-bottom: 1px solid var(--background-dark);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-bar button {
+            background-color: var(--primary-color);
+            border: none;
+            color: white;
+            padding: 10px 18px;
+            margin: 5px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .nav-bar button:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .quantum-gate {
+            display: inline-block;
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            padding: 12px 20px;
+            margin: 10px 8px;
+            border-radius: 8px;
+            font-weight: bold;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .quantum-gate:hover {
+            transform: translateY(-3px);
+        }
+
+        .interactive-btn {
+            background-color: var(--accent-color);
+            border: none;
+            color: white;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 15px auto;
+            display: block;
+            width: fit-content;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .interactive-btn:hover {
+            background-color: #e78c2e;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .highlight {
+            background-color: var(--secondary-color);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 700;
+            color: var(--text-color);
+            display: inline-block;
+        }
+        
+        .concept-highlight {
+            border-left: 5px solid var(--primary-color);
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 0 8px 8px 0;
+            font-style: italic;
+            background-color: var(--background-light);
+            box-shadow: none;
+        }
+
+        .step-number {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 35px;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        .visualization-overlay {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            z-index: 10;
+        }
+
+        .matrix-display {
+            font-family: 'Courier New', monospace;
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 25px 0;
+            text-align: center;
+            font-size: 1em;
+        }
+
+        .formula-box {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .probability-demo {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin: 40px 0;
+            flex-wrap: wrap;
+            background-color: var(--background-dark);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--primary-color);
+        }
+
+        .probability-bar {
+            width: clamp(200px, 40vw, 300px);
+            height: 30px;
+            background-color: #e0e0e0;
+            border: 1px solid var(--primary-color);
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 10px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .probability-fill {
+            height: 100%;
+            background-color: var(--primary-color);
+            border-radius: 14px;
+            transition: width 0.5s ease;
+        }
+
+        .floating {
+            animation: none; /* Removed the floating animation for a cleaner look */
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        @media (max-width: 768px) {
+            .title { font-size: 2.2em; }
+            .subtitle { font-size: 1.6em; }
+            .content { font-size: 1.1em; }
+            .nav-bar { 
+                position: relative; 
+                top: auto; 
+                right: auto; 
+                margin: 20px 0; 
+                border-bottom: none;
+                justify-content: space-between;
+                padding: 10px;
+            }
+            .nav-bar button {
+                padding: 8px 12px;
+                font-size: 0.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="nav-bar">
+        <button onclick="scrollToSection('intro')">Start Here</button>
+        <button onclick="scrollToSection('math')">The Math</button>
+        <button onclick="scrollToSection('principles')">How It Works</button>
+        <button onclick="scrollToSection('applications')">Real Uses</button>
+        <button onclick="scrollToSection('conclusion')">Wrap Up</button>
+    </div>
+
+    <div class="container">
+        <!-- Introduction -->
+        <section id="intro" class="section">
+            <h1 class="title">Understanding Quantum Computing</h1>
+            <p class="subtitle">A Journey Into Tomorrow's Technology</p>
+            
+            <div class="content">
+                <p>Imagine a computer that doesn't just think in simple yes-or-no answers like today's machines. Picture instead a device that can explore millions of possibilities all at once, like having countless parallel universes working together to solve your problem.</p>
+                
+                <div class="concept-highlight">
+                    Think about this: every time you unlock your phone, send a message, or search online, you're using computers that follow the same basic rules invented decades ago. But what if we could harness the strange, almost magical laws that govern atoms and particles?
+                </div>
+                
+                <div class="demo-box">
+                    <h3><span class="step-number">1</span>Why Regular Computers Hit a Wall</h3>
+                    <p>Your laptop, no matter how fast, works with bits that are either 0 or 1. It's like having switches that are either on or off. This works great for most things, but some problems are so complex that even the world's fastest supercomputers would need longer than the age of the universe to solve them.</p>
+                    <br>
+                    <p>Problems like understanding how molecules interact to create new medicines, or figuring out the most efficient routes for thousands of delivery trucks, or breaking the encryption that protects your online banking.</p>
+                </div>
+                
+                <div class="visualization" id="classicalVsQuantum">
+                    <div class="visualization-overlay">Regular vs Quantum Computing</div>
+                </div>
+                
+                <div class="concept-highlight">
+                    So scientists asked: what if we built computers that worked more like nature itself? What if instead of simple switches, we used the bizarre but beautiful rules of quantum physics?
+                </div>
+                
+                <div class="demo-box">
+                    <h3><span class="step-number">2</span>What We'll Explore Together</h3>
+                    <p><strong>The mathematical foundation</strong> - don't worry, we'll make it visual and intuitive</p>
+                    <p><strong>Three mind-bending quantum phenomena</strong> that make these computers possible</p>
+                    <p><strong>Interactive demonstrations</strong> showing how quantum bits actually behave</p>
+                    <p><strong>Real-world applications</strong> that could change everything from medicine to cybersecurity</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mathematical Foundations -->
+        <section id="math" class="section">
+            <h2 class="subtitle">The Mathematical Foundation</h2>
+            
+            <div class="content">
+                <h3><span class="step-number">2.1</span>Complex Numbers: The Hidden Language of Reality</h3>
+                
+                <p>You might remember complex numbers from school - those strange mathematical creatures with "imaginary" parts. Turns out, they're not imaginary at all when it comes to describing how quantum systems behave.</p>
+                
+                <div class="math-formula">
+                    <p><strong>A complex number looks like:</strong></p>
+                    <p>c = a + ib</p>
+                    <p>where a and b are regular numbers, and i is the square root of -1</p>
+                    <p><strong>The size of this number is:</strong> $|c| = \sqrt{a^2 + b^2}$
+                    <br>modulus of c equals square root of a squared plus b squared.</p>
+                </div>
+                
+                <div class="visualization" id="complexPlane">
+                    <div class="visualization-overlay">Complex Numbers Visualization</div>
+                </div>
+                
+                <div class="demo-box">
+                    <h3>Meet the Qubit</h3>
+                    <p>While regular computer bits are either 0 or 1, quantum bits (qubits) can be in a combination of both states. We write this as:</p>
+                    <div class="formula-box">
+                        $|\psi\rangle = \alpha|0\rangle + \beta|1\rangle$
+
+                        <br>The state psi is equal to alpha times ket-zero plus beta times ket-one.
+                    </div>
+                    <p>Here, $\alpha$ and $\beta$ are complex numbers that tell us "how much" the qubit is in each state. The strange symbols $|0\rangle$ and $|1\rangle$ are just quantum physics notation for the two basic states.</p>
+                    <p>The key rule: <span class="highlight">$|\alpha|^2 + |\beta|^2 = 1$</span> - the probabilities always add up to 100%</p>
+                    
+                    <button class="interactive-btn" onclick="demonstrateQubit()">Try a Qubit Demo</button>
+                </div>
+                
+                <h3><span class="step-number">2.2</span>Quantum States as Arrows in Space</h3>
+                
+                <p>Think of quantum states as arrows pointing in different directions in a mathematical space. Each direction represents a different quantum state.</p>
+                
+                <div class="matrix-display">
+                    <p><strong>The basic states look like:</strong></p>
+                    <p>$|0\rangle = [1, 0]$ &nbsp; &nbsp; $|1\rangle = [0, 1]$</p>
+                    <br>
+                    <p><strong>Any qubit state is:</strong></p>
+                    <p>$|\psi\rangle = [\alpha, \beta]$</p>
+                </div>
+                
+                <h3><span class="step-number">2.3</span>Quantum Gates: The Building Blocks</h3>
+                
+                <p>Just like regular computers use logic gates, quantum computers use quantum gates. These are mathematical operations that rotate and flip our quantum state arrows.</p>
+                
+                <div class="demo-box">
+                    <h3>Essential Quantum Gates</h3>
+                    
+                    <div class="quantum-gate">
+                        <strong>NOT Gate (Pauli-X):</strong> Flips $|0\rangle$ to $|1\rangle$ and vice versa
+                    </div>
+                    
+                    <div class="quantum-gate">
+                        <strong>Hadamard Gate:</strong> Creates perfect 50-50 combinations
+                    </div>
+                    
+                    <button class="interactive-btn" onclick="demonstrateGates()">See Gates in Action</button>
+                </div>
+                
+                <div class="visualization" id="quantumGates">
+                    <div class="visualization-overlay">Quantum Gates Working</div>
+                </div>
+                
+                <h3><span class="step-number">2.4</span>Multiple Qubits: Exponential Power</h3>
+                
+                <div class="concept-highlight">
+                    Here's where quantum computers get their incredible power: when you combine qubits, the number of possible states grows exponentially. Two qubits can be in 4 states simultaneously, three qubits in 8 states, and so on. With just 300 qubits, you'd have more possible states than there are atoms in the universe!
+                </div>
+            </div>
+        </section>
+
+        <!-- Quantum Principles -->
+        <section id="principles" class="section">
+            <h2 class="subtitle">The Three Quantum Superpowers</h2>
+            
+            <div class="content">
+                <h3><span class="step-number">3.1</span>Superposition: Being in Multiple States at Once</h3>
+                
+                <div class="demo-box">
+                    <p>Imagine flipping a coin that lands both heads and tails at the same time. That's essentially what quantum superposition allows - a qubit can be 0 and 1 simultaneously until someone measures it.</p>
+                    
+                    <div class="concept-highlight">
+                        It's like having a spinning coin in the air - it's neither fully heads nor tails, but a combination of both possibilities spinning together.
+                    </div>
+                    
+                    <div class="formula-box">
+                        $|\psi\rangle = (\frac{1}{\sqrt{2}})(|0\rangle + |1\rangle)$
+                        <br><br>
+                        50% chance of measuring 0<br>
+                        50% chance of measuring 1
+                    </div>
+                    
+                    <button class="interactive-btn" onclick="demonstrateSuperposition()">Experience Superposition</button>
+                </div>
+                
+                <div class="visualization" id="superpositionViz">
+                    <div class="visualization-overlay">Superposition in Action</div>
+                </div>
+                
+                <div class="probability-demo">
+                    <div>
+                        <p><strong>State $|0\rangle$</strong></p>
+                        <div class="probability-bar">
+                            <div class="probability-fill" id="prob0" style="width: 50%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <p><strong>State $|1\rangle$</strong></p>
+                        <div class="probability-bar">
+                            <div class="probability-fill" id="prob1" style="width: 50%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3><span class="step-number">3.2</span>Entanglement: Spooky Action at a Distance</h3>
+                
+                <div class="demo-box">
+                    <p>Einstein called it "spooky action at a distance" because he found it so unsettling. When two qubits become entangled, they form a connection that persists even when separated by vast distances.</p>
+                    
+                    <div class="formula-box">
+                        $|\Phi^+\rangle = (\frac{1}{\sqrt{2}})(|00\rangle + |11\rangle)$
+                    </div>
+                    
+                    <p>This means: if you measure the first qubit and find it's 0, you instantly know the second qubit is also 0. If the first is 1, the second must be 1. This correlation happens faster than light could travel between them!</p>
+                    
+                    <div class="concept-highlight">
+                        It's like having two magical coins that always land on the same side, no matter how far apart you flip them.
+                    </div>
+                    
+                    <button class="interactive-btn" onclick="demonstrateEntanglement()">See Entanglement</button>
+                </div>
+                
+                <div class="visualization" id="entanglementViz">
+                    <div class="visualization-overlay">Entangled Qubits</div>
+                </div>
+                
+                <h3><span class="step-number">3.3</span>Interference: When Quantum Waves Meet</h3>
+                
+                <div class="demo-box">
+                    <p>In the quantum world, probabilities can interfere with each other like waves on water. Sometimes they add up to make stronger waves, sometimes they cancel each other out completely.</p>
+                    
+                    <p><strong>Constructive interference:</strong> Amplifies the correct answer</p>
+                    <p><strong>Destructive interference:</strong> Cancels out wrong answers</p>
+                    
+                    <div class="concept-highlight">
+                        This is the secret sauce that makes quantum algorithms work - they're designed to make the right answer more likely while making wrong answers cancel out.
+                    </div>
+                </div>
+                
+                <div class="visualization" id="interferenceViz">
+                    <div class="visualization-overlay">Quantum Interference</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Applications -->
+        <section id="applications" class="section">
+            <h2 class="subtitle">How Quantum Computing Will Change Our World</h2>
+            
+            <div class="content">
+                <p>Now for the exciting part - what can we actually do with these quantum superpowers? Here are four areas where quantum computers could revolutionize our world:</p>
+                
+                <div class="application-card floating">
+                    <h3><span class="step-number">4.1</span>Breaking and Making Unbreakable Codes</h3>
+                    <p><strong>The Challenge:</strong> Today's internet security relies on mathematical problems that are nearly impossible for regular computers to solve, like factoring huge numbers into their prime components.</p>
+                    
+                    <div class="formula-box">
+                        Breaking RSA encryption:<br>
+                        Find p and q when you only know N = p × q<br>
+                        Regular computer: millions of years<br>
+                        Quantum computer: hours or days
+                    </div>
+                    
+                    <p><strong>What this means:</strong> Quantum computers could break most of today's encryption, forcing us to develop new "quantum-safe" security methods. It's like having a master key that can open almost any digital lock.</p>
+                    
+                    <button class="interactive-btn" onclick="demonstrateShor()">See How Shor's Algorithm Works</button>
+                </div>
+                
+                <div class="application-card floating">
+                    <h3><span class="step-number">4.2</span>Finding Needles in Haystacks</h3>
+                    <p><strong>Regular search:</strong> Like looking through a phone book one name at a time</p>
+                    <p><strong>Quantum search:</strong> Like having x-ray vision to see multiple pages simultaneously</p>
+                    
+                    <div class="demo-box">
+                        <p><strong>Searching through 1 million items:</strong></p>
+                        <p><span class="highlight">Regular computer: ~500,000 checks on average</span></p>
+                        <p><span class="highlight">Quantum computer: ~1,000 checks</span></p>
+                    </div>
+                    
+                    <p><strong>Real-world impact:</strong> Faster artificial intelligence training, better pattern recognition in medical imaging, more efficient database searches, and improved machine learning algorithms.</p>
+                    
+                    <button class="interactive-btn" onclick="demonstrateGrover()">Experience Quantum Search</button>
+                </div>
+                
+                <div class="application-card floating">
+                    <h3><span class="step-number">4.3</span>Understanding Life's Molecular Machinery</h3>
+                    <p><strong>The Problem:</strong> Molecules are quantum mechanical systems, so simulating them accurately requires enormous computational power. It's like trying to predict the weather by tracking every air molecule.</p>
+                    
+                    <p><strong>The Quantum Solution:</strong> Since quantum computers naturally operate according to quantum mechanics, they can simulate molecular behavior much more efficiently.</p>
+                    
+                    <div class="demo-box">
+                        <h4>This could lead to:</h4>
+                        <p><strong>Revolutionary medicines:</strong> Understanding protein folding to design targeted drugs</p>
+                        <p><strong>Better materials:</strong> Creating superconductors that work at room temperature</p>
+                        <p><strong>Clean energy breakthroughs:</strong> More efficient solar cells and batteries</p>
+                        <p><strong>Environmental solutions:</strong> Catalysts that capture carbon from the atmosphere</p>
+                    </div>
+                    
+                    <p>Imagine being able to design a new antibiotic by precisely understanding how it would interact with bacterial proteins, or creating materials that could make renewable energy incredibly cheap.</p>
+                </div>
+                
+                <div class="application-card floating">
+                    <h3><span class="step-number">4.4</span>Solving Complex Optimization Problems</h3>
+                    <p><strong>The Challenge:</strong> Many real-world problems involve finding the best solution among an enormous number of possibilities - like finding the most efficient delivery routes for thousands of packages, or the optimal way to schedule airline flights.</p>
+                    
+                    <div class="demo-box">
+                        <p><strong>Transportation:</strong> Optimal traffic flow and delivery routes</p>
+                        <p><strong>Finance:</strong> Portfolio optimization and risk management</p>
+                        <p><strong>Manufacturing:</strong> Supply chain optimization</p>
+                        <p><strong>Energy:</strong> Smart grid management</p>
+                    </div>
+                    
+                    <p><strong>Quantum advantage:</strong> Instead of trying solutions one by one, quantum computers can explore many possibilities simultaneously, like having multiple teams work on the same puzzle in parallel dimensions.</p>
+                    
+                    <p>Companies like Google, Amazon, and UPS could save billions of dollars and reduce environmental impact through better optimization.</p>
+                </div>
+                
+                <div class="visualization" id="applicationsViz">
+                    <div class="visualization-overlay">Quantum Applications Overview</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Conclusion -->
+        <section id="conclusion" class="section">
+            <h2 class="subtitle">Where We Stand and Where We're Going</h2>
+            
+            <div class="content">
+                <div class="demo-box">
+                    <h3>What We've Discovered Together:</h3>
+                    <p><strong>The Math:</strong> Qubits exist in complex mathematical spaces, allowing multiple states simultaneously</p>
+                    <p><strong>The Physics:</strong> Superposition, entanglement, and interference give quantum computers their power</p>
+                    <p><strong>The Applications:</strong> From cryptography to drug discovery, quantum computing promises to solve previously impossible problems</p>
+                </div>
+                
+                <div class="concept-highlight">
+                    Quantum computing is still in its early days - like personal computers in the 1970s or the internet in the 1990s. The basic science is solid, but we're still figuring out how to build reliable, large-scale quantum computers and write programs for them.
+                </div>
+                
+                <div class="content">
+                    <p>Today's quantum computers are noisy, fragile, and limited. They need to be kept colder than outer space and isolated from any vibration. But every month brings new breakthroughs - better qubits, more stable systems, and clever algorithms that work even with imperfect hardware.</p>
+                    
+                    <p>Companies like IBM, Google, and startups around the world are racing to build practical quantum computers. Universities are training the next generation of quantum programmers and engineers.</p>
+                </div>
+                
+                <div class="demo-box" style="text-align: center; font-size: 1.3em; background-color: var(--primary-color); color: white; border: none; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);">
+                    <p>The quantum future isn't just coming - it's already here in research labs around the world. And now you understand the fundamental ideas that will power the next technological revolution.</p>
+                </div>
+                
+                <div style="text-align: center; margin: 60px 0;">
+                    <button class="interactive-btn" onclick="restartLecture()" style="font-size: 1.2em; padding: 20px 40px;">
+                        Start Over
+                    </button>
+                    <button class="interactive-btn" onclick="showFinalDemo()" style="font-size: 1.2em; padding: 20px 40px;">
+                        Final Demo
+                    </button>
+                </div>
+                
+                <div class="visualization" id="finalVisualization">
+                    <div class="visualization-overlay">The Quantum Future</div>
+                </div>
+                
+                <div class="concept-highlight" style="text-align: center; font-size: 1.2em;">
+                    The future belongs to those who can bridge the classical and quantum worlds. You now have the foundation to understand this incredible technology as it transforms our world.
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Navigation
+        function scrollToSection(sectionId) {
+            document.getElementById(sectionId).scrollIntoView({ 
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+
+        // Enhanced 3D Visualizations using Three.js
+        function createComplexPlaneVisualization() {
+            const container = document.getElementById('complexPlane');
+            if (!container || container.children.length > 1) return;
+            
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, container.offsetWidth / container.offsetHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            
+            renderer.setSize(container.offsetWidth, container.offsetHeight);
+            renderer.setClearColor(0x000000, 0);
+            container.appendChild(renderer.domElement);
+            
+            // Create coordinate system
+            const axesHelper = new THREE.AxesHelper(3);
+            scene.add(axesHelper);
+            
+            // Create grid
+            const gridHelper = new THREE.GridHelper(6, 20, 0x0077b6, 0xbdc3c7);
+            gridHelper.rotation.x = Math.PI / 2;
+            scene.add(gridHelper);
+            
+            // Create complex number point
+            const pointGeometry = new THREE.SphereGeometry(0.15, 16, 16);
+            const pointMaterial = new THREE.MeshBasicMaterial({ color: 0xf7a23c });
+            const point = new THREE.Mesh(pointGeometry, pointMaterial);
+            scene.add(point);
+            
+            // Create vector from origin
+            const vectorMaterial = new THREE.LineBasicMaterial({ color: 0x48cae4, linewidth: 5 });
+            let vectorGeometry = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(0, 0, 0),
+                new THREE.Vector3(2, 1.5, 0)
+            ]);
+            const vector = new THREE.Line(vectorGeometry, vectorMaterial);
+            scene.add(vector);
+            
+            camera.position.set(5, 5, 5);
+            camera.lookAt(0, 0, 0);
+            
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                const time = Date.now() * 0.001;
+                const radius = 2.5;
+                point.position.x = radius * Math.cos(time * 0.5);
+                point.position.y = radius * Math.sin(time * 0.5);
+                
+                // Update vector
+                const newVectorGeometry = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(0, 0, 0),
+                    new THREE.Vector3(point.position.x, point.position.y, 0)
+                ]);
+                vector.geometry.dispose();
+                vector.geometry = newVectorGeometry;
+                
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        function createSuperpositionVisualization() {
+            const container = document.getElementById('superpositionViz');
+            if (!container || container.children.length > 1) return;
+            
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, container.offsetWidth / container.offsetHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            
+            renderer.setSize(container.offsetWidth, container.offsetHeight);
+            renderer.setClearColor(0x000000, 0);
+            container.appendChild(renderer.domElement);
+            
+            // Create Bloch sphere
+            const sphereGeometry = new THREE.SphereGeometry(2, 24, 24);
+            const sphereMaterial = new THREE.MeshBasicMaterial({ 
+                color: 0x0077b6,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.3
+            });
+            const sphere = new THREE.Mesh(sphereGeometry, sphereMaterial);
+            scene.add(sphere);
+            
+            // Create state vector
+            const coneGeometry = new THREE.ConeGeometry(0.15, 0.4, 8);
+            const coneMaterial = new THREE.MeshBasicMaterial({ color: 0xf7a23c });
+            const stateVector = new THREE.Mesh(coneGeometry, coneMaterial);
+            scene.add(stateVector);
+            
+            // Create |0⟩ and |1⟩ markers
+            const markerGeometry = new THREE.SphereGeometry(0.2, 16, 16);
+            const marker0Material = new THREE.MeshBasicMaterial({ color: 0x48cae4 });
+            const marker0 = new THREE.Mesh(markerGeometry, marker0Material);
+            marker0.position.set(0, 2, 0);
+            scene.add(marker0);
+            
+            const marker1Material = new THREE.MeshBasicMaterial({ color: 0x2c3e50 });
+            const marker1 = new THREE.Mesh(markerGeometry, marker1Material);
+            marker1.position.set(0, -2, 0);
+            scene.add(marker1);
+            
+            camera.position.set(4, 3, 4);
+            camera.lookAt(0, 0, 0);
+            
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                const time = Date.now() * 0.002;
+                const theta = time;
+                const phi = Math.sin(time * 0.3) * Math.PI;
+                
+                stateVector.position.x = 2 * Math.sin(theta) * Math.cos(phi);
+                stateVector.position.y = 2 * Math.cos(theta);
+                stateVector.position.z = 2 * Math.sin(theta) * Math.sin(phi);
+                
+                stateVector.lookAt(
+                    stateVector.position.x * 1.2,
+                    stateVector.position.y * 1.2,
+                    stateVector.position.z * 1.2
+                );
+                
+                sphere.rotation.y = time * 0.1;
+                
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        function createQuantumGatesVisualization() {
+            const container = document.getElementById('quantumGates');
+            if (!container || container.children.length > 1) return;
+            
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, container.offsetWidth / container.offsetHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            
+            renderer.setSize(container.offsetWidth, container.offsetHeight);
+            renderer.setClearColor(0x000000, 0);
+            container.appendChild(renderer.domElement);
+            
+            // Create quantum circuit
+            const gateGeometry = new THREE.BoxGeometry(1, 1, 0.3);
+            
+            // Pauli-X Gate
+            const xGateMaterial = new THREE.MeshBasicMaterial({ color: 0xf7a23c });
+            const xGate = new THREE.Mesh(gateGeometry, xGateMaterial);
+            xGate.position.set(-2.5, 0, 0);
+            scene.add(xGate);
+            
+            // Hadamard Gate
+            const hGateMaterial = new THREE.MeshBasicMaterial({ color: 0x0077b6 });
+            const hGate = new THREE.Mesh(gateGeometry, hGateMaterial);
+            hGate.position.set(0, 0, 0);
+            scene.add(hGate);
+            
+            // Phase Gate
+            const pGateMaterial = new THREE.MeshBasicMaterial({ color: 0x48cae4 });
+            const pGate = new THREE.Mesh(gateGeometry, pGateMaterial);
+            pGate.position.set(2.5, 0, 0);
+            scene.add(pGate);
+            
+            // Create qubit line
+            const lineGeometry = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(-4, 0, 0),
+                new THREE.Vector3(4, 0, 0)
+            ]);
+            const lineMaterial = new THREE.LineBasicMaterial({ color: 0x2c3e50, linewidth: 3 });
+            const qubitLine = new THREE.Line(lineGeometry, lineMaterial);
+            scene.add(qubitLine);
+            
+            // Moving qubit
+            const qubitGeometry = new THREE.SphereGeometry(0.15, 16, 16);
+            const qubitMaterial = new THREE.MeshBasicMaterial({ color: 0x2ecc71 });
+            const qubit = new THREE.Mesh(qubitGeometry, qubitMaterial);
+            scene.add(qubit);
+            
+            camera.position.set(0, 4, 6);
+            camera.lookAt(0, 0, 0);
+            
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                const time = Date.now() * 0.001;
+                
+                // Move qubit through circuit
+                qubit.position.x = -3.5 + (Math.sin(time * 0.5) + 1) * 3.5;
+                qubit.position.y = Math.sin(time * 3) * 0.2;
+                
+                // Rotate gates
+                xGate.rotation.y = time * 0.5;
+                hGate.rotation.x = time * 0.7;
+                pGate.rotation.z = time * 0.6;
+                
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        function createEntanglementVisualization() {
+            const container = document.getElementById('entanglementViz');
+            if (!container || container.children.length > 1) return;
+            
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, container.offsetWidth / container.offsetHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            
+            renderer.setSize(container.offsetWidth, container.offsetHeight);
+            renderer.setClearColor(0x000000, 0);
+            container.appendChild(renderer.domElement);
+            
+            // Create entangled qubits
+            const qubitGeometry = new THREE.SphereGeometry(0.4, 16, 16);
+            
+            const qubit1Material = new THREE.MeshBasicMaterial({ color: 0x0077b6 });
+            const qubit1 = new THREE.Mesh(qubitGeometry, qubit1Material);
+            qubit1.position.set(-3, 0, 0);
+            scene.add(qubit1);
+            
+            const qubit2Material = new THREE.MeshBasicMaterial({ color: 0xf7a23c });
+            const qubit2 = new THREE.Mesh(qubitGeometry, qubit2Material);
+            qubit2.position.set(3, 0, 0);
+            scene.add(qubit2);
+            
+            // Create entanglement connection
+            const connectionGeometry = new THREE.BufferGeometry();
+            const connectionMaterial = new THREE.LineBasicMaterial({ 
+                color: 0x48cae4,
+                linewidth: 3
+            });
+            
+            function updateConnection() {
+                const points = [];
+                const segments = 100;
+                for (let i = 0; i <= segments; i++) {
+                    const x = -3 + (6 * i / segments);
+                    const y = Math.sin(i * 0.2 + Date.now() * 0.005) * 0.8;
+                    const z = Math.cos(i * 0.15 + Date.now() * 0.003) * 0.3;
+                    points.push(new THREE.Vector3(x, y, z));
+                }
+                connectionGeometry.setFromPoints(points);
+            }
+            
+            const connection = new THREE.Line(connectionGeometry, connectionMaterial);
+            scene.add(connection);
+            
+            camera.position.set(0, 3, 7);
+            camera.lookAt(0, 0, 0);
+            
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                const time = Date.now() * 0.002;
+                
+                // Synchronized qubit behavior
+                qubit1.rotation.x = Math.sin(time) * 2;
+                qubit1.rotation.y = time;
+                qubit1.position.y = Math.sin(time * 2) * 0.5;
+                
+                qubit2.rotation.x = Math.sin(time) * 2; // Same as qubit1
+                qubit2.rotation.y = time; // Same as qubit1
+                qubit2.position.y = Math.sin(time * 2) * 0.5; // Same as qubit1
+                
+                updateConnection();
+                
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        function createInterferenceVisualization() {
+            const container = document.getElementById('interferenceViz');
+            if (!container || container.children.length > 1) return;
+            
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, container.offsetWidth / container.offsetHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            
+            renderer.setSize(container.offsetWidth, container.offsetHeight);
+            renderer.setClearColor(0x000000, 0);
+            container.appendChild(renderer.domElement);
+            
+            // Create interference pattern
+            const waveGeometry = new THREE.PlaneGeometry(10, 8, 80, 60);
+            const waveMaterial = new THREE.MeshBasicMaterial({ 
+                color: 0x0077b6,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.8
+            });
+            const wave = new THREE.Mesh(waveGeometry, waveMaterial);
+            scene.add(wave);
+            
+            // Add wave sources
+            const sourceGeometry = new THREE.SphereGeometry(0.2, 16, 16);
+            const source1Material = new THREE.MeshBasicMaterial({ color: 0xf7a23c });
+            const source1 = new THREE.Mesh(sourceGeometry, source1Material);
+            source1.position.set(-2.5, 0, 0.5);
+            scene.add(source1);
+            
+            const source2Material = new THREE.MeshBasicMaterial({ color: 0x48cae4 });
+            const source2 = new THREE.Mesh(sourceGeometry, source2Material);
+            source2.position.set(2.5, 0, 0.5);
+            scene.add(source2);
+            
+            camera.position.set(0, 6, 8);
+            camera.lookAt(0, 0, 0);
+            
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                const time = Date.now() * 0.003;
+                
+                // Create interference pattern
+                const positions = wave.geometry.attributes.position;
+                for (let i = 0; i < positions.count; i++) {
+                    const x = positions.getX(i);
+                    const y = positions.getY(i);
+                    
+                    const dist1 = Math.sqrt((x - 2.5) * (x - 2.5) + y * y);
+                    const dist2 = Math.sqrt((x + 2.5) * (x + 2.5) + y * y);
+                    
+                    const wave1 = Math.sin(dist1 * 1.5 - time * 2);
+                    const wave2 = Math.sin(dist2 * 1.5 - time * 2);
+                    
+                    positions.setZ(i, (wave1 + wave2) * 0.4);
+                }
+                positions.needsUpdate = true;
+                
+                // Animate sources
+                source1.position.z = 0.5 + Math.sin(time * 2) * 0.3;
+                source2.position.z = 0.5 + Math.sin(time * 2) * 0.3;
+                
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        function createApplicationsVisualization() {
+            const container = document.getElementById('applicationsViz');
+            if (!container || container.children.length > 1) return;
+            
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, container.offsetWidth / container.offsetHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            
+            renderer.setSize(container.offsetWidth, container.offsetHeight);
+            renderer.setClearColor(0x000000, 0);
+            container.appendChild(renderer.domElement);
+            
+            // Application icons
+            const iconGeometry = new THREE.BoxGeometry(1, 1, 1);
+            const icons = [];
+            const colors = [0xf7a23c, 0x0077b6, 0x48cae4, 0x2c3e50];
+            
+            for (let i = 0; i < 4; i++) {
+                const iconMaterial = new THREE.MeshBasicMaterial({ 
+                    color: colors[i]
+                });
+                const icon = new THREE.Mesh(iconGeometry, iconMaterial);
+                icon.position.set(
+                    (i % 2 === 0 ? -2 : 2),
+                    (i < 2 ? 1 : -1),
+                    0
+                );
+                icons.push(icon);
+                scene.add(icon);
+            }
+            
+            camera.position.set(0, 0, 6);
+            camera.lookAt(0, 0, 0);
+            
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                const time = Date.now() * 0.001;
+                
+                icons.forEach((icon, i) => {
+                    icon.rotation.x = time + i * 0.5;
+                    icon.rotation.y = time * 0.7 + i * 0.3;
+                    icon.position.z = Math.sin(time + i) * 0.5;
+                });
+                
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        function createClassicalVsQuantumVisualization() {
+            const container = document.getElementById('classicalVsQuantum');
+            if (!container || container.children.length > 1) return;
+            
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, container.offsetWidth / container.offsetHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            
+            renderer.setSize(container.offsetWidth, container.offsetHeight);
+            renderer.setClearColor(0x000000, 0);
+            container.appendChild(renderer.domElement);
+            
+            // Classical bits (cubes)
+            const cubeGeometry = new THREE.BoxGeometry(0.4, 0.4, 0.4);
+            const classicalBits = [];
+            
+            for (let i = 0; i < 8; i++) {
+                const material = new THREE.MeshBasicMaterial({ 
+                    color: i % 2 === 0 ? 0x2c3e50 : 0x95a5a6
+                });
+                const cube = new THREE.Mesh(cubeGeometry, material);
+                cube.position.set(-3.5 + i * 0.5, 1.5, 0);
+                classicalBits.push(cube);
+                scene.add(cube);
+            }
+            
+            // Quantum qubits (spheres)
+            const sphereGeometry = new THREE.SphereGeometry(0.25, 16, 16);
+            const quantumQubits = [];
+            
+            for (let i = 0; i < 4; i++) {
+                const material = new THREE.MeshBasicMaterial({ 
+                    color: 0x0077b6,
+                    transparent: true,
+                    opacity: 0.8
+                });
+                const sphere = new THREE.Mesh(sphereGeometry, material);
+                sphere.position.set(-1.5 + i * 1, -1.5, 0);
+                quantumQubits.push(sphere);
+                scene.add(sphere);
+            }
+            
+            camera.position.set(0, 0, 7);
+            camera.lookAt(0, 0, 0);
+            
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                const time = Date.now() * 0.002;
+                
+                // Classical bits change discretely
+                if (Math.floor(time * 2) % 2 === 0) {
+                    classicalBits.forEach((bit, i) => {
+                        if (Math.random() > 0.9) {
+                            bit.material.color.setHex(Math.random() > 0.5 ? 0x2c3e50 : 0x95a5a6);
+                        }
+                    });
+                }
+                
+                // Quantum qubits in continuous superposition
+                quantumQubits.forEach((qubit, i) => {
+                    qubit.position.y = -1.5 + Math.sin(time * 2 + i) * 0.4;
+                    qubit.rotation.x = time + i;
+                    qubit.rotation.y = time * 0.7 + i;
+                    qubit.material.opacity = 0.6 + Math.sin(time * 3 + i) * 0.2;
+                });
+                
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        function createFinalVisualization() {
+            const container = document.getElementById('finalVisualization');
+            if (!container || container.children.length > 1) return;
+            
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, container.offsetWidth / container.offsetHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            
+            renderer.setSize(container.offsetWidth, container.offsetHeight);
+            renderer.setClearColor(0x000000, 0);
+            container.appendChild(renderer.domElement);
+            
+            // Create quantum network
+            const nodeGeometry = new THREE.SphereGeometry(0.3, 16, 16);
+            const nodes = [];
+            const connections = [];
+            
+            for (let i = 0; i < 12; i++) {
+                const angle = (i / 12) * Math.PI * 2;
+                const radius = 3;
+                
+                const nodeMaterial = new THREE.MeshBasicMaterial({ 
+                    color: new THREE.Color().setHSL(i / 12, 0.8, 0.6)
+                });
+                const node = new THREE.Mesh(nodeGeometry, nodeMaterial);
+                node.position.set(
+                    Math.cos(angle) * radius,
+                    Math.sin(angle) * radius,
+                    (Math.random() - 0.5) * 2
+                );
+                nodes.push(node);
+                scene.add(node);
+                
+                // Create connections
+                if (i > 0) {
+                    const connectionGeometry = new THREE.BufferGeometry().setFromPoints([
+                        nodes[i-1].position,
+                        node.position
+                    ]);
+                    const connectionMaterial = new THREE.LineBasicMaterial({ 
+                        color: 0x0077b6,
+                        transparent: true,
+                        opacity: 0.6
+                    });
+                    const connection = new THREE.Line(connectionGeometry, connectionMaterial);
+                    connections.push(connection);
+                    scene.add(connection);
+                }
+            }
+            
+            camera.position.set(0, 0, 8);
+            camera.lookAt(0, 0, 0);
+            
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                const time = Date.now() * 0.001;
+                
+                // Animate nodes
+                nodes.forEach((node, i) => {
+                    const angle = (i / nodes.length) * Math.PI * 2 + time * 0.2;
+                    const radius = 3 + Math.sin(time + i) * 0.5;
+                    
+                    node.position.x = Math.cos(angle) * radius;
+                    node.position.y = Math.sin(angle) * radius;
+                    node.rotation.x = time + i;
+                    node.rotation.y = time * 0.7 + i;
+                });
+                
+                // Update connections
+                connections.forEach((connection, i) => {
+                    if (nodes[i] && nodes[i + 1]) {
+                        const newGeometry = new THREE.BufferGeometry().setFromPoints([
+                            nodes[i].position,
+                            nodes[i + 1].position
+                        ]);
+                        connection.geometry.dispose();
+                        connection.geometry = newGeometry;
+                    }
+                });
+                
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        // Interactive functions
+        function demonstrateQubit() {
+            const prob0 = document.getElementById('prob0');
+            const prob1 = document.getElementById('prob1');
+            
+            let alpha = Math.random();
+            let beta = Math.sqrt(1 - alpha * alpha);
+            
+            prob0.style.width = (alpha * alpha * 100) + '%';
+            prob1.style.width = (beta * beta * 100) + '%';
+            
+            alert(`Qubit state demonstrated!\nProbability of measuring |0⟩: ${(alpha * alpha * 100).toFixed(1)}%\nProbability of measuring |1⟩: ${(beta * beta * 100).toFixed(1)}%`);
+        }
+
+        function demonstrateGates() {
+            alert('Quantum gates are like precise rotations in quantum space!\n\n• Pauli-X gate: flips |0⟩ to |1⟩ and vice versa\n• Hadamard gate: creates perfect superposition states\n• Each gate is a reversible operation that preserves quantum information');
+        }
+
+        function demonstrateSuperposition() {
+            const prob0 = document.getElementById('prob0');
+            const prob1 = document.getElementById('prob1');
+            
+            prob0.style.width = '50%';
+            prob1.style.width = '50%';
+            
+            alert('Perfect superposition achieved!\n\nThe qubit is now equally likely to be measured as |0⟩ or |1⟩.\nThis is like a coin spinning in the air - neither heads nor tails until it lands!');
+        }
+
+        function demonstrateEntanglement() {
+            alert('Quantum entanglement in action!\n\nTwo qubits share a mysterious connection:\n• Measuring one instantly affects the other\n• This happens regardless of distance\n• Einstein called it "spooky action at a distance"\n\nThis correlation is what makes quantum computing so powerful!');
+        }
+
+        function demonstrateShor() {
+            alert('Shor\'s Algorithm Explained:\n\n• Uses quantum Fourier transforms to find patterns\n• Can factor large numbers exponentially faster\n• A 1024-bit RSA key that would take classical computers millions of years could be broken in hours\n• This is why we need "quantum-safe" cryptography');
+        }
+
+        function demonstrateGrover() {
+            alert('Grover\'s Search Algorithm:\n\n• Classical search: check items one by one (like reading a phone book)\n• Quantum search: use interference to amplify the right answer\n• Quadratic speedup: √N instead of N operations\n• Perfect for searching databases and solving optimization problems');
+        }
+
+        function restartLecture() {
+            scrollToSection('intro');
+        }
+
+        function showFinalDemo() {
+            alert('Congratulations! You now understand quantum computing!\n\nKey insights:\n• Qubits use superposition to explore multiple possibilities simultaneously\n• Entanglement creates powerful correlations between qubits\n• Quantum algorithms use interference to find solutions faster\n• Applications range from cryptography to drug discovery\n\nThe quantum future is being built today - and you\'re now equipped to understand it!');
+        }
+
+        // Initialize all visualizations
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                createComplexPlaneVisualization();
+                createSuperpositionVisualization();
+                createQuantumGatesVisualization();
+                createEntanglementVisualization();
+                createInterferenceVisualization();
+                createApplicationsVisualization();
+                createClassicalVsQuantumVisualization();
+                createFinalVisualization();
+            }, 1000);
+        });
+
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            const containers = ['complexPlane', 'superpositionViz', 'quantumGates', 'entanglementViz', 
+                                'interferenceViz', 'applicationsViz', 'classicalVsQuantum', 'finalVisualization'];
+            
+            containers.forEach(id => {
+                const container = document.getElementById(id);
+                if (container) {
+                    const canvas = container.querySelector('canvas');
+                    if (canvas) canvas.remove();
+                }
+            });
+            
+            setTimeout(() => {
+                createComplexPlaneVisualization();
+                createSuperpositionVisualization();
+                createQuantumGatesVisualization();
+                createEntanglementVisualization();
+                createInterferenceVisualization();
+                createApplicationsVisualization();
+                createClassicalVsQuantumVisualization();
+                createFinalVisualization();
+            }, 500);
+        });
+
+        // Animate probability bars continuously
+        function animateProbabilities() {
+            const prob0 = document.getElementById('prob0');
+            const prob1 = document.getElementById('prob1');
+            
+            setInterval(() => {
+                const angle = Date.now() * 0.001;
+                const prob0Val = (Math.cos(angle) ** 2);
+                const prob1Val = (Math.sin(angle) ** 2);
+                
+                prob0.style.width = (prob0Val * 100) + '%';
+                prob1.style.width = (prob1Val * 100) + '%';
+            }, 100);
+        }
+
+        setTimeout(animateProbabilities, 2000);
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            switch(e.key) {
+                case '1': scrollToSection('intro'); break;
+                case '2': scrollToSection('math'); break;
+                case '3': scrollToSection('principles'); break;
+                case '4': scrollToSection('applications'); break;
+                case '5': scrollToSection('conclusion'); break;
+            }
+        });
+    </script>
+</body>
+</html>

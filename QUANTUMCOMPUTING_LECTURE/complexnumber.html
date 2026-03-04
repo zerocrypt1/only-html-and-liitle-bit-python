@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Math Visualizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+        .visualization-content {
+            transition: opacity 0.3s ease-in-out;
+        }
+        .visualization-content.hidden {
+            display: none;
+        }
+        .bg-teal-600 {
+            background-color: #0d9488;
+        }
+        .bg-teal-600:hover {
+            background-color: #0f766e;
+        }
+
+        @media (max-width: 768px) {
+            .flex-col {
+                flex-direction: column;
+            }
+            #controls {
+                max-height: 50vh;
+                overflow-y: auto;
+            }
+            #canvas-container {
+                height: 50vh;
+            }
+        }
+        
+        @media (min-width: 769px) {
+            #canvas-container {
+                height: 100vh;
+            }
+        }
+
+        .glow {
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100">
+    <div class="flex flex-col lg:flex-row h-screen">
+        <div id="controls" class="p-4 lg:p-8 w-full lg:w-1/3 overflow-y-auto bg-gray-800 rounded-xl m-2 lg:m-8 shadow-xl glow">
+            <h1 class="text-2xl lg:text-3xl font-bold mb-4 lg:mb-6 text-center text-teal-400">Math Visualizer ✨</h1>
+
+            <div class="flex flex-wrap gap-2 justify-center mb-4 lg:mb-6">
+                <button id="btn-complex" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-3 lg:px-4 rounded-lg transition-all duration-200 text-sm lg:text-base hover:scale-105">Complex Numbers</button>
+                <button id="btn-vectors" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-3 lg:px-4 rounded-lg transition-all duration-200 text-sm lg:text-base hover:scale-105">Vector Space</button>
+                <button id="btn-dirac" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-3 lg:px-4 rounded-lg transition-all duration-200 text-sm lg:text-base hover:scale-105">Dirac Notation</button>
+            </div>
+
+            <div id="content-complex" class="visualization-content">
+                <h2 class="text-xl lg:text-2xl font-semibold mb-3 lg:mb-4 text-center">Complex Numbers ($a + bi$)</h2>
+                <p class="text-xs lg:text-sm mb-3 lg:mb-4 text-gray-400">Visualize a complex number as a vector on the complex plane (X-Real, Z-Imaginary). The value of 'y' represents its magnitude.</p>
+                <div class="space-y-3 lg:space-y-4">
+                    <label class="block">
+                        <span class="text-xs lg:text-sm font-medium">Real Part ($a$)</span>
+                        <input type="number" id="input-real" value="3" step="0.5" class="w-full mt-1 p-2 rounded-lg bg-gray-700 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-400 text-sm lg:text-base transition-all">
+                    </label>
+                    <label class="block">
+                        <span class="text-xs lg:text-sm font-medium">Imaginary Part ($b$)</span>
+                        <input type="number" id="input-imaginary" value="4" step="0.5" class="w-full mt-1 p-2 rounded-lg bg-gray-700 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-400 text-sm lg:text-base transition-all">
+                    </label>
+                    <div class="text-center font-mono p-3 bg-gray-700 rounded-lg">
+                        <span class="text-xs lg:text-sm">Number:</span> <span id="display-complex" class="text-teal-400 text-lg lg:text-xl">3 + 4i</span>
+                    </div>
+                    <div class="text-center font-mono p-3 bg-gray-700 rounded-lg">
+                        <span class="text-xs lg:text-sm">Magnitude:</span> <span id="display-magnitude" class="text-yellow-400 text-lg lg:text-xl">5.0</span>
+                    </div>
+                    <div class="text-center font-mono p-3 bg-gray-700 rounded-lg">
+                        <span class="text-xs lg:text-sm">Angle (radians):</span> <span id="display-angle" class="text-purple-400 text-lg lg:text-xl">0.93</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="content-vectors" class="visualization-content hidden">
+                <h2 class="text-xl lg:text-2xl font-semibold mb-3 lg:mb-4 text-center">Vector Space ➡️</h2>
+                <p class="text-xs lg:text-sm mb-3 lg:mb-4 text-gray-400">Enter two vectors and see their sum represented by the parallelogram rule.</p>
+                <div class="space-y-3 lg:space-y-4">
+                    <div class="p-3 lg:p-4 bg-gray-700 rounded-lg">
+                        <h3 class="text-base lg:text-lg font-medium mb-2">Vector 1 ($v_1$)</h3>
+                        <div class="grid grid-cols-3 gap-2">
+                            <input type="number" id="v1-x" value="2" step="1" class="p-2 rounded-lg bg-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-400 text-sm lg:text-base" placeholder="x">
+                            <input type="number" id="v1-y" value="1" step="1" class="p-2 rounded-lg bg-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-400 text-sm lg:text-base" placeholder="y">
+                            <input type="number" id="v1-z" value="3" step="1" class="p-2 rounded-lg bg-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-400 text-sm lg:text-base" placeholder="z">
+                        </div>
+                    </div>
+                    <div class="p-3 lg:p-4 bg-gray-700 rounded-lg">
+                        <h3 class="text-base lg:text-lg font-medium mb-2">Vector 2 ($v_2$)</h3>
+                        <div class="grid grid-cols-3 gap-2">
+                            <input type="number" id="v2-x" value="1" step="1" class="p-2 rounded-lg bg-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-400 text-sm lg:text-base" placeholder="x">
+                            <input type="number" id="v2-y" value="2" step="1" class="p-2 rounded-lg bg-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-400 text-sm lg:text-base" placeholder="y">
+                            <input type="number" id="v2-z" value="1" step="1" class="p-2 rounded-lg bg-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-400 text-sm lg:text-base" placeholder="z">
+                        </div>
+                    </div>
+                    <div class="text-center font-mono p-3 bg-gray-700 rounded-lg">
+                        <span class="text-xs lg:text-sm">Sum ($v_1 + v_2$):</span> <span id="display-vectors" class="text-orange-400 text-lg lg:text-xl"> (3, 3, 4)</span>
+                    </div>
+                    <div class="text-center font-mono p-3 bg-gray-700 rounded-lg">
+                        <span class="text-xs lg:text-sm">Dot Product:</span> <span id="display-dot" class="text-green-400 text-lg lg:text-xl">7</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="content-dirac" class="visualization-content hidden">
+                <h2 class="text-xl lg:text-2xl font-semibold mb-3 lg:mb-4 text-center">Dirac Notation ($⟨\phi|\psi⟩$)</h2>
+                <p class="text-xs lg:text-sm mb-3 lg:mb-4 text-gray-400">A conceptual visualization. The inner product ⟨φ|ψ⟩ is the length of the projection of |ψ⟩ onto |φ⟩.</p>
+                <div class="space-y-3 lg:space-y-4">
+                    <div class="p-3 lg:p-4 bg-gray-700 rounded-lg">
+                        <h3 class="text-base lg:text-lg font-medium mb-2">State Ket $|\psi⟩$</h3>
+                        <div class="grid grid-cols-3 gap-2">
+                            <input type="number" id="psi-x" value="3" step="1" class="p-2 rounded-lg bg-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-400 text-sm lg:text-base" placeholder="x">
+                            <input type="number" id="psi-y" value="3" step="1" class="p-2 rounded-lg bg-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-400 text-sm lg:text-base" placeholder="y">
+                            <input type="number" id="psi-z" value="3" step="1" class="p-2 rounded-lg bg-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-400 text-sm lg:text-base" placeholder="z">
+                        </div>
+                    </div>
+                    <div class="p-3 lg:p-4 bg-gray-700 rounded-lg">
+                        <h3 class="text-base lg:text-lg font-medium mb-2">Dual Bra $⟨\phi|$</h3>
+                        <div class="grid grid-cols-3 gap-2">
+                            <input type="number" id="phi-x" value="1" step="1" class="p-2 rounded-lg bg-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-400 text-sm lg:text-base" placeholder="x">
+                            <input type="number" id="phi-y" value="0" step="1" class="p-2 rounded-lg bg-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-400 text-sm lg:text-base" placeholder="y">
+                            <input type="number" id="phi-z" value="0" step="1" class="p-2 rounded-lg bg-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-400 text-sm lg:text-base" placeholder="z">
+                        </div>
+                    </div>
+                    <div class="text-center font-mono p-3 bg-gray-700 rounded-lg">
+                        <span class="text-xs lg:text-sm">Inner Product ⟨φ|ψ⟩:</span> <span id="display-dirac" class="text-teal-400 text-lg lg:text-xl">3</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 text-center">
+                <p class="text-xs text-gray-500">Use mouse to rotate • Scroll to zoom</p>
+            </div>
+        </div>
+        
+        <div class="flex-1 w-full lg:w-2/3" id="canvas-container">
+            <canvas id="canvas-3d"></canvas>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if Three.js loaded
+            if (typeof THREE === 'undefined') {
+                console.error('Three.js failed to load');
+                document.getElementById('canvas-container').innerHTML = '<div class="flex items-center justify-center h-full text-red-400 text-xl">Failed to load 3D engine. Please refresh the page.</div>';
+                return;
+            }
+
+            console.log('Three.js loaded successfully');
+
+            // Scene Setup
+            const scene = new THREE.Scene();
+            const container = document.getElementById('canvas-container');
+            const canvas = document.getElementById('canvas-3d');
+            
+            // Get initial dimensions
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            
+            const camera = new THREE.PerspectiveCamera(60, width / height, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ 
+                canvas: canvas, 
+                antialias: true,
+                alpha: true
+            });
+            
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.setClearColor(0x0f172a, 1);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+            // Enhanced Lighting
+            const ambientLight = new THREE.AmbientLight(0x404040, 0.4);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(10, 10, 5);
+            directionalLight.castShadow = true;
+            directionalLight.shadow.mapSize.width = 2048;
+            directionalLight.shadow.mapSize.height = 2048;
+            scene.add(directionalLight);
+
+            const pointLight = new THREE.PointLight(0x06b6d4, 0.6, 100);
+            pointLight.position.set(-10, 10, 10);
+            scene.add(pointLight);
+
+            // Camera Controls
+            let mouseX = 0, mouseY = 0;
+            let mouseDown = false;
+            let cameraDistance = 15;
+            let cameraAngleX = Math.PI / 6;
+            let cameraAngleY = -Math.PI / 4;
+
+            const updateCameraPosition = () => {
+                camera.position.x = cameraDistance * Math.sin(cameraAngleX) * Math.cos(cameraAngleY);
+                camera.position.y = cameraDistance * Math.cos(cameraAngleX);
+                camera.position.z = cameraDistance * Math.sin(cameraAngleX) * Math.sin(cameraAngleY);
+                camera.lookAt(0, 0, 0);
+            };
+
+            // Mouse Controls
+            canvas.addEventListener('mousedown', (event) => {
+                mouseDown = true;
+                mouseX = event.clientX;
+                mouseY = event.clientY;
+                canvas.style.cursor = 'grabbing';
+            });
+
+            document.addEventListener('mouseup', () => {
+                mouseDown = false;
+                canvas.style.cursor = 'grab';
+            });
+
+            canvas.addEventListener('mousemove', (event) => {
+                if (!mouseDown) return;
+                
+                const deltaX = event.clientX - mouseX;
+                const deltaY = event.clientY - mouseY;
+                
+                cameraAngleY -= deltaX * 0.01;
+                cameraAngleX += deltaY * 0.01;
+                cameraAngleX = Math.max(0.1, Math.min(Math.PI - 0.1, cameraAngleX));
+                
+                updateCameraPosition();
+                
+                mouseX = event.clientX;
+                mouseY = event.clientY;
+            });
+
+            canvas.addEventListener('wheel', (event) => {
+                event.preventDefault();
+                cameraDistance += event.deltaY * 0.02;
+                cameraDistance = Math.max(5, Math.min(50, cameraDistance));
+                updateCameraPosition();
+            });
+
+            canvas.style.cursor = 'grab';
+
+            // Scene Objects
+            const group = new THREE.Group();
+            scene.add(group);
+
+            // Enhanced Grid
+            const gridHelper = new THREE.GridHelper(20, 20, 0x4B5563, 0x374151);
+            gridHelper.material.transparent = true;
+            gridHelper.material.opacity = 0.6;
+            scene.add(gridHelper);
+
+            // Enhanced Axes
+            const axesGroup = new THREE.Group();
+            scene.add(axesGroup);
+
+            // Create custom axes with better visibility
+            const axisLength = 8;
+            const axisGeometry = new THREE.CylinderGeometry(0.05, 0.05, axisLength);
+            
+            // X-axis (Red)
+            const xAxisMaterial = new THREE.MeshLambertMaterial({ color: 0xff4444 });
+            const xAxis = new THREE.Mesh(axisGeometry, xAxisMaterial);
+            xAxis.rotation.z = -Math.PI / 2;
+            xAxis.position.x = axisLength / 2;
+            axesGroup.add(xAxis);
+
+            // Y-axis (Green)
+            const yAxisMaterial = new THREE.MeshLambertMaterial({ color: 0x44ff44 });
+            const yAxis = new THREE.Mesh(axisGeometry, yAxisMaterial);
+            yAxis.position.y = axisLength / 2;
+            axesGroup.add(yAxis);
+
+            // Z-axis (Blue)
+            const zAxisMaterial = new THREE.MeshLambertMaterial({ color: 0x4444ff });
+            const zAxis = new THREE.Mesh(axisGeometry, zAxisMaterial);
+            zAxis.rotation.x = Math.PI / 2;
+            zAxis.position.z = axisLength / 2;
+            axesGroup.add(zAxis);
+
+            // Axis Labels
+            const createTextSprite = (text, color = '#ffffff') => {
+                const canvas = document.createElement('canvas');
+                const context = canvas.getContext('2d');
+                canvas.width = 256;
+                canvas.height = 128;
+                
+                context.font = 'Bold 48px Arial';
+                context.fillStyle = color;
+                context.textAlign = 'center';
+                context.textBaseline = 'middle';
+                context.fillText(text, 128, 64);
+                
+                const texture = new THREE.CanvasTexture(canvas);
+                const spriteMaterial = new THREE.SpriteMaterial({ map: texture });
+                const sprite = new THREE.Sprite(spriteMaterial);
+                sprite.scale.set(2, 1, 1);
+                return sprite;
+            };
+
+            const xLabel = createTextSprite('X (Real)', '#ff4444');
+            xLabel.position.set(9, 0, 0);
+            axesGroup.add(xLabel);
+
+            const yLabel = createTextSprite('Y', '#44ff44');
+            yLabel.position.set(0, 9, 0);
+            axesGroup.add(yLabel);
+
+            const zLabel = createTextSprite('Z (Imag)', '#4444ff');
+            zLabel.position.set(0, 0, 9);
+            axesGroup.add(zLabel);
+
+            // Utility Functions
+            const clearGroup = () => {
+                while(group.children.length > 0) {
+                    const child = group.children[0];
+                    group.remove(child);
+                    if (child.geometry) child.geometry.dispose();
+                    if (child.material) {
+                        if (child.material.map) child.material.map.dispose();
+                        child.material.dispose();
+                    }
+                }
+            };
+
+            const createArrow = (start, end, color, thickness = 0.1) => {
+                const direction = new THREE.Vector3().subVectors(end, start);
+                const length = direction.length();
+                if (length === 0) return null;
+
+                const arrowGroup = new THREE.Group();
+                
+                // Shaft
+                const shaftGeometry = new THREE.CylinderGeometry(thickness, thickness, length * 0.8);
+                const shaftMaterial = new THREE.MeshLambertMaterial({ color: color });
+                const shaft = new THREE.Mesh(shaftGeometry, shaftMaterial);
+                shaft.castShadow = true;
+                
+                // Head
+                const headGeometry = new THREE.ConeGeometry(thickness * 3, length * 0.2);
+                const headMaterial = new THREE.MeshLambertMaterial({ color: color });
+                const head = new THREE.Mesh(headGeometry, headMaterial);
+                head.castShadow = true;
+                head.position.y = length * 0.4;
+                
+                shaft.position.y = length * 0.3;
+                
+                arrowGroup.add(shaft);
+                arrowGroup.add(head);
+                
+                // Position and orient the arrow
+                arrowGroup.position.copy(start);
+                arrowGroup.lookAt(end);
+                arrowGroup.rotateX(-Math.PI / 2);
+                
+                return arrowGroup;
+            };
+
+            const createSphere = (position, color, radius = 0.2) => {
+                const geometry = new THREE.SphereGeometry(radius, 16, 16);
+                const material = new THREE.MeshLambertMaterial({ color: color });
+                const sphere = new THREE.Mesh(geometry, material);
+                sphere.position.copy(position);
+                sphere.castShadow = true;
+                return sphere;
+            };
+
+            // Visualization Functions
+            const complexVisualizer = () => {
+                clearGroup();
+                const real = parseFloat(document.getElementById('input-real').value) || 0;
+                const imaginary = parseFloat(document.getElementById('input-imaginary').value) || 0;
+
+                // Update display
+                const numberText = `${real} ${imaginary >= 0 ? '+' : '-'} ${Math.abs(imaginary)}i`;
+                document.getElementById('display-complex').textContent = numberText;
+
+                const magnitude = Math.sqrt(real * real + imaginary * imaginary);
+                document.getElementById('display-magnitude').textContent = magnitude.toFixed(2);
+                
+                const angle = Math.atan2(imaginary, real);
+                document.getElementById('display-angle').textContent = angle.toFixed(2);
+
+                if (magnitude === 0) return;
+
+                const vectorEnd = new THREE.Vector3(real, 0, imaginary);
+                const origin = new THREE.Vector3(0, 0, 0);
+
+                // Main vector
+                const arrow = createArrow(origin, vectorEnd, 0x06b6d4);
+                if (arrow) group.add(arrow);
+
+                // End point
+                const endPoint = createSphere(vectorEnd, 0x06b6d4, 0.3);
+                group.add(endPoint);
+
+                // Magnitude indicator (vertical line)
+                const magVector = new THREE.Vector3(0, magnitude, 0);
+                const magArrow = createArrow(origin, magVector, 0xf59e0b, 0.05);
+                if (magArrow) group.add(magArrow);
+
+                // Unit circle on complex plane
+                const circleGeometry = new THREE.RingGeometry(0.95, 1.05, 64);
+                const circleMaterial = new THREE.MeshBasicMaterial({ 
+                    color: 0x64748b, 
+                    transparent: true, 
+                    opacity: 0.3,
+                    side: THREE.DoubleSide 
+                });
+                const circle = new THREE.Mesh(circleGeometry, circleMaterial);
+                circle.rotation.x = -Math.PI / 2;
+                group.add(circle);
+
+                // Projection lines
+                const projReal = createArrow(origin, new THREE.Vector3(real, 0, 0), 0xff6b6b, 0.05);
+                const projImag = createArrow(origin, new THREE.Vector3(0, 0, imaginary), 0x4ecdc4, 0.05);
+                if (projReal) group.add(projReal);
+                if (projImag) group.add(projImag);
+            };
+
+            const vectorsVisualizer = () => {
+                clearGroup();
+                const v1 = new THREE.Vector3(
+                    parseFloat(document.getElementById('v1-x').value) || 0,
+                    parseFloat(document.getElementById('v1-y').value) || 0,
+                    parseFloat(document.getElementById('v1-z').value) || 0
+                );
+                const v2 = new THREE.Vector3(
+                    parseFloat(document.getElementById('v2-x').value) || 0,
+                    parseFloat(document.getElementById('v2-y').value) || 0,
+                    parseFloat(document.getElementById('v2-z').value) || 0
+                );
+                const vSum = v1.clone().add(v2);
+                const origin = new THREE.Vector3(0, 0, 0);
+
+                // Update displays
+                document.getElementById('display-vectors').textContent = `(${vSum.x}, ${vSum.y}, ${vSum.z})`;
+                const dotProduct = v1.dot(v2);
+                document.getElementById('display-dot').textContent = dotProduct.toFixed(2);
+
+                // Vector 1 (Blue)
+                const arrow1 = createArrow(origin, v1, 0x3b82f6);
+                if (arrow1) group.add(arrow1);
+                const sphere1 = createSphere(v1, 0x3b82f6);
+                group.add(sphere1);
+
+                // Vector 2 (Green)
+                const arrow2 = createArrow(origin, v2, 0x10b981);
+                if (arrow2) group.add(arrow2);
+                const sphere2 = createSphere(v2, 0x10b981);
+                group.add(sphere2);
+
+                // Sum vector (Orange)
+                const arrowSum = createArrow(origin, vSum, 0xf97316, 0.15);
+                if (arrowSum) group.add(arrowSum);
+                const sphereSum = createSphere(vSum, 0xf97316, 0.4);
+                group.add(sphereSum);
+
+                // Parallelogram construction
+                if (v1.length() > 0 && v2.length() > 0) {
+                    const lineMaterial = new THREE.LineDashedMaterial({ 
+                        color: 0x9ca3af, 
+                        dashSize: 0.5, 
+                        gapSize: 0.3,
+                        linewidth: 2
+                    });
+                    
+                    // From v1 to sum
+                    const line1Points = [v1.clone(), vSum.clone()];
+                    const line1Geometry = new THREE.BufferGeometry().setFromPoints(line1Points);
+                    const line1 = new THREE.Line(line1Geometry, lineMaterial);
+                    line1.computeLineDistances();
+                    group.add(line1);
+
+                    // From v2 to sum
+                    const line2Points = [v2.clone(), vSum.clone()];
+                    const line2Geometry = new THREE.BufferGeometry().setFromPoints(line2Points);
+                    const line2 = new THREE.Line(line2Geometry, lineMaterial);
+                    line2.computeLineDistances();
+                    group.add(line2);
+                }
+            };
+
+            const diracVisualizer = () => {
+                clearGroup();
+                const psi = new THREE.Vector3(
+                    parseFloat(document.getElementById('psi-x').value) || 0,
+                    parseFloat(document.getElementById('psi-y').value) || 0,
+                    parseFloat(document.getElementById('psi-z').value) || 0
+                );
+                const phi = new THREE.Vector3(
+                    parseFloat(document.getElementById('phi-x').value) || 0,
+                    parseFloat(document.getElementById('phi-y').value) || 0,
+                    parseFloat(document.getElementById('phi-z').value) || 0
+                );
+                const origin = new THREE.Vector3(0, 0, 0);
+
+                if (phi.length() === 0) {
+                    document.getElementById('display-dirac').textContent = '0';
+                    return;
+                }
+
+                const phiNormalized = phi.clone().normalize();
+                const innerProduct = psi.dot(phiNormalized);
+                document.getElementById('display-dirac').textContent = innerProduct.toFixed(2);
+
+                // State Ket |ψ⟩ (Pink)
+                const arrowPsi = createArrow(origin, psi, 0xec4899);
+                if (arrowPsi) group.add(arrowPsi);
+                const spherePsi = createSphere(psi, 0xec4899);
+                group.add(spherePsi);
+
+                // Dual Bra ⟨φ| (Teal)
+                const arrowPhi = createArrow(origin, phi, 0x14b8a6);
+                if (arrowPhi) group.add(arrowPhi);
+                const spherePhi = createSphere(phi, 0x14b8a6);
+                group.add(spherePhi);
+
+                // Projection of |ψ⟩ onto |φ⟩ (Orange)
+                const projection = phiNormalized.clone().multiplyScalar(innerProduct);
+                const arrowProjection = createArrow(origin, projection, 0xf97316);
+                if (arrowProjection) group.add(arrowProjection);
+                const sphereProjection = createSphere(projection, 0xf97316);
+                group.add(sphereProjection);
+
+                // Dotted line from |ψ⟩ to projection
+                const dottedLineMaterial = new THREE.LineDashedMaterial({ 
+                    color: 0x9ca3af, 
+                    dashSize: 0.3, 
+                    gapSize: 0.3,
+                    linewidth: 2
+                });
+                const dottedLinePoints = [psi.clone(), projection.clone()];
+                const dottedLineGeometry = new THREE.BufferGeometry().setFromPoints(dottedLinePoints);
+                const dottedLine = new THREE.Line(dottedLineGeometry, dottedLineMaterial);
+                dottedLine.computeLineDistances();
+                group.add(dottedLine);
+
+                // Angle arc visualization
+                if (psi.length() > 0 && phi.length() > 0) {
+                    const angle = psi.angleTo(phi);
+                    const arcPoints = [];
+                    const arcRadius = Math.min(psi.length(), phi.length()) * 0.3;
+                    const steps = 20;
+                    
+                    for (let i = 0; i <= steps; i++) {
+                        const t = i / steps;
+                        const currentAngle = angle * t;
+                        const direction = new THREE.Vector3()
+                            .addVectors(
+                                phi.clone().normalize().multiplyScalar(Math.cos(currentAngle)),
+                                psi.clone().normalize().multiplyScalar(Math.sin(currentAngle))
+                            )
+                            .normalize()
+                            .multiplyScalar(arcRadius);
+                        arcPoints.push(direction);
+                    }
+                    
+                    const arcGeometry = new THREE.BufferGeometry().setFromPoints(arcPoints);
+                    const arcMaterial = new THREE.LineBasicMaterial({ color: 0xfbbf24 });
+                    const arc = new THREE.Line(arcGeometry, arcMaterial);
+                    group.add(arc);
+                }
+            };
+            
+            const updateVisualization = () => {
+                switch (currentVisualizer) {
+                    case 'complex':
+                        complexVisualizer();
+                        break;
+                    case 'vectors':
+                        vectorsVisualizer();
+                        break;
+                    case 'dirac':
+                        diracVisualizer();
+                        break;
+                }
+            };
+
+            // Event Listeners & State Management
+            let currentVisualizer = 'complex';
+            const contents = {
+                'complex': document.getElementById('content-complex'),
+                'vectors': document.getElementById('content-vectors'),
+                'dirac': document.getElementById('content-dirac'),
+            };
+
+            const buttons = {
+                'complex': document.getElementById('btn-complex'),
+                'vectors': document.getElementById('btn-vectors'),
+                'dirac': document.getElementById('btn-dirac'),
+            };
+
+            const switchVisualizer = (visualizer) => {
+                currentVisualizer = visualizer;
+                
+                // Update button styles
+                for (const key in buttons) {
+                    if (key === visualizer) {
+                        buttons[key].classList.remove('bg-blue-600', 'hover:bg-blue-700');
+                        buttons[key].classList.add('bg-teal-600', 'hover:bg-teal-700');
+                    } else {
+                        buttons[key].classList.remove('bg-teal-600', 'hover:bg-teal-700');
+                        buttons[key].classList.add('bg-blue-600', 'hover:bg-blue-700');
+                    }
+                }
+                
+                // Show/hide content
+                for (const key in contents) {
+                    contents[key].classList.add('hidden');
+                }
+                contents[visualizer].classList.remove('hidden');
+                
+                updateVisualization();
+            };
+
+            // Button event listeners
+            document.getElementById('btn-complex').addEventListener('click', () => switchVisualizer('complex'));
+            document.getElementById('btn-vectors').addEventListener('click', () => switchVisualizer('vectors'));
+            document.getElementById('btn-dirac').addEventListener('click', () => switchVisualizer('dirac'));
+
+            // Input event listeners
+            const inputs = [
+                'input-real', 'input-imaginary',
+                'v1-x', 'v1-y', 'v1-z', 'v2-x', 'v2-y', 'v2-z',
+                'psi-x', 'psi-y', 'psi-z', 'phi-x', 'phi-y', 'phi-z'
+            ];
+
+            inputs.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('input', updateVisualization);
+                    element.addEventListener('change', updateVisualization);
+                }
+            });
+            
+            // Resize handler
+            const handleResize = () => {
+                const container = document.getElementById('canvas-container');
+                const width = container.clientWidth;
+                const height = container.clientHeight;
+                
+                if (width > 0 && height > 0) {
+                    camera.aspect = width / height;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(width, height);
+                }
+            };
+
+            window.addEventListener('resize', handleResize);
+            
+            // Animation loop with smooth rendering
+            let animationId;
+            const animate = () => {
+                animationId = requestAnimationFrame(animate);
+                
+                // Smooth rotation of labels to face camera
+                const cameraDirection = camera.position.clone().normalize();
+                axesGroup.children.forEach(child => {
+                    if (child.isSprite) {
+                        child.lookAt(camera.position);
+                    }
+                });
+                
+                // Add subtle ambient animation
+                pointLight.position.x = Math.sin(Date.now() * 0.001) * 15;
+                pointLight.position.z = Math.cos(Date.now() * 0.001) * 15;
+                
+                renderer.render(scene, camera);
+            };
+
+            // Initialize
+            updateCameraPosition();
+            switchVisualizer('complex');
+            
+            // Start animation
+            animate();
+            
+            console.log('3D Math Visualizer initialized successfully');
+            
+            // Cleanup on page unload
+            window.addEventListener('beforeunload', () => {
+                if (animationId) {
+                    cancelAnimationFrame(animationId);
+                }
+                renderer.dispose();
+            });
+        });
+    </script>
+</body>
+</html>

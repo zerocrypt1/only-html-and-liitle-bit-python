@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GLOCYBS QUBISA - Quantum Computing & Atomic Simulator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0f0f23, #1a1a3a, #000511);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 100, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid #00ffff;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            background: linear-gradient(45deg, #00ffff, #ff00ff, #ffff00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 10px #00ffff); }
+            to { filter: drop-shadow(0 0 20px #ff00ff); }
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .panel:hover {
+            transform: translateY(-5px);
+            border-color: #00ffff;
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.2);
+        }
+
+        .panel h2 {
+            color: #00ffff;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .atom-container, .qubit-container {
+            height: 300px;
+            position: relative;
+            border: 2px solid #333;
+            border-radius: 10px;
+            background: radial-gradient(circle, rgba(0, 100, 255, 0.1), rgba(0, 0, 0, 0.8));
+            overflow: hidden;
+        }
+
+        .nucleus {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 30px;
+            height: 30px;
+            background: radial-gradient(circle, #ff6b6b, #ff3333);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.2); }
+        }
+
+        .electron {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #00ffff;
+            border-radius: 50%;
+            animation: orbit 3s linear infinite;
+            box-shadow: 0 0 10px #00ffff;
+        }
+
+        .electron:nth-child(2) { animation-delay: -1s; }
+        .electron:nth-child(3) { animation-delay: -2s; }
+
+        @keyframes orbit {
+            from {
+                transform: rotate(0deg) translateX(80px) rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg) translateX(80px) rotate(-360deg);
+            }
+        }
+
+        .proton, .neutron {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+        }
+
+        .proton {
+            background: #ff4757;
+            transform: translate(-8px, -50%);
+            box-shadow: 0 0 5px #ff4757;
+        }
+
+        .neutron {
+            background: #ffa502;
+            transform: translate(2px, -50%);
+            box-shadow: 0 0 5px #ffa502;
+        }
+
+        .qubit {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border: 3px solid #00ffff;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: quantumSpin 4s linear infinite;
+        }
+
+        @keyframes quantumSpin {
+            0% { transform: translate(-50%, -50%) rotateY(0deg); border-color: #00ffff; }
+            25% { border-color: #ff00ff; }
+            50% { transform: translate(-50%, -50%) rotateY(180deg); border-color: #ffff00; }
+            75% { border-color: #ff00ff; }
+            100% { transform: translate(-50%, -50%) rotateY(360deg); border-color: #00ffff; }
+        }
+
+        .qubit-state {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 0 10px currentColor;
+        }
+
+        .controls {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .bit-display {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .bit, .byte {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #00ffff;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .bit.active, .byte.active {
+            background: #00ffff;
+            color: #000;
+            box-shadow: 0 0 15px #00ffff;
+        }
+
+        .quantum-state {
+            margin: 15px 0;
+            padding: 10px;
+            background: rgba(0, 255, 255, 0.1);
+            border-radius: 8px;
+            border-left: 4px solid #00ffff;
+        }
+
+        .probability-bar {
+            width: 100%;
+            height: 20px;
+            background: #333;
+            border-radius: 10px;
+            margin: 5px 0;
+            overflow: hidden;
+        }
+
+        .probability-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ffff, #ff00ff);
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .info-panel {
+            grid-column: 1 / -1;
+            text-align: center;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+        }
+
+        .electron-orbit {
+            position: absolute;
+            border: 1px dashed rgba(0, 255, 255, 0.3);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+        }
+
+        .orbit1 {
+            width: 160px;
+            height: 160px;
+            transform: translate(-50%, -50%);
+        }
+
+        .orbit2 {
+            width: 120px;
+            height: 120px;
+            transform: translate(-50%, -50%) rotate(45deg);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            
+            .title {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1 class="title">GLOCYBS QUBISA</h1>
+        <p>Quantum Computing & Atomic Physics Simulator</p>
+    </div>
+
+    <div class="container">
+        <!-- Atomic Structure Panel -->
+        <div class="panel">
+            <h2>⚛️ Atomic Structure</h2>
+            <div class="atom-container" id="atomContainer">
+                <div class="electron-orbit orbit1"></div>
+                <div class="electron-orbit orbit2"></div>
+                <div class="nucleus">
+                    <div class="proton"></div>
+                    <div class="proton" style="transform: translate(-4px, -6px);"></div>
+                    <div class="neutron"></div>
+                    <div class="neutron" style="transform: translate(6px, 4px);"></div>
+                </div>
+                <div class="electron"></div>
+                <div class="electron"></div>
+            </div>
+            <div class="controls">
+                <button class="btn" onclick="addElectron()">Add Electron</button>
+                <button class="btn" onclick="removeElectron()">Remove Electron</button>
+                <button class="btn" onclick="exciteAtom()">Excite Atom</button>
+            </div>
+            <div class="quantum-state">
+                <p>Electrons: <span id="electronCount">2</span></p>
+                <p>Protons: <span id="protonCount">2</span></p>
+                <p>Energy Level: <span id="energyLevel">Ground State</span></p>
+            </div>
+        </div>
+
+        <!-- Qubit Panel -->
+        <div class="panel">
+            <h2>🔮 Quantum Bits (Qubits)</h2>
+            <div class="qubit-container">
+                <div class="qubit">
+                    <div class="qubit-state" id="qubitState">|0⟩</div>
+                </div>
+            </div>
+            <div class="controls">
+                <button class="btn" onclick="flipQubit()">X Gate (Flip)</button>
+                <button class="btn" onclick="hadamardGate()">H Gate (Superposition)</button>
+                <button class="btn" onclick="measureQubit()">Measure</button>
+            </div>
+            <div class="quantum-state">
+                <p>State: <span id="qubitStateText">|0⟩</span></p>
+                <p>|0⟩ Probability:</p>
+                <div class="probability-bar">
+                    <div class="probability-fill" id="prob0" style="width: 100%;"></div>
+                </div>
+                <p>|1⟩ Probability:</p>
+                <div class="probability-bar">
+                    <div class="probability-fill" id="prob1" style="width: 0%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Classical Bits Panel -->
+        <div class="panel">
+            <h2>💻 Classical Bits & Bytes</h2>
+            <p>Click bits to toggle:</p>
+            <div class="bit-display" id="bitsDisplay">
+                <!-- Bits will be generated by JavaScript -->
+            </div>
+            <div class="controls">
+                <button class="btn" onclick="randomizeBits()">Randomize</button>
+                <button class="btn" onclick="clearBits()">Clear All</button>
+                <button class="btn" onclick="setByte()">Set Byte</button>
+            </div>
+            <div class="quantum-state">
+                <p>Binary: <span id="binaryValue">00000000</span></p>
+                <p>Decimal: <span id="decimalValue">0</span></p>
+                <p>ASCII: <span id="asciiValue">NUL</span></p>
+            </div>
+        </div>
+
+        <!-- Quantum vs Classical Comparison -->
+        <div class="panel">
+            <h2>⚖️ Quantum vs Classical</h2>
+            <div class="stats">
+                <div class="stat-item">
+                    <h3>Classical Bit</h3>
+                    <p>States: 2 (0 or 1)</p>
+                    <p>Storage: Definite</p>
+                    <p>Processing: Sequential</p>
+                </div>
+                <div class="stat-item">
+                    <h3>Quantum Bit</h3>
+                    <p>States: Infinite (Superposition)</p>
+                    <p>Storage: Probabilistic</p>
+                    <p>Processing: Parallel</p>
+                </div>
+            </div>
+            <div class="controls">
+                <button class="btn" onclick="demonstrateQuantumAdvantage()">Quantum Advantage Demo</button>
+                <button class="btn" onclick="showQuantumAlgorithm()">Quantum Algorithm</button>
+            </div>
+        </div>
+
+        <!-- Information Panel -->
+        <div class="panel info-panel">
+            <h2>📚 Educational Information</h2>
+            <div id="infoDisplay">
+                <p>Welcome to GLOCYBS QUBISA! This simulator demonstrates the fundamental differences between classical and quantum computing at the atomic level.</p>
+                <p>Explore atoms, manipulate qubits, and understand how quantum mechanics enables revolutionary computing capabilities.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let qubitState = { alpha: 1, beta: 0 }; // |0⟩ state
+        let electronCount = 2;
+        let energyLevel = 'Ground State';
+        let bits = [0, 0, 0, 0, 0, 0, 0, 0];
+
+        // Initialize the application
+        function init() {
+            createBitDisplay();
+            updateBitDisplay();
+            updateQubitDisplay();
+        }
+
+        // Atom functions
+        function addElectron() {
+            if (electronCount < 8) {
+                electronCount++;
+                const atomContainer = document.getElementById('atomContainer');
+                const electron = document.createElement('div');
+                electron.className = 'electron';
+                electron.style.animationDelay = `-${electronCount * 0.5}s`;
+                atomContainer.appendChild(electron);
+                
+                document.getElementById('electronCount').textContent = electronCount;
+                updateEnergyLevel();
+            }
+        }
+
+        function removeElectron() {
+            if (electronCount > 1) {
+                electronCount--;
+                const electrons = document.querySelectorAll('.electron');
+                electrons[electrons.length - 1].remove();
+                
+                document.getElementById('electronCount').textContent = electronCount;
+                updateEnergyLevel();
+            }
+        }
+
+        function exciteAtom() {
+            energyLevel = energyLevel === 'Ground State' ? 'Excited State' : 'Ground State';
+            document.getElementById('energyLevel').textContent = energyLevel;
+            
+            const nucleus = document.querySelector('.nucleus');
+            nucleus.style.animation = 'pulse 0.5s ease-in-out 3';
+            
+            setTimeout(() => {
+                nucleus.style.animation = 'pulse 2s ease-in-out infinite';
+            }, 1500);
+        }
+
+        function updateEnergyLevel() {
+            const levels = ['Ground State', 'First Excited', 'Second Excited', 'Highly Excited'];
+            energyLevel = levels[Math.min(Math.floor(electronCount / 2), 3)];
+            document.getElementById('energyLevel').textContent = energyLevel;
+        }
+
+        // Qubit functions
+        function flipQubit() {
+            // X gate: swap amplitudes
+            const temp = qubitState.alpha;
+            qubitState.alpha = qubitState.beta;
+            qubitState.beta = temp;
+            updateQubitDisplay();
+        }
+
+        function hadamardGate() {
+            // Hadamard gate: create superposition
+            const newAlpha = (qubitState.alpha + qubitState.beta) / Math.sqrt(2);
+            const newBeta = (qubitState.alpha - qubitState.beta) / Math.sqrt(2);
+            qubitState.alpha = newAlpha;
+            qubitState.beta = newBeta;
+            updateQubitDisplay();
+        }
+
+        function measureQubit() {
+            // Measurement collapses superposition
+            const prob0 = Math.abs(qubitState.alpha) ** 2;
+            const random = Math.random();
+            
+            if (random < prob0) {
+                qubitState = { alpha: 1, beta: 0 };
+            } else {
+                qubitState = { alpha: 0, beta: 1 };
+            }
+            updateQubitDisplay();
+        }
+
+        function updateQubitDisplay() {
+            const prob0 = Math.abs(qubitState.alpha) ** 2;
+            const prob1 = Math.abs(qubitState.beta) ** 2;
+            
+            // Update probability bars
+            document.getElementById('prob0').style.width = (prob0 * 100) + '%';
+            document.getElementById('prob1').style.width = (prob1 * 100) + '%';
+            
+            // Update state display
+            let stateText = '';
+            if (Math.abs(prob0 - 1) < 0.001) {
+                stateText = '|0⟩';
+                document.getElementById('qubitState').textContent = '|0⟩';
+            } else if (Math.abs(prob1 - 1) < 0.001) {
+                stateText = '|1⟩';
+                document.getElementById('qubitState').textContent = '|1⟩';
+            } else {
+                stateText = 'Superposition';
+                document.getElementById('qubitState').textContent = '⟨ψ|';
+            }
+            
+            document.getElementById('qubitStateText').textContent = stateText;
+        }
+
+        // Classical bit functions
+        function createBitDisplay() {
+            const container = document.getElementById('bitsDisplay');
+            container.innerHTML = '';
+            
+            for (let i = 0; i < 8; i++) {
+                const bit = document.createElement('div');
+                bit.className = 'bit';
+                bit.textContent = '0';
+                bit.onclick = () => toggleBit(i);
+                container.appendChild(bit);
+            }
+        }
+
+        function toggleBit(index) {
+            bits[index] = bits[index] === 0 ? 1 : 0;
+            updateBitDisplay();
+        }
+
+        function updateBitDisplay() {
+            const bitElements = document.querySelectorAll('.bit');
+            bitElements.forEach((el, i) => {
+                el.textContent = bits[i];
+                el.classList.toggle('active', bits[i] === 1);
+            });
+            
+            // Update values
+            const binaryStr = bits.join('');
+            const decimal = parseInt(binaryStr, 2);
+            const ascii = decimal === 0 ? 'NUL' : (decimal < 128 ? String.fromCharCode(decimal) : 'N/A');
+            
+            document.getElementById('binaryValue').textContent = binaryStr;
+            document.getElementById('decimalValue').textContent = decimal;
+            document.getElementById('asciiValue').textContent = ascii;
+        }
+
+        function randomizeBits() {
+            for (let i = 0; i < 8; i++) {
+                bits[i] = Math.random() > 0.5 ? 1 : 0;
+            }
+            updateBitDisplay();
+        }
+
+        function clearBits() {
+            bits.fill(0);
+            updateBitDisplay();
+        }
+
+        function setByte() {
+            bits = [1, 0, 1, 1, 0, 0, 0, 1]; // Example: 177 (±)
+            updateBitDisplay();
+        }
+
+        // Demo functions
+        function demonstrateQuantumAdvantage() {
+            const info = document.getElementById('infoDisplay');
+            info.innerHTML = `
+                <h3>🚀 Quantum Advantage Demonstration</h3>
+                <p>A classical computer needs to check each possibility sequentially:</p>
+                <p>For 4 bits: 2⁴ = 16 states to check individually</p>
+                <p>A quantum computer can process all 16 states simultaneously using superposition!</p>
+                <p>With 300 qubits, you could process more states than there are atoms in the universe.</p>
+            `;
+        }
+
+        function showQuantumAlgorithm() {
+            const info = document.getElementById('infoDisplay');
+            info.innerHTML = `
+                <h3>🔬 Quantum Algorithms</h3>
+                <p><strong>Shor's Algorithm:</strong> Efficiently factors large numbers (threatens RSA encryption)</p>
+                <p><strong>Grover's Search:</strong> Searches unsorted databases quadratically faster</p>
+                <p><strong>Quantum Simulation:</strong> Models quantum systems for drug discovery and materials science</p>
+                <p>These algorithms exploit quantum phenomena like superposition, entanglement, and interference.</p>
+            `;
+        }
+
+        // Initialize when page loads
+        window.onload = init;
+
+        // Add some dynamic effects
+        setInterval(() => {
+            const nucleus = document.querySelector('.nucleus');
+            if (nucleus && energyLevel === 'Excited State') {
+                nucleus.style.boxShadow = `0 0 ${Math.random() * 20 + 10}px #ff6b6b`;
+            }
+        }, 100);
+
+        // Particle physics easter egg
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'q' && e.ctrlKey) {
+                // Create quantum tunneling effect
+                const electrons = document.querySelectorAll('.electron');
+                electrons.forEach(electron => {
+                    electron.style.animation = 'none';
+                    electron.style.transform = `translateX(${Math.random() * 200 - 100}px) translateY(${Math.random() * 200 - 100}px)`;
+                    setTimeout(() => {
+                        electron.style.animation = 'orbit 3s linear infinite';
+                        electron.style.transform = '';
+                    }, 2000);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

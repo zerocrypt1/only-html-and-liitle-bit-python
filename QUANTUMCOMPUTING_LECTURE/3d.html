@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Quantum Computing Visualization</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a, #1a1a2e, #16213e);
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid #00ffff;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin: 0;
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+        }
+
+        .main-content {
+            display: flex;
+            flex: 1;
+        }
+
+        .controls {
+            width: 300px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            border-right: 2px solid #00ffff;
+            overflow-y: auto;
+        }
+
+        .visualization {
+            flex: 1;
+            position: relative;
+        }
+
+        .control-section {
+            margin-bottom: 30px;
+            padding: 15px;
+            border: 1px solid #333;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .control-section h3 {
+            color: #00ffff;
+            margin-top: 0;
+            font-size: 1.2em;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            background: linear-gradient(45deg, #00ffff, #0080ff);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 255, 255, 0.4);
+        }
+
+        button.active {
+            background: linear-gradient(45deg, #ff00ff, #ff0080);
+        }
+
+        .slider-container {
+            margin: 10px 0;
+        }
+
+        .slider-container label {
+            display: block;
+            margin-bottom: 5px;
+            color: #cccccc;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            margin: 5px 0;
+        }
+
+        .info-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 300px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.9);
+            border: 1px solid #00ffff;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .info-panel h4 {
+            color: #00ffff;
+            margin-top: 0;
+        }
+
+        .bloch-sphere {
+            position: relative;
+            margin: 20px 0;
+        }
+
+        .equation {
+            background: rgba(0, 100, 100, 0.2);
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            color: #00ffff;
+        }
+
+        .quantum-state {
+            display: flex;
+            align-items: center;
+            margin: 5px 0;
+        }
+
+        .state-indicator {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 10px;
+            border: 2px solid #fff;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+
+        .pulsing {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>3D Quantum Computing Visualization</h1>
+            <p>Interactive exploration of quantum computing concepts and mathematical foundations</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="controls">
+                <div class="control-section">
+                    <h3>Module 1: Quantum vs Classical</h3>
+                    <button onclick="showClassicalBit()">Classical Bit (0 or 1)</button>
+                    <button onclick="showQubit()">Qubit Superposition</button>
+                    <button onclick="showQuantumGates()">Quantum Gates</button>
+                    <button onclick="showEntanglement()">Entanglement</button>
+                </div>
+
+                <div class="control-section">
+                    <h3>Module 2: Mathematical Foundations</h3>
+                    <button onclick="showBlochSphere()">Bloch Sphere</button>
+                    <button onclick="showComplexAmplitudes()">Complex Amplitudes</button>
+                    <button onclick="showTensorProduct()">Tensor Products</button>
+                    <button onclick="showDiracNotation()">Dirac Notation</button>
+                </div>
+
+                <div class="control-section">
+                    <h3>Interactive Controls</h3>
+                    <div class="slider-container">
+                        <label>Theta (θ): <span id="thetaValue">0</span>°</label>
+                        <input type="range" id="thetaSlider" min="0" max="180" value="0" oninput="updateQubitState()">
+                    </div>
+                    <div class="slider-container">
+                        <label>Phi (φ): <span id="phiValue">0</span>°</label>
+                        <input type="range" id="phiSlider" min="0" max="360" value="0" oninput="updateQubitState()">
+                    </div>
+                    <button onclick="animateEvolution()">Animate Evolution</button>
+                    <button onclick="resetScene()">Reset Scene</button>
+                </div>
+            </div>
+
+            <div class="visualization">
+                <canvas id="threeCanvas"></canvas>
+                
+                <div class="info-panel">
+                    <h4 id="infoTitle">Quantum Computing Basics</h4>
+                    <div id="infoContent">
+                        <p>Welcome to the 3D Quantum Computing visualization!</p>
+                        <p>Select a concept from the left panel to begin exploring.</p>
+                        <div class="equation" id="mathEquation">
+                            |ψ⟩ = α|0⟩ + β|1⟩
+                        </div>
+                        <div id="stateInfo">
+                            <div class="quantum-state">
+                                <div class="state-indicator" style="background: #ff0000;"></div>
+                                <span>|0⟩ probability: <span id="prob0">50%</span></span>
+                            </div>
+                            <div class="quantum-state">
+                                <div class="state-indicator" style="background: #0000ff;"></div>
+                                <span>|1⟩ probability: <span id="prob1">50%</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Three.js setup
+        let scene, camera, renderer, currentObjects = [];
+        let animationId;
+        let blochSphere, qubitVector, classicalBit;
+
+        function initThreeJS() {
+            const canvas = document.getElementById('threeCanvas');
+            const container = canvas.parentElement;
+            
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x000510);
+            
+            camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+            renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+            scene.add(ambientLight);
+            
+            const pointLight = new THREE.PointLight(0x00ffff, 1, 100);
+            pointLight.position.set(10, 10, 10);
+            scene.add(pointLight);
+            
+            camera.position.set(5, 5, 5);
+            camera.lookAt(0, 0, 0);
+            
+            // Add orbit controls simulation
+            let mouseDown = false;
+            let mouseX = 0, mouseY = 0;
+            
+            canvas.addEventListener('mousedown', (event) => {
+                mouseDown = true;
+                mouseX = event.clientX;
+                mouseY = event.clientY;
+            });
+            
+            canvas.addEventListener('mouseup', () => {
+                mouseDown = false;
+            });
+            
+            canvas.addEventListener('mousemove', (event) => {
+                if (!mouseDown) return;
+                
+                const deltaX = event.clientX - mouseX;
+                const deltaY = event.clientY - mouseY;
+                
+                const spherical = new THREE.Spherical();
+                spherical.setFromVector3(camera.position);
+                spherical.theta -= deltaX * 0.01;
+                spherical.phi += deltaY * 0.01;
+                spherical.phi = Math.max(0.1, Math.min(Math.PI - 0.1, spherical.phi));
+                
+                camera.position.setFromSpherical(spherical);
+                camera.lookAt(0, 0, 0);
+                
+                mouseX = event.clientX;
+                mouseY = event.clientY;
+            });
+            
+            // Handle resize
+            window.addEventListener('resize', () => {
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+            
+            animate();
+        }
+
+        function clearScene() {
+            currentObjects.forEach(obj => scene.remove(obj));
+            currentObjects = [];
+        }
+
+        function animate() {
+            animationId = requestAnimationFrame(animate);
+            
+            // Rotate objects for visual appeal
+            currentObjects.forEach(obj => {
+                if (obj.userData.shouldRotate) {
+                    obj.rotation.y += 0.01;
+                }
+            });
+            
+            renderer.render(scene, camera);
+        }
+
+        function createBlochSphere() {
+            const group = new THREE.Group();
+            
+            // Sphere wireframe
+            const sphereGeometry = new THREE.SphereGeometry(2, 32, 16);
+            const sphereMaterial = new THREE.MeshBasicMaterial({
+                color: 0x00ffff,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.3
+            });
+            const sphere = new THREE.Mesh(sphereGeometry, sphereMaterial);
+            group.add(sphere);
+            
+            // Axes
+            const axisLength = 2.5;
+            const axes = [
+                { color: 0xff0000, dir: new THREE.Vector3(1, 0, 0) }, // X - Red
+                { color: 0x00ff00, dir: new THREE.Vector3(0, 1, 0) }, // Y - Green  
+                { color: 0x0000ff, dir: new THREE.Vector3(0, 0, 1) }  // Z - Blue
+            ];
+            
+            axes.forEach(axis => {
+                const geometry = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3().copy(axis.dir).multiplyScalar(-axisLength),
+                    new THREE.Vector3().copy(axis.dir).multiplyScalar(axisLength)
+                ]);
+                const material = new THREE.LineBasicMaterial({ color: axis.color });
+                const line = new THREE.Line(geometry, material);
+                group.add(line);
+            });
+            
+            // Labels
+            const loader = new THREE.FontLoader();
+            
+            return group;
+        }
+
+        function createQubitVector(theta = 0, phi = 0) {
+            const group = new THREE.Group();
+            
+            // Convert angles to radians
+            const thetaRad = theta * Math.PI / 180;
+            const phiRad = phi * Math.PI / 180;
+            
+            // Calculate position on Bloch sphere
+            const x = 2 * Math.sin(thetaRad) * Math.cos(phiRad);
+            const y = 2 * Math.sin(thetaRad) * Math.sin(phiRad);
+            const z = 2 * Math.cos(thetaRad);
+            
+            // Vector arrow
+            const arrowGeometry = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(0, 0, 0),
+                new THREE.Vector3(x, z, y)
+            ]);
+            const arrowMaterial = new THREE.LineBasicMaterial({ color: 0xffff00, linewidth: 5 });
+            const arrow = new THREE.Line(arrowGeometry, arrowMaterial);
+            group.add(arrow);
+            
+            // Arrow head
+            const coneGeometry = new THREE.ConeGeometry(0.1, 0.3, 8);
+            const coneMaterial = new THREE.MeshBasicMaterial({ color: 0xffff00 });
+            const cone = new THREE.Mesh(coneGeometry, coneMaterial);
+            cone.position.set(x, z, y);
+            
+            // Orient cone towards vector direction
+            const direction = new THREE.Vector3(x, z, y).normalize();
+            cone.lookAt(direction.multiplyScalar(10));
+            cone.rotateX(-Math.PI / 2);
+            
+            group.add(cone);
+            
+            return group;
+        }
+
+        function showClassicalBit() {
+            clearScene();
+            updateInfo("Classical Bit", 
+                "Classical bits can only be in state 0 or 1. No superposition possible.",
+                "State: 0 or 1");
+            
+            // Create two boxes representing 0 and 1 states
+            const geometry = new THREE.BoxGeometry(1, 1, 1);
+            const material0 = new THREE.MeshLambertMaterial({ color: 0xff0000 });
+            const material1 = new THREE.MeshLambertMaterial({ color: 0x0000ff });
+            
+            const bit0 = new THREE.Mesh(geometry, material0);
+            bit0.position.set(-2, 0, 0);
+            bit0.userData.shouldRotate = true;
+            
+            const bit1 = new THREE.Mesh(geometry, material1);
+            bit1.position.set(2, 0, 0);
+            bit1.userData.shouldRotate = true;
+            
+            scene.add(bit0);
+            scene.add(bit1);
+            currentObjects.push(bit0, bit1);
+            
+            updateProbabilities(100, 0);
+        }
+
+        function showQubit() {
+            clearScene();
+            updateInfo("Qubit Superposition", 
+                "Qubits can exist in superposition of |0⟩ and |1⟩ states simultaneously.",
+                "|ψ⟩ = α|0⟩ + β|1⟩");
+            
+            blochSphere = createBlochSphere();
+            scene.add(blochSphere);
+            currentObjects.push(blochSphere);
+            
+            updateQubitState();
+        }
+
+        function showQuantumGates() {
+            clearScene();
+            updateInfo("Quantum Gates", 
+                "Quantum gates perform unitary operations on qubits, rotating them on the Bloch sphere.",
+                "U|ψ⟩ = |ψ'⟩");
+            
+            // Create gate visualization
+            const gateGeometry = new THREE.BoxGeometry(2, 0.2, 2);
+            const gateMaterial = new THREE.MeshLambertMaterial({ color: 0x00ff00 });
+            const gate = new THREE.Mesh(gateGeometry, gateMaterial);
+            gate.position.set(0, 0, 0);
+            
+            scene.add(gate);
+            currentObjects.push(gate);
+            
+            // Add qubit passing through
+            const qubitGeometry = new THREE.SphereGeometry(0.3, 16, 8);
+            const qubitMaterial = new THREE.MeshLambertMaterial({ color: 0xffff00 });
+            const qubit = new THREE.Mesh(qubitGeometry, qubitMaterial);
+            qubit.position.set(-4, 0, 0);
+            
+            scene.add(qubit);
+            currentObjects.push(qubit);
+            
+            updateProbabilities(70, 30);
+        }
+
+        function showEntanglement() {
+            clearScene();
+            updateInfo("Quantum Entanglement", 
+                "Entangled qubits share quantum states - measuring one affects the other instantly.",
+                "|Φ⟩ = (|00⟩ + |11⟩)/√2");
+            
+            // Two connected qubits
+            const qubitGeometry = new THREE.SphereGeometry(0.5, 16, 8);
+            const material1 = new THREE.MeshLambertMaterial({ color: 0xff00ff });
+            const material2 = new THREE.MeshLambertMaterial({ color: 0x00ffff });
+            
+            const qubit1 = new THREE.Mesh(qubitGeometry, material1);
+            qubit1.position.set(-2, 0, 0);
+            qubit1.userData.shouldRotate = true;
+            
+            const qubit2 = new THREE.Mesh(qubitGeometry, material2);
+            qubit2.position.set(2, 0, 0);
+            qubit2.userData.shouldRotate = true;
+            
+            // Connection line
+            const lineGeometry = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(-2, 0, 0),
+                new THREE.Vector3(2, 0, 0)
+            ]);
+            const lineMaterial = new THREE.LineBasicMaterial({ color: 0xffffff });
+            const line = new THREE.Line(lineGeometry, lineMaterial);
+            
+            scene.add(qubit1);
+            scene.add(qubit2);
+            scene.add(line);
+            currentObjects.push(qubit1, qubit2, line);
+            
+            updateProbabilities(50, 50);
+        }
+
+        function showBlochSphere() {
+            clearScene();
+            updateInfo("Bloch Sphere", 
+                "The Bloch sphere is a geometric representation of qubit states. Every point on the sphere represents a unique quantum state.",
+                "|ψ⟩ = cos(θ/2)|0⟩ + e^(iφ)sin(θ/2)|1⟩");
+            
+            blochSphere = createBlochSphere();
+            scene.add(blochSphere);
+            currentObjects.push(blochSphere);
+            
+            updateQubitState();
+        }
+
+        function showComplexAmplitudes() {
+            clearScene();
+            updateInfo("Complex Amplitudes", 
+                "Qubit amplitudes are complex numbers. Probabilities come from |amplitude|².",
+                "α = |α|e^(iφ_α), β = |β|e^(iφ_β)");
+            
+            // Visual representation of complex plane
+            const planeGeometry = new THREE.PlaneGeometry(4, 4, 10, 10);
+            const planeMaterial = new THREE.MeshBasicMaterial({ 
+                color: 0x333333, 
+                wireframe: true, 
+                transparent: true, 
+                opacity: 0.3 
+            });
+            const plane = new THREE.Mesh(planeGeometry, planeMaterial);
+            plane.rotation.x = -Math.PI / 2;
+            
+            scene.add(plane);
+            currentObjects.push(plane);
+            
+            // Complex amplitude vectors
+            const alpha = new THREE.Vector3(1.5, 0, 0.8);
+            const beta = new THREE.Vector3(-0.8, 0, 1.2);
+            
+            [alpha, beta].forEach((amp, i) => {
+                const arrowGeometry = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(0, 0, 0),
+                    amp
+                ]);
+                const arrowMaterial = new THREE.LineBasicMaterial({ 
+                    color: i === 0 ? 0xff0000 : 0x0000ff 
+                });
+                const arrow = new THREE.Line(arrowGeometry, arrowMaterial);
+                scene.add(arrow);
+                currentObjects.push(arrow);
+            });
+            
+            updateProbabilities(69, 31);
+        }
+
+        function showTensorProduct() {
+            clearScene();
+            updateInfo("Tensor Products", 
+                "Tensor products combine quantum systems. For two qubits: |ψ₁⟩ ⊗ |ψ₂⟩",
+                "|00⟩, |01⟩, |10⟩, |11⟩");
+            
+            // Four basis states for two-qubit system
+            const positions = [[-1.5, 1.5, 0], [1.5, 1.5, 0], [-1.5, -1.5, 0], [1.5, -1.5, 0]];
+            const colors = [0xff0000, 0x00ff00, 0x0000ff, 0xffff00];
+            const labels = ['|00⟩', '|01⟩', '|10⟩', '|11⟩'];
+            
+            positions.forEach((pos, i) => {
+                const geometry = new THREE.SphereGeometry(0.4, 16, 8);
+                const material = new THREE.MeshLambertMaterial({ color: colors[i] });
+                const sphere = new THREE.Mesh(geometry, material);
+                sphere.position.set(...pos);
+                sphere.userData.shouldRotate = true;
+                
+                scene.add(sphere);
+                currentObjects.push(sphere);
+            });
+            
+            updateProbabilities(25, 25);
+        }
+
+        function showDiracNotation() {
+            clearScene();
+            updateInfo("Dirac Notation", 
+                "Bra-ket notation: |ψ⟩ (ket), ⟨φ| (bra), ⟨φ|ψ⟩ (bracket)",
+                "⟨ψ|ψ⟩ = |α|² + |β|² = 1");
+            
+            // Visual representation of bra and ket
+            const ketGeometry = new THREE.ConeGeometry(0.2, 2, 8);
+            const braGeometry = new THREE.ConeGeometry(0.2, 2, 8);
+            
+            const ketMaterial = new THREE.MeshLambertMaterial({ color: 0x00ff00 });
+            const braMaterial = new THREE.MeshLambertMaterial({ color: 0xff8800 });
+            
+            const ket = new THREE.Mesh(ketGeometry, ketMaterial);
+            ket.position.set(-1, 0, 0);
+            ket.rotation.z = Math.PI / 2;
+            
+            const bra = new THREE.Mesh(braGeometry, braMaterial);
+            bra.position.set(1, 0, 0);
+            bra.rotation.z = -Math.PI / 2;
+            
+            scene.add(ket);
+            scene.add(bra);
+            currentObjects.push(ket, bra);
+            
+            updateProbabilities(60, 40);
+        }
+
+        function updateQubitState() {
+            const theta = document.getElementById('thetaSlider').value;
+            const phi = document.getElementById('phiSlider').value;
+            
+            document.getElementById('thetaValue').textContent = theta;
+            document.getElementById('phiValue').textContent = phi;
+            
+            // Remove old qubit vector
+            if (qubitVector) {
+                scene.remove(qubitVector);
+                const index = currentObjects.indexOf(qubitVector);
+                if (index > -1) currentObjects.splice(index, 1);
+            }
+            
+            // Add new qubit vector
+            if (blochSphere) {
+                qubitVector = createQubitVector(theta, phi);
+                scene.add(qubitVector);
+                currentObjects.push(qubitVector);
+            }
+            
+            // Calculate probabilities
+            const thetaRad = theta * Math.PI / 180;
+            const prob0 = Math.cos(thetaRad / 2) ** 2;
+            const prob1 = Math.sin(thetaRad / 2) ** 2;
+            
+            updateProbabilities(Math.round(prob0 * 100), Math.round(prob1 * 100));
+        }
+
+        function updateInfo(title, description, equation) {
+            document.getElementById('infoTitle').textContent = title;
+            document.getElementById('infoContent').innerHTML = `
+                <p>${description}</p>
+                <div class="equation">${equation}</div>
+                <div id="stateInfo">
+                    <div class="quantum-state">
+                        <div class="state-indicator" style="background: #ff0000;"></div>
+                        <span>|0⟩ probability: <span id="prob0">50%</span></span>
+                    </div>
+                    <div class="quantum-state">
+                        <div class="state-indicator" style="background: #0000ff;"></div>
+                        <span>|1⟩ probability: <span id="prob1">50%</span></span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateProbabilities(p0, p1) {
+            const prob0Element = document.getElementById('prob0');
+            const prob1Element = document.getElementById('prob1');
+            
+            if (prob0Element) prob0Element.textContent = p0 + '%';
+            if (prob1Element) prob1Element.textContent = p1 + '%';
+        }
+
+        function animateEvolution() {
+            let angle = 0;
+            const animateStep = () => {
+                angle += 2;
+                document.getElementById('thetaSlider').value = (90 + 45 * Math.sin(angle * Math.PI / 180));
+                document.getElementById('phiSlider').value = angle % 360;
+                updateQubitState();
+                
+                if (angle < 720) {
+                    requestAnimationFrame(animateStep);
+                }
+            };
+            animateStep();
+        }
+
+        function resetScene() {
+            document.getElementById('thetaSlider').value = 0;
+            document.getElementById('phiSlider').value = 0;
+            updateQubitState();
+        }
+
+        // Initialize when page loads
+        window.addEventListener('load', () => {
+            initThreeJS();
+            showQubit(); // Start with qubit visualization
+        });
+    </script>
+</body>
+</html>

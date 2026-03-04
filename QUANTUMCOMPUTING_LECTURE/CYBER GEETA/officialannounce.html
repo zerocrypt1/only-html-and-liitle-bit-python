@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GLOCYBS - Funding Secured for BIQUA & QUBISA</title>
+  <style>
+    /* Print styles for PDF color preservation */
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+      }
+      html, body {
+        background: #0a1628 !important;
+        background-color: #0a1628 !important;
+      }
+      .page {
+        background: linear-gradient(135deg, #0a1628 0%, #0d2137 50%, #0a1628 100%) !important;
+        box-shadow: none !important;
+        page-break-after: always;
+      }
+      .no-print { display: none !important; }
+      .card { background: rgba(6, 78, 96, 0.3) !important; }
+      .milestone-card { background: rgba(6, 78, 96, 0.2) !important; }
+    }
+
+    /* Base styles */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #050d18;
+      color: #e0e0e0;
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px;
+      background: linear-gradient(135deg, #0a1628 0%, #0d2137 50%, #0a1628 100%);
+      min-height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(0, 200, 200, 0.2);
+    }
+
+    .logo-section {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .logo {
+      width: 60px;
+      height: 60px;
+      border-radius: 12px;
+      object-fit: contain;
+    }
+
+    .company-name {
+      font-size: 28px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 2px;
+    }
+
+    .tagline {
+      font-size: 11px;
+      color: #00c8c8;
+      letter-spacing: 3px;
+      margin-top: 4px;
+    }
+
+    .badge {
+      background: rgba(0, 200, 200, 0.1);
+      border: 1px solid #00c8c8;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 11px;
+      color: #00c8c8;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background: #00ff88;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.2); }
+    }
+
+    /* News card */
+    .card {
+      background: rgba(6, 78, 96, 0.3);
+      border: 1px solid rgba(0, 200, 200, 0.3);
+      border-radius: 16px;
+      padding: 30px;
+      margin-bottom: 25px;
+    }
+
+    .breaking-tag {
+      display: inline-block;
+      background: rgba(0, 200, 200, 0.2);
+      border: 1px solid #00c8c8;
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: #00c8c8;
+      margin-bottom: 10px;
+    }
+
+    .funding-type {
+      color: #00c8c8;
+      font-size: 12px;
+      letter-spacing: 3px;
+      margin-bottom: 15px;
+      display: inline-block;
+      margin-left: 15px;
+    }
+
+    .headline {
+      font-size: 36px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      line-height: 1.2;
+    }
+
+    .headline .highlight {
+      color: #00c8c8;
+    }
+
+    .description {
+      font-size: 16px;
+      line-height: 1.7;
+      color: #b0b0b0;
+      margin-bottom: 25px;
+    }
+
+    .description strong {
+      color: #00c8c8;
+    }
+
+    .meta-info {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 30px;
+      font-size: 13px;
+    }
+
+    .meta-label {
+      color: #888;
+    }
+
+    .meta-value {
+      color: #00c8c8;
+      margin-left: 8px;
+    }
+
+    /* Milestone cards */
+    .milestones {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .milestone-card {
+      background: rgba(6, 78, 96, 0.2);
+      border: 1px solid rgba(0, 200, 200, 0.2);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .milestone-card:hover {
+      border-color: #00c8c8;
+      transform: translateY(-3px);
+    }
+
+    .milestone-icon {
+      font-size: 32px;
+      margin-bottom: 10px;
+    }
+
+    .milestone-label {
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: #00c8c8;
+      margin-bottom: 5px;
+    }
+
+    .milestone-value {
+      font-size: 16px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    /* Products section */
+    .products {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+
+    .product-card {
+      background: rgba(6, 78, 96, 0.25);
+      border: 1px solid rgba(0, 200, 200, 0.25);
+      border-radius: 12px;
+      padding: 25px;
+    }
+
+    .product-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+
+    .product-logo {
+      width: 45px;
+      height: 45px;
+      border-radius: 10px;
+      object-fit: contain;
+    }
+
+    .product-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: #00c8c8;
+    }
+
+    .product-tagline {
+      font-size: 11px;
+      color: #888;
+    }
+
+    .product-desc {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #b0b0b0;
+      margin-bottom: 15px;
+    }
+
+    .feature-list {
+      list-style: none;
+    }
+
+    .feature-list li {
+      font-size: 12px;
+      color: #a0a0a0;
+      padding: 5px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feature-list li::before {
+      content: "✓";
+      color: #00c8c8;
+      font-weight: bold;
+    }
+
+    /* Author section */
+    .author-section {
+      background: rgba(6, 78, 96, 0.2);
+      border: 1px solid rgba(0, 200, 200, 0.2);
+      border-radius: 12px;
+      padding: 25px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+
+    .author-image {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: 2px solid #00c8c8;
+      object-fit: cover;
+    }
+
+    .author-info h4 {
+      font-size: 18px;
+      color: #ffffff;
+      margin-bottom: 5px;
+    }
+
+    .author-info p {
+      font-size: 13px;
+      color: #00c8c8;
+      margin-bottom: 10px;
+    }
+
+    .author-quote {
+      font-size: 14px;
+      color: #b0b0b0;
+      font-style: italic;
+      line-height: 1.5;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding-top: 20px;
+      border-top: 1px solid rgba(0, 200, 200, 0.2);
+      font-size: 12px;
+      color: #666;
+    }
+
+    /* Buttons */
+    .buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-bottom: 30px;
+    }
+
+    .btn {
+      padding: 12px 28px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #00c8c8 0%, #0088aa 100%);
+      color: #000;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(0, 200, 200, 0.4);
+    }
+
+    .btn-secondary {
+      background: rgba(0, 200, 200, 0.1);
+      border: 1px solid #00c8c8;
+      color: #00c8c8;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(0, 200, 200, 0.2);
+    }
+
+    .btn-slideshow {
+      background: linear-gradient(135deg, #00ff88 0%, #00c8c8 100%);
+      color: #000;
+    }
+
+    /* Celebration banner */
+    .celebration-banner {
+      background: linear-gradient(90deg, rgba(0,200,200,0.1) 0%, rgba(0,255,136,0.1) 50%, rgba(0,200,200,0.1) 100%);
+      border: 1px solid rgba(0, 255, 136, 0.3);
+      border-radius: 10px;
+      padding: 12px 20px;
+      margin-bottom: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      animation: shimmer 3s infinite;
+    }
+
+    @keyframes shimmer {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.8; }
+    }
+
+    .celebration-text {
+      font-size: 14px;
+      color: #00ff88;
+      letter-spacing: 1px;
+    }
+
+    .bounce {
+      animation: bounce 1s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    /* News ticker */
+    .ticker {
+      background: rgba(0, 200, 200, 0.1);
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .ticker-content {
+      display: flex;
+      animation: scroll 20s linear infinite;
+      white-space: nowrap;
+    }
+
+    @keyframes scroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .ticker-item {
+      font-size: 12px;
+      color: #00c8c8;
+      margin-right: 50px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Confetti */
+    .confetti-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1000;
+      overflow: hidden;
+    }
+
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      opacity: 0;
+    }
+
+    /* Slideshow Modal */
+    .slideshow-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.95);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .slideshow-modal.active {
+      display: flex;
+    }
+
+    .slideshow-container {
+      width: 90%;
+      max-width: 1000px;
+      position: relative;
+    }
+
+    .slide {
+      display: none;
+      background: linear-gradient(135deg, #0a1628 0%, #0d2137 100%);
+      border: 1px solid rgba(0, 200, 200, 0.3);
+      border-radius: 20px;
+      padding: 50px;
+      min-height: 500px;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .slide.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .slide-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .slide-number {
+      font-size: 12px;
+      color: #00c8c8;
+      letter-spacing: 3px;
+      margin-bottom: 10px;
+    }
+
+    .slide-title {
+      font-size: 36px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+
+    .slide-title .highlight {
+      color: #00c8c8;
+    }
+
+    .slide-content {
+      text-align: center;
+    }
+
+    .slide-content p {
+      font-size: 18px;
+      line-height: 1.8;
+      color: #b0b0b0;
+      max-width: 700px;
+      margin: 0 auto 30px;
+    }
+
+    .slide-features {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .slide-feature {
+      background: rgba(0, 200, 200, 0.1);
+      border: 1px solid rgba(0, 200, 200, 0.2);
+      border-radius: 10px;
+      padding: 20px;
+      text-align: left;
+    }
+
+    .slide-feature h4 {
+      color: #00c8c8;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .slide-feature p {
+      color: #a0a0a0;
+      font-size: 13px;
+      margin: 0;
+    }
+
+    .slideshow-nav {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 30px;
+    }
+
+    .nav-btn {
+      background: rgba(0, 200, 200, 0.2);
+      border: 1px solid #00c8c8;
+      color: #00c8c8;
+      padding: 10px 25px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.3s;
+    }
+
+    .nav-btn:hover {
+      background: #00c8c8;
+      color: #000;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: -50px;
+      right: 0;
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 30px;
+      cursor: pointer;
+    }
+
+    .slide-indicators {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .indicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(0, 200, 200, 0.3);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .indicator.active {
+      background: #00c8c8;
+      transform: scale(1.2);
+    }
+
+    .slide-logo {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 20px;
+      display: block;
+    }
+
+    .big-stat {
+      font-size: 48px;
+      font-weight: 700;
+      color: #00c8c8;
+      margin-bottom: 10px;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: #888;
+      letter-spacing: 2px;
+    }
+
+    @media (max-width: 768px) {
+      .page { padding: 20px; }
+      .header { flex-direction: column; gap: 15px; text-align: center; }
+      .milestones { grid-template-columns: 1fr; }
+      .products { grid-template-columns: 1fr; }
+      .headline { font-size: 26px; }
+      .buttons { flex-direction: column; }
+      .slide { padding: 30px; }
+      .slide-title { font-size: 24px; }
+      .slide-features { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Confetti Container -->
+  <div class="confetti-container" id="confetti"></div>
+
+  <div class="page">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo-section">
+        <img src="image copy.png" alt="GLOCYBS Logo" class="logo">
+        <div>
+          <div class="company-name">GLOCYBS PVT. LTD.</div>
+          <div class="tagline">QUANTUM • AI • CYBERSECURITY • BLOCKCHAIN</div>
+        </div>
+      </div>
+      <div class="badge">
+        <span class="pulse-dot"></span>
+        OFFICIAL NEWS • FUNDING SECURED
+      </div>
+    </header>
+
+    <!-- Celebration Banner -->
+    <div class="celebration-banner no-print">
+      <span class="bounce">🎉</span>
+      <span class="celebration-text">CELEBRATING MAJOR FUNDING MILESTONE!</span>
+      <span class="bounce">🚀</span>
+    </div>
+
+    <!-- News Ticker -->
+    <div class="ticker no-print">
+      <div class="ticker-content">
+        <span class="ticker-item">✓ Funding Approved</span>
+        <span class="ticker-item">🏢 New Offices Opening Soon</span>
+        <span class="ticker-item">🔬 R&D Expansion Underway</span>
+        <span class="ticker-item">🌍 Global Launch 2025</span>
+        <span class="ticker-item">💼 Hiring Top Talent</span>
+        <span class="ticker-item">✓ Funding Approved</span>
+        <span class="ticker-item">🏢 New Offices Opening Soon</span>
+        <span class="ticker-item">🔬 R&D Expansion Underway</span>
+        <span class="ticker-item">🌍 Global Launch 2025</span>
+        <span class="ticker-item">💼 Hiring Top Talent</span>
+      </div>
+    </div>
+
+    <!-- Main News Card -->
+    <div class="card">
+      <span class="breaking-tag">BREAKING</span>
+      <span class="funding-type">GOVERNMENT + PRIVATE FUNDING</span>
+      <h1 class="headline">Funding Secured for <span class="highlight">BIQUA</span> & <span class="highlight">QUBISA</span></h1>
+      <p class="description">
+        GLOCYBS has officially secured funding from a Government body and a leading private company to accelerate the development of our Quantum-AI cybersecurity ecosystem: <strong>BIQUA</strong> and <strong>QUBISA</strong>.
+      </p>
+      <div class="meta-info">
+        <div><span class="meta-label">Author:</span><span class="meta-value">Shivansh Mishra</span></div>
+        <div><span class="meta-label">Designation:</span><span class="meta-value">Founder & Director, GLOCYBS</span></div>
+        <div><span class="meta-label">Category:</span><span class="meta-value">Official Corporate Announcement</span></div>
+      </div>
+    </div>
+
+    <!-- Milestone Cards -->
+    <div class="milestones">
+      <div class="milestone-card">
+        <div class="milestone-icon">💰</div>
+        <div class="milestone-label">STATUS</div>
+        <div class="milestone-value">Funding Approved</div>
+      </div>
+      <div class="milestone-card">
+        <div class="milestone-icon">🏢</div>
+        <div class="milestone-label">EXPANSION</div>
+        <div class="milestone-value">New Offices Soon</div>
+      </div>
+      <div class="milestone-card">
+        <div class="milestone-icon">🎯</div>
+        <div class="milestone-label">GOAL</div>
+        <div class="milestone-value">Global Launch 2025</div>
+      </div>
+    </div>
+
+    <!-- Products -->
+    <div class="products">
+      <div class="product-card">
+        <div class="product-header">
+          <img src="image.png" alt="BIQUA Logo" class="product-logo">
+          <div>
+            <div class="product-name">BIQUA</div>
+            <div class="product-tagline">Quantum Security Platform</div>
+          </div>
+        </div>
+        <p class="product-desc">Next-generation quantum-resistant security framework designed for enterprise protection.</p>
+        <ul class="feature-list">
+          <li>Post-Quantum Cryptography</li>
+          <li>AI-Powered Threat Detection</li>
+          <li>Real-time Security Analytics</li>
+        </ul>
+      </div>
+      <div class="product-card">
+        <div class="product-header">
+          <img src="image.png" alt="QUBISA Logo" class="product-logo">
+          <div>
+            <div class="product-name">QUBISA</div>
+            <div class="product-tagline">Blockchain Security Suite</div>
+          </div>
+        </div>
+        <p class="product-desc">Advanced blockchain security and smart contract auditing platform.</p>
+        <ul class="feature-list">
+          <li>Smart Contract Auditing</li>
+          <li>DeFi Security Monitoring</li>
+          <li>Blockchain Forensics</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Author Section -->
+    <div class="author-section">
+      <img src="/images/image.png" alt="Shivansh Mishra" class="author-image">
+      <div class="author-info">
+        <h4>Shivansh Mishra</h4>
+        <p>Founder & Director, GLOCYBS</p>
+        <div class="author-quote">"Securing Tomorrow. Today. This funding marks a pivotal moment in our mission to revolutionize cybersecurity with quantum and blockchain technologies."</div>
+      </div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="buttons no-print">
+      <button class="btn btn-primary" onclick="downloadPDF()">
+        <span>📄</span> Download PDF
+      </button>
+      <button class="btn btn-slideshow" onclick="openSlideshow()">
+        <span>▶️</span> Watch Slideshow
+      </button>
+      <button class="btn btn-secondary" onclick="shareNews()">
+        <span>📤</span> Share News
+      </button>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>© 2025 GLOCYBS Pvt. Ltd. All Rights Reserved. | Quantum • AI • Cybersecurity • Blockchain</p>
+    </footer>
+  </div>
+
+  <!-- Slideshow Modal -->
+  <div class="slideshow-modal" id="slideshow">
+    <div class="slideshow-container">
+      <button class="close-btn" onclick="closeSlideshow()">×</button>
+
+      <!-- Slide 1: Introduction -->
+      <div class="slide active" data-slide="1">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 01 / 05</div>
+          <img src="image copy.png" alt="Logo" class="slide-logo">
+          <h2 class="slide-title">Welcome to <span class="highlight">GLOCYBS</span></h2>
+        </div>
+        <div class="slide-content">
+          <p>GLOCYBS Pvt. Ltd. is a pioneering cybersecurity company specializing in Quantum Computing, Artificial Intelligence, and Blockchain Security solutions.</p>
+          <div class="slide-features">
+            <div class="slide-feature">
+              <h4>🔐 Quantum Security</h4>
+              <p>Post-quantum cryptography for future-proof protection</p>
+            </div>
+            <div class="slide-feature">
+              <h4>🤖 AI-Powered</h4>
+              <p>Machine learning threat detection systems</p>
+            </div>
+            <div class="slide-feature">
+              <h4>⛓️ Blockchain</h4>
+              <p>Decentralized security infrastructure</p>
+            </div>
+            <div class="slide-feature">
+              <h4>🌐 Global Reach</h4>
+              <p>Enterprise solutions worldwide</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 2: Funding News -->
+      <div class="slide" data-slide="2">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 02 / 05</div>
+          <h2 class="slide-title">🎉 <span class="highlight">Funding Secured!</span></h2>
+        </div>
+        <div class="slide-content">
+          <div class="big-stat">$$$</div>
+          <div class="stat-label">GOVERNMENT + PRIVATE FUNDING</div>
+          <p style="margin-top: 30px;">We're thrilled to announce that GLOCYBS has secured major funding from both government bodies and private investors to accelerate our mission.</p>
+          <div class="slide-features">
+            <div class="slide-feature">
+              <h4>💰 Funding Approved</h4>
+              <p>Official confirmation received</p>
+            </div>
+            <div class="slide-feature">
+              <h4>🏢 New Offices</h4>
+              <p>Expansion plans underway</p>
+            </div>
+            <div class="slide-feature">
+              <h4>🔬 R&D Growth</h4>
+              <p>Enhanced research capabilities</p>
+            </div>
+            <div class="slide-feature">
+              <h4>👥 Team Expansion</h4>
+              <p>Hiring top talent globally</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 3: BIQUA -->
+      <div class="slide" data-slide="3">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 03 / 05</div>
+          <img src="image.png" alt="BIQUA Logo" class="slide-logo">
+          <h2 class="slide-title">Introducing <span class="highlight">BIQUA</span></h2>
+        </div>
+        <div class="slide-content">
+          <p>BIQUA is our flagship quantum security platform, designed to protect enterprises against both current and future quantum computing threats.</p>
+          <div class="slide-features">
+            <div class="slide-feature">
+              <h4>🔒 Post-Quantum Cryptography</h4>
+              <p>Algorithms resistant to quantum attacks</p>
+            </div>
+            <div class="slide-feature">
+              <h4>🧠 AI Threat Detection</h4>
+              <p>Real-time threat intelligence</p>
+            </div>
+            <div class="slide-feature">
+              <h4>📊 Security Analytics</h4>
+              <p>Comprehensive monitoring dashboard</p>
+            </div>
+            <div class="slide-feature">
+              <h4>🛡️ Enterprise Ready</h4>
+              <p>Scalable for any organization</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 4: QUBISA -->
+      <div class="slide" data-slide="4">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 04 / 05</div>
+          <img src="/images/logo192-20-281-29.png" alt="QUBISA Logo" class="slide-logo">
+          <h2 class="slide-title">Introducing <span class="highlight">QUBISA</span></h2>
+        </div>
+        <div class="slide-content">
+          <p>QUBISA is our advanced blockchain security suite, providing comprehensive protection for DeFi protocols, smart contracts, and Web3 applications.</p>
+          <div class="slide-features">
+            <div class="slide-feature">
+              <h4>📝 Smart Contract Auditing</h4>
+              <p>Automated vulnerability detection</p>
+            </div>
+            <div class="slide-feature">
+              <h4>💎 DeFi Protection</h4>
+              <p>Real-time monitoring for protocols</p>
+            </div>
+            <div class="slide-feature">
+              <h4>🔍 Blockchain Forensics</h4>
+              <p>Transaction tracing & analysis</p>
+            </div>
+            <div class="slide-feature">
+              <h4>⚡ Web3 Security</h4>
+              <p>Complete ecosystem protection</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 5: Founder Message -->
+      <div class="slide" data-slide="5">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 05 / 05</div>
+          <h2 class="slide-title">Message from the <span class="highlight">Founder</span></h2>
+        </div>
+        <div class="slide-content">
+          <img src="/images/image.png" alt="Shivansh Mishra" style="width: 120px; height: 120px; border-radius: 50%; border: 3px solid #00c8c8; margin-bottom: 20px;">
+          <h3 style="color: #fff; font-size: 24px; margin-bottom: 5px;">Shivansh Mishra</h3>
+          <p style="color: #00c8c8; font-size: 14px; margin-bottom: 25px;">Founder & Director, GLOCYBS</p>
+          <blockquote style="font-size: 20px; font-style: italic; color: #b0b0b0; max-width: 700px; margin: 0 auto; line-height: 1.6;">
+            "Securing Tomorrow. Today. This funding marks a pivotal moment in our mission to revolutionize cybersecurity with quantum and blockchain technologies. Together, we will build a safer digital future."
+          </blockquote>
+          <div style="margin-top: 40px; color: #00c8c8; font-size: 16px; letter-spacing: 2px;">
+            LAUNCH 2026 
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <div class="slideshow-nav">
+        <button class="nav-btn" onclick="prevSlide()">← Previous</button>
+        <button class="nav-btn" onclick="nextSlide()">Next →</button>
+      </div>
+
+      <!-- Indicators -->
+      <div class="slide-indicators">
+        <div class="indicator active" onclick="goToSlide(1)"></div>
+        <div class="indicator" onclick="goToSlide(2)"></div>
+        <div class="indicator" onclick="goToSlide(3)"></div>
+        <div class="indicator" onclick="goToSlide(4)"></div>
+        <div class="indicator" onclick="goToSlide(5)"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Confetti animation
+    function createConfetti() {
+      const container = document.getElementById('confetti');
+      const colors = ['#00c8c8', '#00ff88', '#ff6b6b', '#ffd93d', '#6c5ce7', '#fff'];
+      
+      for (let i = 0; i < 100; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = Math.random() * 100 + '%';
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.width = Math.random() * 10 + 5 + 'px';
+        confetti.style.height = confetti.style.width;
+        confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+        confetti.style.animation = `fall ${Math.random() * 3 + 2}s linear forwards`;
+        confetti.style.animationDelay = Math.random() * 2 + 's';
+        container.appendChild(confetti);
+      }
+
+      setTimeout(() => { container.innerHTML = ''; }, 8000);
+    }
+
+    // Add falling animation
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes fall {
+        0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+        100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+      }
+    `;
+    document.head.appendChild(style);
+
+    // Launch confetti on load
+    window.onload = createConfetti;
+
+    // Download PDF function
+    function downloadPDF() {
+      window.print();
+    }
+
+    // Share function
+    function shareNews() {
+      if (navigator.share) {
+        navigator.share({
+          title: 'GLOCYBS - Funding Secured!',
+          text: 'GLOCYBS has secured funding for BIQUA & QUBISA - Quantum AI Cybersecurity!',
+          url: window.location.href
+        });
+      } else {
+        navigator.clipboard.writeText(window.location.href);
+        alert('Link copied to clipboard!');
+      }
+    }
+
+    // Slideshow functions
+    let currentSlide = 1;
+    const totalSlides = 5;
+    let autoPlay = null;
+
+    function openSlideshow() {
+      document.getElementById('slideshow').classList.add('active');
+      currentSlide = 1;
+      updateSlide();
+      startAutoPlay();
+    }
+
+    function closeSlideshow() {
+      document.getElementById('slideshow').classList.remove('active');
+      stopAutoPlay();
+    }
+
+    function updateSlide() {
+      document.querySelectorAll('.slide').forEach((slide, idx) => {
+        slide.classList.toggle('active', idx + 1 === currentSlide);
+      });
+      document.querySelectorAll('.indicator').forEach((ind, idx) => {
+        ind.classList.toggle('active', idx + 1 === currentSlide);
+      });
+    }
+
+    function nextSlide() {
+      currentSlide = currentSlide >= totalSlides ? 1 : currentSlide + 1;
+      updateSlide();
+    }
+
+    function prevSlide() {
+      currentSlide = currentSlide <= 1 ? totalSlides : currentSlide - 1;
+      updateSlide();
+    }
+
+    function goToSlide(n) {
+      currentSlide = n;
+      updateSlide();
+    }
+
+    function startAutoPlay() {
+      autoPlay = setInterval(nextSlide, 4000);
+    }
+
+    function stopAutoPlay() {
+      if (autoPlay) clearInterval(autoPlay);
+    }
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('slideshow').classList.contains('active')) return;
+      if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+      if (e.key === 'Escape') closeSlideshow();
+    });
+
+    // Pause autoplay on hover
+    document.querySelector('.slideshow-container')?.addEventListener('mouseenter', stopAutoPlay);
+    document.querySelector('.slideshow-container')?.addEventListener('mouseleave', startAutoPlay);
+  </script>
+</body>
+</html>

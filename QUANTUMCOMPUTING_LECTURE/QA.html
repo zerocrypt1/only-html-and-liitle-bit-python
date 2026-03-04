@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Computing Explained</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d1117;
+            color: #c9d1d9;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+        .header-bg {
+            background: linear-gradient(135deg, #1f2a3a, #1a2027);
+        }
+        .card {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        .btn-scroll {
+            background-color: #21262d;
+            border: 1px solid #30363d;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+        .btn-scroll:hover {
+            background-color: #30363d;
+            transform: translateY(-2px);
+        }
+        .content-section {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+        .content-section.active {
+            display: block;
+            opacity: 1;
+        }
+        .fade-in {
+            animation: fadeIn 1s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .canvas-container {
+            width: 100%;
+            height: 400px;
+            background-color: #0d1117;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        #superpositionCanvas, #entanglementCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        .module-heading {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #58a6ff;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body class="bg-[#0d1117] text-[#c9d1d9]">
+    <header class="header-bg py-8 md:py-16 text-center shadow-lg">
+        <h1 class="text-4xl md:text-6xl font-extrabold text-[#58a6ff] mb-4 tracking-tight animate-pulse">
+            Quantum Computing: An Introduction
+        </h1>
+        <p class="text-lg md:text-xl max-w-3xl mx-auto px-4">
+            Welcome to the fascinating world of quantum mechanics and its application in computing. Let's explore the fundamental concepts together.
+        </p>
+    </header>
+
+    <main class="container mx-auto px-4 py-12">
+        <nav class="flex flex-wrap justify-center space-x-2 md:space-x-4 mb-12">
+            <button class="btn-scroll px-4 py-2 md:px-6 md:py-3 rounded-full text-sm md:text-base font-semibold" onclick="showSection('intro')">Intro</button>
+            <button class="btn-scroll px-4 py-2 md:px-6 md:py-3 rounded-full text-sm md:text-base font-semibold" onclick="showSection('math')">Math</button>
+            <button class="btn-scroll px-4 py-2 md:px-6 md:py-3 rounded-full text-sm md:text-base font-semibold" onclick="showSection('mechanics')">Mechanics</button>
+            <button class="btn-scroll px-4 py-2 md:px-6 md:py-3 rounded-full text-sm md:text-base font-semibold" onclick="showSection('gates')">Gates</button>
+            <button class="btn-scroll px-4 py-2 md:px-6 md:py-3 rounded-full text-sm md:text-base font-semibold" onclick="showSection('algorithms')">Algorithms</button>
+            <button class="btn-scroll px-4 py-2 md:px-6 md:py-3 rounded-full text-sm md:text-base font-semibold" onclick="showSection('error-correction')">Error Correction</button>
+            <button class="btn-scroll px-4 py-2 md:px-6 md:py-3 rounded-full text-sm md:text-base font-semibold" onclick="showSection('hardware')">Hardware</button>
+            <button class="btn-scroll px-4 py-2 md:px-6 md:py-3 rounded-full text-sm md:text-base font-semibold" onclick="showSection('advanced')">Advanced</button>
+        </nav>
+
+        <section id="intro" class="content-section active fade-in">
+            <h2 class="text-3xl md:text-4xl font-bold mb-6 text-[#58a6ff]">Introduction to Quantum Computing</h2>
+            <div class="grid-container">
+                <div class="card p-6 rounded-xl">
+                    <h3 class="module-heading">What is Quantum Computing?</h3>
+                    <p class="text-sm md:text-base">Quantum computing uses **qubits**, which can exist in multiple states at once thanks to a property called **superposition**. This allows for parallel computation, a major difference from classical computers which use bits (0 or 1) deterministically.</p>
+                </div>
+                <div class="card p-6 rounded-xl">
+                    <h3 class="module-heading">Classical vs. Quantum</h3>
+                    <p class="text-sm md:text-base">Classical computers use binary bits ($0/1$) in a deterministic way. Quantum computers use probabilistic states, which can lead to exponential speed-ups for certain problems.</p>
+                </div>
+                <div class="card p-6 rounded-xl">
+                    <h3 class="module-heading">Applications</h3>
+                    <p class="text-sm md:text-base">Quantum computing has potential applications in AI, machine learning, cryptography, chemistry (for things like drug discovery), and finance (for portfolio optimization).</p>
+                </div>
+                <div class="card p-6 rounded-xl">
+                    <h3 class="module-heading">Advantage vs. Supremacy</h3>
+                    <p class="text-sm md:text-base">**Quantum advantage** means a quantum computer can outperform a classical one on a useful task. **Quantum supremacy** means a quantum computer can solve a problem that a classical one cannot feasibly solve at all.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="math" class="content-section">
+            <h2 class="text-3xl md:text-4xl font-bold mb-6 text-[#58a6ff]">Mathematical Foundations</h2>
+            <div class="grid-container">
+                <div class="card p-6 rounded-xl">
+                    <h3 class="module-heading">Linear Algebra</h3>
+                    <p class="text-sm md:text-base">Vectors and matrices are crucial in quantum computing. They are used to describe the state of qubits and the operations applied to them. Eigenvalues and eigenvectors help us understand the results of measurements.</p>
+                </div>
+                <div class="card p-6 rounded-xl">
+                    <h3 class="module-heading">Complex Numbers</h3>
+                    <p class="text-sm md:text-base">The amplitudes of qubits are complex numbers. The probability of measuring a certain state is derived from the squared magnitude of its complex amplitude.</p>
+                </div>
+                <div class="card p-6 rounded-xl">
+                    <h3 class="module-heading">Tensor Products</h3>
+                    <p class="text-sm md:text-base">This is a mathematical tool used to combine the states of individual qubits to represent a larger, multi-qubit system.</p>
+                </div>
+                <div class="card p-6 rounded-xl">
+                    <h3 class="module-heading">Dirac Notation</h3>
+                    <p class="text-sm md:text-base">A compact and efficient way to represent quantum states ($|\psi⟩$) and operations ($⟨\phi|$) in equations.</p>
+                </div>
+            </div>
+        </section>
+        
+        <section id="mechanics" class="content-section">
+            <h2 class="text-3xl md:text-4xl font-bold mb-6 text-[#58a6ff]">Quantum Mechanics Essentials</h2>
+            <div class="grid-container">
+                <div class="card p-6 rounded-xl col-span-1 md:col-span-2">
+                    <h3 class="module-heading">Superposition</h3>
+                    <p class="text-sm md:text-base mb-4">A qubit can be in multiple states at once until it is measured. Watch the cube below as it exists in a state of superposition until you click it, at which point it collapses to a single state.</p>
+                    <div class="canvas-container">
+                        <canvas id="superpositionCanvas"></canvas>
+                    </div>
+                </div>
+                <div class="card p-6 rounded-xl">
+                    <h3 class="module-heading">Measurement</h3>
+                    <p class="text-sm md:text-base">When you measure a qubit, it "collapses" from its superposition state into one of the basis states (either 0 or 1) with a probability determined by its quantum state.</p>
+                </div>
+                <div class="card p-6 rounded-xl col-span-1 md:col-span-2">
+                    <h3 class="module-heading">Entanglement</h3>
+                    <p class="text-sm md:text-base mb-4">Entanglement is a special connection between two or more qubits where the state of one is instantly linked to the state of the other, no matter the distance. Click and drag the spheres to see their states instantly mirrored.</p>
+                    <div class="canvas-container">
+                        <canvas id="entanglementCanvas"></canvas>
+                    </div>
+                </div>
+                <div class="card p-6 rounded-xl">
+                    <h3 class="module-heading">Uncertainty Principle</h3>
+                    <p class="text-sm md:text-base">This principle states that certain pairs of properties of a quantum system, such as position and momentum, cannot be known simultaneously with perfect precision. This influences how we design measurement strategies in quantum computing.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="gates" class="content-section">
+            <h2 class="text-3xl md:text-4xl font-bold mb-6 text-[#58a6ff]">Quantum Gates & Circuits</h2>
+            <div class="grid-container">
+                <div class="card p-6 rounded-xl">
+                    <h3 class="module-heading">Single-Qubit Gates</h3>
+                    <p class="text-sm md:text-base">These are operations that act on a single qubit. Examples include the X, Y, Z (Pauli) gates and the Hadamard (H) gate which creates superposition.</p>
+                </div>
+                <div class="card p-6 rounded-xl">
+                    <h3 class="module-heading">Multi-Qubit Gates</h3>
+                    <p class="text-sm md:text-base">These gates act on two or more qubits. The most famous is the CNOT (Controlled-NOT) gate, which flips the second qubit if the first one is in state 1.</p>
+                </div>
+                <div class="card p-6 rounded-xl">
+                    <h3 class="module-heading">Quantum Circuit Model</h3>
+                    <p class="text-sm md:text-base">This is a graphical representation that shows the sequence of quantum gates applied to qubits. It's like a blueprint for a quantum computation.</p>
+                </div>
+                <div class="card p-6 rounded-xl">
+                    <h3 class="module-heading">Universal Gate Sets</h3>
+                    <p class="text-sm md:text-base">A minimal set of gates from which any quantum operation can be built. A common example is the combination of the Hadamard (H), T, and CNOT gates.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="algorithms" class="content-section">
+            <h2 class="text-3xl md:text-4xl font-bold mb-6 text-[#58a6ff]">Quantum Algorithms</h2>
+            <div class="grid-container">
+                <div class="card p-6 rounded-xl">
+                    <h3 class="module-heading">Shor's Algorithm</h3>
+                    <p class="text-sm md:text-base">A very important algorithm that can efficiently factor large numbers. This threatens classical encryption schemes like RSA, which rely on the difficulty of this task.</p>
+                </div>
+                <div class="card p-6 rounded-xl">
+                    <h3 class="module-heading">Grover's Algorithm</h3>
+                    <p class="text-sm md:text-base">This algorithm can find a specific item in an unsorted database much faster than a classical computer, providing a quadratic speed-up.</p>
+                </div>
+                <div class="card p-6 rounded-xl">
+                    <h3 class="module-heading">Deutsch-Jozsa Algorithm</h3>
+                    <p class="text-sm md:text-base">This algorithm determines if a function is constant or balanced with a single query, which is exponentially faster than classical methods for some problems.</p>
+                </div>
+                <div class="card p-6 rounded-xl">
+                    <h3 class="module-heading">Quantum Fourier Transform</h3>
+                    <p class="text-sm md:text-base">A quantum version of the classical Fourier transform, which is a key subroutine used in several important quantum algorithms, including Shor's.</p>
+                </div>
+            </div>
+        </section>
+        
+        <section id="error-correction" class="content-section">
+            <h2 class="text-3xl md:text-4xl font-bold mb-6 text-[#58a6ff]">Error Correction & Noise</h2>
+            <div class="grid-container">
+                <div class="card p-6 rounded-xl">
+                    <h3 class="module-heading">Decoherence</h3>
+                    <p class="text-sm md:text-base">This is a major challenge in quantum computing. It's the process where quantum information is lost due to unwanted interaction with the environment.</p>
+                </div>
+                <div class="card p-6 rounded-xl">
+                    <h3 class="module-heading">Shor Code</h3>
+                    <p class="text-sm md:text-base">An early but powerful error correction scheme that encodes one logical qubit into nine physical qubits to protect it from errors.</p>
+                </div>
+                <div class="card p-6 rounded-xl">
+                    <h3 class="module-heading">Steane Code</h3>
+                    <p class="text-sm md:text-base">Another type of error correction scheme that encodes one logical qubit into seven physical qubits.</p>
+                </div>
+                <div class="card p-6 rounded-xl">
+                    <h3 class="module-heading">Fault Tolerance</h3>
+                    <p class="text-sm md:text-base">The ability of a quantum computer to perform computations reliably even when individual errors occur in its qubits or gates.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="hardware" class="content-section">
+            <h2 class="text-3xl md:text-4xl font-bold mb-6 text-[#58a6ff]">Quantum Hardware & Platforms</h2>
+            <div class="grid-container">
+                <div class="card p-6 rounded-xl">
+                    <h3 class="module-heading">Types of Qubits</h3>
+                    <p class="text-sm md:text-base">The physical realization of a qubit can vary. Common types include superconducting qubits, trapped ions, and photonic qubits.</p>
+                </div>
+                <div class="card p-6 rounded-xl">
+                    <h3 class="module-heading">Cloud Platforms</h3>
+                    <p class="text-sm md:text-base">Many companies offer access to their quantum computers via the cloud. Examples include IBM Quantum, Google Quantum AI, Amazon Braket, and Microsoft Azure Quantum.</p>
+                </div>
+                <div class="card p-6 rounded-xl">
+                    <h3 class="module-heading">Compilers & Simulators</h3>
+                    <p class="text-sm md:text-base">These are software tools that help you program and test quantum circuits. Examples include Qiskit and Cirq, which are used to write quantum algorithms and simulate them on classical computers.</p>
+                </div>
+                <div class="card p-6 rounded-xl">
+                    <h3 class="module-heading">Future Challenges</h3>
+                    <p class="text-sm md:text-base">Key challenges include making quantum computers more scalable, improving error correction, integrating them with classical systems (hybrid systems), and addressing ethical concerns.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="advanced" class="content-section">
+            <h2 class="text-3xl md:text-4xl font-bold mb-6 text-[#58a6ff]">Advanced Quantum Algorithms</h2>
+            <div class="grid-container">
+                <div class="card p-6 rounded-xl">
+                    <h3 class="module-heading">VQE</h3>
+                    <p class="text-sm md:text-base">Variational Quantum Eigensolver is an algorithm that uses a classical computer to help a quantum computer estimate the ground state energy of molecules. This is a very useful application in chemistry.</p>
+                </div>
+                <div class="card p-6 rounded-xl">
+                    <h3 class="module-heading">QAOA</h3>
+                    <p class="text-sm md:text-base">The Quantum Approximate Optimization Algorithm is designed to solve combinatorial optimization problems, such as finding the shortest delivery route or managing a financial portfolio.</p>
+                </div>
+                <div class="card p-6 rounded-xl">
+                    <h3 class="module-heading">Quantum Machine Learning</h3>
+                    <p class="text-sm md:text-base">This is an emerging field where quantum computers are used to enhance machine learning tasks like classification and clustering, potentially accelerating them greatly.</p>
+                </div>
+                <div class="card p-6 rounded-xl">
+                    <h3 class="module-heading">Quantum Teleportation</h3>
+                    <p class="text-sm md:text-base">A method for transmitting a quantum state from one location to another using a combination of entanglement and classical communication. It's not about moving matter, but rather the information.</p>
+                </div>
+            </div>
+        </section>
+        
+    </main>
+
+    <footer class="text-center py-8 text-gray-500">
+        <p>&copy; 2024 Quantum Computing Explained. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // THREE.js Superposition Animation
+        function createSuperpositionCanvas() {
+            const container = document.getElementById('superpositionCanvas');
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ canvas: container, alpha: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setClearColor(0x0d1117, 0);
+
+            const geometry = new THREE.BoxGeometry(2, 2, 2);
+            const material = new THREE.MeshLambertMaterial({ color: 0x58a6ff });
+            const cube = new THREE.Mesh(geometry, material);
+            scene.add(cube);
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            scene.add(ambientLight);
+            const pointLight = new THREE.PointLight(0xffffff, 1);
+            pointLight.position.set(5, 5, 5);
+            scene.add(pointLight);
+
+            camera.position.z = 5;
+
+            let isSuperposition = true;
+            let targetRotation = { x: 0, y: 0 };
+
+            function animate() {
+                requestAnimationFrame(animate);
+
+                if (isSuperposition) {
+                    cube.rotation.x += 0.01;
+                    cube.rotation.y += 0.01;
+                } else {
+                    cube.rotation.x += (targetRotation.x - cube.rotation.x) * 0.05;
+                    cube.rotation.y += (targetRotation.y - cube.rotation.y) * 0.05;
+                }
+                renderer.render(scene, camera);
+            }
+
+            container.addEventListener('click', () => {
+                isSuperposition = false;
+                // Collapse to a random, stable state
+                targetRotation.x = Math.PI * Math.floor(Math.random() * 2);
+                targetRotation.y = Math.PI * Math.floor(Math.random() * 2);
+            });
+
+            window.addEventListener('resize', () => {
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+
+            animate();
+        }
+
+        // THREE.js Entanglement Animation
+        function createEntanglementCanvas() {
+            const container = document.getElementById('entanglementCanvas');
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ canvas: container, alpha: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setClearColor(0x0d1117, 0);
+
+            const sphereGeometry = new THREE.SphereGeometry(1, 32, 32);
+            const material1 = new THREE.MeshLambertMaterial({ color: 0x58a6ff });
+            const material2 = new THREE.MeshLambertMaterial({ color: 0xffa658 });
+
+            const sphere1 = new THREE.Mesh(sphereGeometry, material1);
+            sphere1.position.x = -2;
+            scene.add(sphere1);
+
+            const sphere2 = new THREE.Mesh(sphereGeometry, material2);
+            sphere2.position.x = 2;
+            scene.add(sphere2);
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            scene.add(ambientLight);
+            const pointLight = new THREE.PointLight(0xffffff, 1);
+            pointLight.position.set(5, 5, 5);
+            scene.add(pointLight);
+
+            camera.position.z = 5;
+
+            let isDragging = false;
+            let previousMousePosition = { x: 0, y: 0 };
+            const rotationSpeed = 0.005;
+
+            function onMouseMove(event) {
+                if (!isDragging) return;
+                const deltaMove = {
+                    x: event.offsetX - previousMousePosition.x,
+                    y: event.offsetY - previousMousePosition.y
+                };
+                const rotationX = deltaMove.y * rotationSpeed;
+                const rotationY = deltaMove.x * rotationSpeed;
+
+                sphere1.rotation.x += rotationX;
+                sphere1.rotation.y += rotationY;
+
+                // Entanglement: instantly mirror the rotation
+                sphere2.rotation.x += rotationX;
+                sphere2.rotation.y += rotationY;
+
+                previousMousePosition = { x: event.offsetX, y: event.offsetY };
+            }
+
+            container.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                previousMousePosition = { x: e.offsetX, y: e.offsetY };
+            });
+
+            container.addEventListener('mouseup', () => {
+                isDragging = false;
+            });
+
+            container.addEventListener('mousemove', onMouseMove);
+
+            // Touch events for mobile
+            container.addEventListener('touchstart', (e) => {
+                isDragging = true;
+                const touch = e.touches[0];
+                previousMousePosition = { x: touch.clientX, y: touch.clientY };
+            });
+
+            container.addEventListener('touchend', () => {
+                isDragging = false;
+            });
+
+            container.addEventListener('touchmove', (e) => {
+                if (!isDragging) return;
+                const touch = e.touches[0];
+                const deltaMove = {
+                    x: touch.clientX - previousMousePosition.x,
+                    y: touch.clientY - previousMousePosition.y
+                };
+
+                const rotationX = deltaMove.y * rotationSpeed;
+                const rotationY = deltaMove.x * rotationSpeed;
+
+                sphere1.rotation.x += rotationX;
+                sphere1.rotation.y += rotationY;
+                sphere2.rotation.x += rotationX;
+                sphere2.rotation.y += rotationY;
+
+                previousMousePosition = { x: touch.clientX, y: touch.clientY };
+                e.preventDefault(); // Prevent scrolling
+            });
+
+            function animate() {
+                requestAnimationFrame(animate);
+                renderer.render(scene, camera);
+            }
+
+            window.addEventListener('resize', () => {
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+
+            animate();
+        }
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            const activeSection = document.getElementById(sectionId);
+            activeSection.classList.add('active');
+            window.scrollTo({
+                top: activeSection.offsetTop - 100,
+                behavior: 'smooth'
+            });
+        }
+        
+        window.onload = function() {
+            createSuperpositionCanvas();
+            createEntanglementCanvas();
+        };
+
+    </script>
+</body>
+</html>

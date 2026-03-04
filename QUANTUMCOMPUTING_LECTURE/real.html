@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Computing 3D Visualization</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #0a0a0a, #1a1a2e, #16213e);
+            font-family: 'Arial', sans-serif;
+            color: white;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+        
+        #canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .ui-panel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ffff;
+            border-radius: 15px;
+            padding: 20px;
+            max-width: 400px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+        
+        .controls {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #ff00ff;
+            border-radius: 15px;
+            padding: 20px;
+            min-width: 300px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 20px rgba(255, 0, 255, 0.3);
+        }
+        
+        .problem-panel {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid #00ff00;
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        h2 {
+            color: #00ffff;
+            margin-top: 0;
+            text-shadow: 0 0 10px #00ffff;
+        }
+        
+        h3 {
+            color: #ff00ff;
+            text-shadow: 0 0 10px #ff00ff;
+        }
+        
+        .math {
+            font-family: 'Courier New', monospace;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border-left: 4px solid #00ffff;
+        }
+        
+        button {
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(255, 0, 255, 0.5);
+        }
+        
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(255, 0, 255, 0.8);
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            margin: 10px 0;
+        }
+        
+        .vector-info {
+            font-size: 0.9em;
+            color: #00ff00;
+        }
+        
+        .glow {
+            text-shadow: 0 0 10px currentColor;
+        }
+        
+        .title {
+            font-size: 1.5em;
+            text-align: center;
+            color: #00ffff;
+            text-shadow: 0 0 20px #00ffff;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="canvas-container"></div>
+        
+        <div class="title">Quantum Computing: Complex Numbers & Vector Spaces</div>
+        
+        <div class="ui-panel">
+            <h2>Theory</h2>
+            <div>
+                <h3>Complex Numbers</h3>
+                <div class="math">z = a + bi<br>|z|² = a² + b²</div>
+                
+                <h3>Qubit State</h3>
+                <div class="math">|ψ⟩ = α|0⟩ + β|1⟩<br>|α|² + |β|² = 1</div>
+                
+                <h3>Dirac Notation</h3>
+                <div class="math">⟨ψ|φ⟩ = inner product<br>|ψ⟩⟨φ| = outer product</div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <h2>Controls</h2>
+            <div>
+                <label>α (real): <span id="alpha-real-val">0.7</span></label>
+                <input type="range" id="alpha-real" min="-1" max="1" step="0.1" value="0.7">
+                
+                <label>α (imag): <span id="alpha-imag-val">0.0</span></label>
+                <input type="range" id="alpha-imag" min="-1" max="1" step="0.1" value="0.0">
+                
+                <label>β (real): <span id="beta-real-val">0.7</span></label>
+                <input type="range" id="beta-real" min="-1" max="1" step="0.1" value="0.7">
+                
+                <label>β (imag): <span id="beta-imag-val">0.0</span></label>
+                <input type="range" id="beta-imag" min="-1" max="1" step="0.1" value="0.0">
+                
+                <div class="vector-info">
+                    <div>|α|² = <span id="alpha-prob">0.50</span></div>
+                    <div>|β|² = <span id="beta-prob">0.50</span></div>
+                    <div>Norm = <span id="norm">1.00</span></div>
+                </div>
+                
+                <button onclick="generateRandomState()">Random State</button>
+                <button onclick="showHadamard()">Hadamard Gate</button>
+                <button onclick="showPauliX()">Pauli-X Gate</button>
+            </div>
+        </div>
+        
+        <div class="problem-panel">
+            <h3>Quantum Computing Problems</h3>
+            <div id="problem-content">
+                <strong>Problem 1:</strong> Given |ψ⟩ = (0.6 + 0.8i)|0⟩ + (0.0 + 0.0i)|1⟩, find the probability of measuring |0⟩.<br>
+                <strong>Solution:</strong> P(|0⟩) = |α|² = |0.6 + 0.8i|² = 0.6² + 0.8² = 0.36 + 0.64 = 1.00<br><br>
+                
+                <strong>Problem 2:</strong> Normalize the state |ψ⟩ = (1 + 2i)|0⟩ + (2 + i)|1⟩<br>
+                <strong>Solution:</strong> |α|² + |β|² = |1+2i|² + |2+i|² = 5 + 5 = 10<br>
+                Normalized: |ψ⟩ = ((1+2i)/√10)|0⟩ + ((2+i)/√10)|1⟩
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Three.js setup
+        let scene, camera, renderer, qubitVector, alphaVector, betaVector;
+        let blochSphere, axes;
+        
+        // Quantum state parameters
+        let alphaReal = 0.7, alphaImag = 0.0;
+        let betaReal = 0.7, betaImag = 0.0;
+        
+        function init() {
+            // Scene setup
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setClearColor(0x000000, 0.3);
+            document.getElementById('canvas-container').appendChild(renderer.domElement);
+            
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+            scene.add(ambientLight);
+            
+            const pointLight = new THREE.PointLight(0xffffff, 1, 100);
+            pointLight.position.set(10, 10, 10);
+            scene.add(pointLight);
+            
+            // Create Bloch sphere
+            createBlochSphere();
+            
+            // Create coordinate axes
+            createAxes();
+            
+            // Create vectors
+            createVectors();
+            
+            // Camera position
+            camera.position.set(5, 5, 5);
+            camera.lookAt(0, 0, 0);
+            
+            // Add orbit controls simulation
+            setupCameraControls();
+            
+            // Update display
+            updateQuantumState();
+            updateVectors();
+            
+            // Start animation
+            animate();
+        }
+        
+        function createBlochSphere() {
+            // Wireframe sphere
+            const sphereGeometry = new THREE.SphereGeometry(2, 32, 32);
+            const sphereMaterial = new THREE.MeshBasicMaterial({ 
+                color: 0x00ffff, 
+                wireframe: true, 
+                transparent: true, 
+                opacity: 0.3 
+            });
+            blochSphere = new THREE.Mesh(sphereGeometry, sphereMaterial);
+            scene.add(blochSphere);
+            
+            // Add glowing effect
+            const sphereGlow = new THREE.Mesh(
+                new THREE.SphereGeometry(2.1, 32, 32),
+                new THREE.MeshBasicMaterial({ 
+                    color: 0x00ffff, 
+                    transparent: true, 
+                    opacity: 0.1 
+                })
+            );
+            scene.add(sphereGlow);
+        }
+        
+        function createAxes() {
+            axes = new THREE.Group();
+            
+            // X-axis (red)
+            const xGeometry = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(-3, 0, 0), new THREE.Vector3(3, 0, 0)
+            ]);
+            const xMaterial = new THREE.LineBasicMaterial({ color: 0xff0000 });
+            const xAxis = new THREE.Line(xGeometry, xMaterial);
+            axes.add(xAxis);
+            
+            // Y-axis (green)
+            const yGeometry = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(0, -3, 0), new THREE.Vector3(0, 3, 0)
+            ]);
+            const yMaterial = new THREE.LineBasicMaterial({ color: 0x00ff00 });
+            const yAxis = new THREE.Line(yGeometry, yMaterial);
+            axes.add(yAxis);
+            
+            // Z-axis (blue)
+            const zGeometry = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(0, 0, -3), new THREE.Vector3(0, 0, 3)
+            ]);
+            const zMaterial = new THREE.LineBasicMaterial({ color: 0x0000ff });
+            const zAxis = new THREE.Line(zGeometry, zMaterial);
+            axes.add(zAxis);
+            
+            scene.add(axes);
+            
+            // Add labels
+            addAxisLabels();
+        }
+        
+        function addAxisLabels() {
+            // Create text geometries for axis labels
+            const loader = new THREE.FontLoader();
+            // For simplicity, we'll use sphere markers for |0⟩ and |1⟩ states
+            
+            // |0⟩ state (north pole)
+            const zeroState = new THREE.Mesh(
+                new THREE.SphereGeometry(0.1, 8, 8),
+                new THREE.MeshBasicMaterial({ color: 0x0000ff })
+            );
+            zeroState.position.set(0, 0, 2);
+            scene.add(zeroState);
+            
+            // |1⟩ state (south pole)
+            const oneState = new THREE.Mesh(
+                new THREE.SphereGeometry(0.1, 8, 8),
+                new THREE.MeshBasicMaterial({ color: 0xff0000 })
+            );
+            oneState.position.set(0, 0, -2);
+            scene.add(oneState);
+        }
+        
+        function createVectors() {
+            // Main qubit state vector
+            const qubitGeometry = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(0, 0, 0), new THREE.Vector3(1, 1, 1)
+            ]);
+            const qubitMaterial = new THREE.LineBasicMaterial({ color: 0xffff00, linewidth: 3 });
+            qubitVector = new THREE.Line(qubitGeometry, qubitMaterial);
+            scene.add(qubitVector);
+            
+            // Alpha component vector
+            const alphaGeometry = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.5, 0.5, 1)
+            ]);
+            const alphaMaterial = new THREE.LineBasicMaterial({ color: 0xff00ff, linewidth: 2 });
+            alphaVector = new THREE.Line(alphaGeometry, alphaMaterial);
+            scene.add(alphaVector);
+            
+            // Beta component vector
+            const betaGeometry = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.5, 0.5, -1)
+            ]);
+            const betaMaterial = new THREE.LineBasicMaterial({ color: 0x00ff00, linewidth: 2 });
+            betaVector = new THREE.Line(betaGeometry, betaMaterial);
+            scene.add(betaVector);
+        }
+        
+        function updateVectors() {
+            // Calculate Bloch sphere coordinates
+            const alphaMag = Math.sqrt(alphaReal * alphaReal + alphaImag * alphaImag);
+            const betaMag = Math.sqrt(betaReal * betaReal + betaImag * betaImag);
+            
+            // Normalize
+            const norm = Math.sqrt(alphaMag * alphaMag + betaMag * betaMag);
+            const alphaPhase = Math.atan2(alphaImag, alphaReal);
+            const betaPhase = Math.atan2(betaImag, betaReal);
+            
+            // Bloch sphere coordinates (simplified mapping)
+            const theta = 2 * Math.atan2(betaMag, alphaMag);
+            const phi = betaPhase - alphaPhase;
+            
+            const x = 2 * Math.sin(theta) * Math.cos(phi);
+            const y = 2 * Math.sin(theta) * Math.sin(phi);
+            const z = 2 * Math.cos(theta);
+            
+            // Update main qubit vector
+            const qubitPoints = [new THREE.Vector3(0, 0, 0), new THREE.Vector3(x, y, z)];
+            qubitVector.geometry.setFromPoints(qubitPoints);
+            
+            // Update alpha vector (pointing to |0⟩ contribution)
+            const alphaPoints = [
+                new THREE.Vector3(0, 0, 0), 
+                new THREE.Vector3(alphaReal, alphaImag, 1.5 * alphaMag)
+            ];
+            alphaVector.geometry.setFromPoints(alphaPoints);
+            
+            // Update beta vector (pointing to |1⟩ contribution)
+            const betaPoints = [
+                new THREE.Vector3(0, 0, 0), 
+                new THREE.Vector3(betaReal, betaImag, -1.5 * betaMag)
+            ];
+            betaVector.geometry.setFromPoints(betaPoints);
+        }
+        
+        function setupCameraControls() {
+            let mouseDown = false;
+            let mouseX = 0, mouseY = 0;
+            let cameraAngleX = 0, cameraAngleY = 0;
+            
+            renderer.domElement.addEventListener('mousedown', (event) => {
+                mouseDown = true;
+                mouseX = event.clientX;
+                mouseY = event.clientY;
+            });
+            
+            renderer.domElement.addEventListener('mouseup', () => {
+                mouseDown = false;
+            });
+            
+            renderer.domElement.addEventListener('mousemove', (event) => {
+                if (mouseDown) {
+                    const deltaX = event.clientX - mouseX;
+                    const deltaY = event.clientY - mouseY;
+                    
+                    cameraAngleY += deltaX * 0.01;
+                    cameraAngleX += deltaY * 0.01;
+                    
+                    const radius = 8;
+                    camera.position.x = radius * Math.cos(cameraAngleY) * Math.cos(cameraAngleX);
+                    camera.position.y = radius * Math.sin(cameraAngleX);
+                    camera.position.z = radius * Math.sin(cameraAngleY) * Math.cos(cameraAngleX);
+                    
+                    camera.lookAt(0, 0, 0);
+                    
+                    mouseX = event.clientX;
+                    mouseY = event.clientY;
+                }
+            });
+        }
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // Rotate Bloch sphere slowly
+            blochSphere.rotation.y += 0.005;
+            
+            renderer.render(scene, camera);
+        }
+        
+        function updateQuantumState() {
+            // Update probability displays
+            const alphaProb = alphaReal * alphaReal + alphaImag * alphaImag;
+            const betaProb = betaReal * betaReal + betaImag * betaImag;
+            const norm = Math.sqrt(alphaProb + betaProb);
+            
+            document.getElementById('alpha-prob').textContent = alphaProb.toFixed(3);
+            document.getElementById('beta-prob').textContent = betaProb.toFixed(3);
+            document.getElementById('norm').textContent = norm.toFixed(3);
+            
+            updateVectors();
+        }
+        
+        // Event listeners for controls
+        document.getElementById('alpha-real').addEventListener('input', (e) => {
+            alphaReal = parseFloat(e.target.value);
+            document.getElementById('alpha-real-val').textContent = alphaReal.toFixed(1);
+            updateQuantumState();
+        });
+        
+        document.getElementById('alpha-imag').addEventListener('input', (e) => {
+            alphaImag = parseFloat(e.target.value);
+            document.getElementById('alpha-imag-val').textContent = alphaImag.toFixed(1);
+            updateQuantumState();
+        });
+        
+        document.getElementById('beta-real').addEventListener('input', (e) => {
+            betaReal = parseFloat(e.target.value);
+            document.getElementById('beta-real-val').textContent = betaReal.toFixed(1);
+            updateQuantumState();
+        });
+        
+        document.getElementById('beta-imag').addEventListener('input', (e) => {
+            betaImag = parseFloat(e.target.value);
+            document.getElementById('beta-imag-val').textContent = betaImag.toFixed(1);
+            updateQuantumState();
+        });
+        
+        function generateRandomState() {
+            // Generate random normalized state
+            alphaReal = (Math.random() - 0.5) * 2;
+            alphaImag = (Math.random() - 0.5) * 2;
+            betaReal = (Math.random() - 0.5) * 2;
+            betaImag = (Math.random() - 0.5) * 2;
+            
+            // Normalize
+            const norm = Math.sqrt(alphaReal*alphaReal + alphaImag*alphaImag + betaReal*betaReal + betaImag*betaImag);
+            alphaReal /= norm;
+            alphaImag /= norm;
+            betaReal /= norm;
+            betaImag /= norm;
+            
+            // Update sliders
+            document.getElementById('alpha-real').value = alphaReal;
+            document.getElementById('alpha-imag').value = alphaImag;
+            document.getElementById('beta-real').value = betaReal;
+            document.getElementById('beta-imag').value = betaImag;
+            
+            document.getElementById('alpha-real-val').textContent = alphaReal.toFixed(1);
+            document.getElementById('alpha-imag-val').textContent = alphaImag.toFixed(1);
+            document.getElementById('beta-real-val').textContent = betaReal.toFixed(1);
+            document.getElementById('beta-imag-val').textContent = betaImag.toFixed(1);
+            
+            updateQuantumState();
+        }
+        
+        function showHadamard() {
+            // Apply Hadamard gate: H|0⟩ = (|0⟩ + |1⟩)/√2
+            alphaReal = 1/Math.sqrt(2);
+            alphaImag = 0;
+            betaReal = 1/Math.sqrt(2);
+            betaImag = 0;
+            
+            updateSliders();
+            updateQuantumState();
+            
+            document.getElementById('problem-content').innerHTML = `
+                <strong>Hadamard Gate Applied!</strong><br>
+                H|0⟩ = (1/√2)(|0⟩ + |1⟩)<br>
+                Result: Equal superposition state<br>
+                P(|0⟩) = P(|1⟩) = 0.5
+            `;
+        }
+        
+        function showPauliX() {
+            // Apply Pauli-X gate: X|0⟩ = |1⟩
+            alphaReal = 0;
+            alphaImag = 0;
+            betaReal = 1;
+            betaImag = 0;
+            
+            updateSliders();
+            updateQuantumState();
+            
+            document.getElementById('problem-content').innerHTML = `
+                <strong>Pauli-X Gate Applied!</strong><br>
+                X|0⟩ = |1⟩<br>
+                This is the quantum NOT gate<br>
+                P(|1⟩) = 1.0, P(|0⟩) = 0.0
+            `;
+        }
+        
+        function updateSliders() {
+            document.getElementById('alpha-real').value = alphaReal;
+            document.getElementById('alpha-imag').value = alphaImag;
+            document.getElementById('beta-real').value = betaReal;
+            document.getElementById('beta-imag').value = betaImag;
+            
+            document.getElementById('alpha-real-val').textContent = alphaReal.toFixed(1);
+            document.getElementById('alpha-imag-val').textContent = alphaImag.toFixed(1);
+            document.getElementById('beta-real-val').textContent = betaReal.toFixed(1);
+            document.getElementById('beta-imag-val').textContent = betaImag.toFixed(1);
+        }
+        
+        // Window resize handler
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+        
+        // Initialize when page loads
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>

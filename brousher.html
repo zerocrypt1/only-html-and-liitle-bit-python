@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glamour Beauty Studio - Complete Beauty Services</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Georgia', serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #ffeef8 0%, #fff5f0 50%, #f0f8ff 100%);
+            min-height: 100vh;
+        }
+        
+        .brochure-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .download-buttons {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            gap: 10px;
+            flex-direction: column;
+        }
+        
+        .download-btn {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #ff6b9d, #ff8fab);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(255, 107, 157, 0.4);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 107, 157, 0.6);
+        }
+        
+        .page {
+            display: none;
+            min-height: 100vh;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #ff6b9d 0%, #ff8fab 50%, #ffa8cc 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(255,255,255,0.1) 10px,
+                rgba(255,255,255,0.1) 20px
+            );
+            animation: shimmer 8s linear infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+        
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .story-section {
+            padding: 40px 30px;
+            background: linear-gradient(45deg, #fff 0%, #fafafa 100%);
+            text-align: center;
+            border-bottom: 2px solid #ff6b9d;
+        }
+        
+        .story-section h2 {
+            color: #ff6b9d;
+            font-size: 2.2em;
+            margin-bottom: 20px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .story-text {
+            font-size: 1.1em;
+            color: #555;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.8;
+        }
+        
+        .service-page {
+            padding: 40px 30px;
+            text-align: center;
+            min-height: 600px;
+            background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+        }
+        
+        .service-icon {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 30px;
+            background: linear-gradient(135deg, #ff6b9d, #ff8fab);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5em;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            box-shadow: 0 15px 30px rgba(255, 107, 157, 0.3);
+        }
+        
+        .service-page h2 {
+            color: #ff6b9d;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .service-description {
+            color: #666;
+            font-size: 1.2em;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .service-types {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .service-type {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .service-type:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(255, 107, 157, 0.2);
+        }
+        
+        .service-type h4 {
+            color: #ff6b9d;
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+        
+        .service-type p {
+            color: #777;
+            font-size: 0.95em;
+            margin-bottom: 15px;
+        }
+        
+        .price {
+            background: linear-gradient(135deg, #ff6b9d, #ff8fab);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+            font-size: 0.9em;
+        }
+        
+        .main-price {
+            background: linear-gradient(135deg, #ff6b9d, #ff8fab);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1.3em;
+            display: inline-block;
+            box-shadow: 0 10px 25px rgba(255, 107, 157, 0.4);
+            margin: 20px 0;
+        }
+        
+        .navigation {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 25px;
+            border-radius: 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+        }
+        
+        .nav-btn {
+            width: 50px;
+            height: 50px;
+            border: none;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff6b9d, #ff8fab);
+            color: white;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .nav-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(255, 107, 157, 0.5);
+        }
+        
+        .nav-btn.active {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            transform: scale(1.2);
+        }
+        
+        .page-indicator {
+            position: fixed;
+            top: 50%;
+            right: 20px;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 999;
+        }
+        
+        .indicator-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 107, 157, 0.3);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .indicator-dot.active {
+            background: #ff6b9d;
+            transform: scale(1.5);
+        }
+        
+        .contact-section {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        
+        .contact-section h2 {
+            font-size: 2.2em;
+            margin-bottom: 20px;
+            color: #ff8fab;
+        }
+        
+        .contact-info {
+            font-size: 1.1em;
+            line-height: 1.8;
+            opacity: 0.9;
+        }
+        
+        .decorative-border {
+            height: 4px;
+            background: linear-gradient(90deg, #ff6b9d, #ff8fab, #ffa8cc, #ff8fab, #ff6b9d);
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.2em;
+            }
+            
+            .service-types {
+                grid-template-columns: 1fr;
+            }
+            
+            .brochure-container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .download-buttons {
+                position: fixed;
+                top: 10px;
+                right: 10px;
+                flex-direction: row;
+                gap: 5px;
+            }
+            
+            .download-btn {
+                padding: 8px 12px;
+                font-size: 0.9em;
+            }
+            
+            .navigation {
+                bottom: 10px;
+                padding: 10px 20px;
+            }
+            
+            .nav-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 1em;
+            }
+        }
+        
+        @media print {
+            .download-buttons,
+            .navigation,
+            .page-indicator {
+                display: none !important;
+            }
+            
+            .brochure-container {
+                box-shadow: none;
+                border-radius: 0;
+                max-width: none;
+            }
+        }
+        
+        .loading {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 107, 157, 0.9);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 25px;
+            z-index: 10000;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="loading" id="loading">Generating PDF... Please wait ⏳</div>
+    
+    <!-- Download Buttons -->
+    <div class="download-buttons">
+        <button class="download-btn" onclick="downloadPDF()">
+            📄 Download PDF
+        </button>
+        <button class="download-btn" onclick="downloadPPT()">
+            📊 Download PPT
+        </button>
+    </div>
+    
+    <!-- Page Indicators -->
+    <div class="page-indicator">
+        <div class="indicator-dot active" onclick="goToPage(0)"></div>
+        <div class="indicator-dot" onclick="goToPage(1)"></div>
+        <div class="indicator-dot" onclick="goToPage(2)"></div>
+        <div class="indicator-dot" onclick="goToPage(3)"></div>
+        <div class="indicator-dot" onclick="goToPage(4)"></div>
+        <div class="indicator-dot" onclick="goToPage(5)"></div>
+        <div class="indicator-dot" onclick="goToPage(6)"></div>
+        <div class="indicator-dot" onclick="goToPage(7)"></div>
+        <div class="indicator-dot" onclick="goToPage(8)"></div>
+        <div class="indicator-dot" onclick="goToPage(9)"></div>
+    </div>
+
+    <div class="brochure-container">
+        <!-- Page 1: Home -->
+        <div class="page active">
+            <div class="header">
+                <h1>✨ Glamour Beauty Studio ✨</h1>
+                <p>Where Every Woman's Beauty Story Begins</p>
+            </div>
+            <div class="decorative-border"></div>
+            <div class="story-section">
+                <h2>Our Beauty Story</h2>
+                <div class="story-text">
+                    Welcome to Glamour Beauty Studio, where beauty meets artistry and every woman discovers her radiant self. Our journey began with a simple belief: that every woman deserves to feel confident, beautiful, and pampered. From traditional mehandi artistry to modern facial treatments, we bring you a complete beauty experience that celebrates your unique charm.
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 2: Waxing Services -->
+        <div class="page">
+            <div class="service-page">
+                <div class="service-icon">🕯️</div>
+                <h2>Premium Waxing</h2>
+                <p class="service-description">
+                    Experience smooth, silky skin that lasts for weeks with our professional waxing services. We use premium quality wax and follow strict hygiene protocols for your comfort and safety.
+                </p>
+                <div class="main-price">Starting from ₹120</div>
+                <div class="service-types">
+                    <div class="service-type">
+                        <h4>Full Body Wax</h4>
+                        <p>Complete body hair removal for long-lasting smoothness</p>
+                        <div class="price">₹800 - ₹1200</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Eyebrow Shaping</h4>
+                        <p>Perfect arch and shape for your face</p>
+                        <div class="price">₹120 - ₹200</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Upper Lip & Chin</h4>
+                        <p>Gentle facial hair removal</p>
+                        <div class="price">₹150 - ₹250</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Underarm Wax</h4>
+                        <p>Smooth underarms for 4-6 weeks</p>
+                        <div class="price">₹200 - ₹300</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Leg Wax (Full)</h4>
+                        <p>Both legs, thigh to toe</p>
+                        <div class="price">₹400 - ₹600</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Bikini Wax</h4>
+                        <p>Professional intimate area waxing</p>
+                        <div class="price">₹300 - ₹500</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 3: Facial Services -->
+        <div class="page">
+            <div class="service-page">
+                <div class="service-icon">✨</div>
+                <h2>Rejuvenating Facials</h2>
+                <p class="service-description">
+                    Transform your skin with our customized facial treatments. Each facial is tailored to your skin type and concerns, using premium products for optimal results.
+                </p>
+                <div class="main-price">Starting from ₹250</div>
+                <div class="service-types">
+                    <div class="service-type">
+                        <h4>Classic Cleanup</h4>
+                        <p>Deep cleansing and basic skincare routine</p>
+                        <div class="price">₹250 - ₹400</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Hydrating Facial</h4>
+                        <p>Moisture boost for dry and dull skin</p>
+                        <div class="price">₹500 - ₹700</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Anti-Aging Facial</h4>
+                        <p>Reduce fine lines and restore youthfulness</p>
+                        <div class="price">₹800 - ₹1200</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Acne Treatment</h4>
+                        <p>Clear breakouts and prevent future acne</p>
+                        <div class="price">₹600 - ₹900</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Brightening Facial</h4>
+                        <p>Even skin tone and natural glow</p>
+                        <div class="price">₹450 - ₹650</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Gold Facial</h4>
+                        <p>Luxury treatment for radiant skin</p>
+                        <div class="price">₹1000 - ₹1500</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 4: Bleaching Services -->
+        <div class="page">
+            <div class="service-page">
+                <div class="service-icon">💫</div>
+                <h2>Professional Bleaching</h2>
+                <p class="service-description">
+                    Achieve even-toned, radiant skin with our safe and effective bleaching treatments. We use gentle formulations suitable for all skin types.
+                </p>
+                <div class="main-price">Starting from ₹180</div>
+                <div class="service-types">
+                    <div class="service-type">
+                        <h4>Face Bleach</h4>
+                        <p>Lighten facial hair and even skin tone</p>
+                        <div class="price">₹180 - ₹300</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Full Body Bleach</h4>
+                        <p>Complete body hair lightening</p>
+                        <div class="price">₹600 - ₹1000</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Arms & Legs Bleach</h4>
+                        <p>Lighten hair on arms and legs</p>
+                        <div class="price">₹300 - ₹450</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Back Bleach</h4>
+                        <p>Back area hair lightening</p>
+                        <div class="price">₹250 - ₹400</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Sensitive Skin Bleach</h4>
+                        <p>Gentle formula for sensitive areas</p>
+                        <div class="price">₹220 - ₹350</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Spot Treatment</h4>
+                        <p>Target specific dark patches</p>
+                        <div class="price">₹150 - ₹250</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 5: Mehandi Services -->
+        <div class="page">
+            <div class="service-page">
+                <div class="service-icon">🎨</div>
+                <h2>Exquisite Mehandi</h2>
+                <p class="service-description">
+                    Create beautiful memories with our intricate mehandi designs. Our skilled artists specialize in traditional and modern patterns using pure, natural henna.
+                </p>
+                <div class="main-price">Starting from ₹150</div>
+                <div class="service-types">
+                    <div class="service-type">
+                        <h4>Simple Finger Mehandi</h4>
+                        <p>Delicate finger patterns</p>
+                        <div class="price">₹150 - ₹250</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Bridal Mehandi</h4>
+                        <p>Elaborate designs for your special day</p>
+                        <div class="price">₹1500 - ₹3000</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Arabic Mehandi</h4>
+                        <p>Bold, contemporary Arabic patterns</p>
+                        <div class="price">₹300 - ₹600</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Rajasthani Mehandi</h4>
+                        <p>Traditional intricate designs</p>
+                        <div class="price">₹400 - ₹800</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Feet Mehandi</h4>
+                        <p>Beautiful foot and ankle designs</p>
+                        <div class="price">₹200 - ₹500</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Party Mehandi</h4>
+                        <p>Quick designs for occasions</p>
+                        <div class="price">₹200 - ₹400</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 6: Makeup Services -->
+        <div class="page">
+            <div class="service-page">
+                <div class="service-icon">💄</div>
+                <h2>Professional Makeup</h2>
+                <p class="service-description">
+                    Look flawless for every occasion with our professional makeup artistry. We use premium cosmetics and the latest techniques for picture-perfect results.
+                </p>
+                <div class="main-price">Starting from ₹300</div>
+                <div class="service-types">
+                    <div class="service-type">
+                        <h4>Party Makeup</h4>
+                        <p>Glamorous look for special occasions</p>
+                        <div class="price">₹300 - ₹600</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Bridal Makeup</h4>
+                        <p>Traditional & contemporary bridal looks</p>
+                        <div class="price">₹2000 - ₹5000</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>HD Makeup</h4>
+                        <p>High-definition finish for photos</p>
+                        <div class="price">₹800 - ₹1500</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Airbrush Makeup</h4>
+                        <p>Flawless, long-lasting finish</p>
+                        <div class="price">₹1000 - ₹2000</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Corporate Makeup</h4>
+                        <p>Professional business looks</p>
+                        <div class="price">₹400 - ₹700</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Engagement Makeup</h4>
+                        <p>Perfect for your special day</p>
+                        <div class="price">₹600 - ₹1200</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 7: Hair Services -->
+        <div class="page">
+            <div class="service-page">
+                <div class="service-icon">💇‍♀️</div>
+                <h2>Hair Styling & Care</h2>
+                <p class="service-description">
+                    Transform your hair with our comprehensive styling and treatment services. Our expert stylists work with all hair types to create your perfect look.
+                </p>
+                <div class="main-price">Starting from ₹200</div>
+                <div class="service-types">
+                    <div class="service-type">
+                        <h4>Hair Cut & Style</h4>
+                        <p>Trendy cuts and styling</p>
+                        <div class="price">₹200 - ₹500</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Hair Coloring</h4>
+                        <p>Professional hair coloring services</p>
+                        <div class="price">₹800 - ₹2000</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Hair Highlights</h4>
+                        <p>Add dimension with highlights</p>
+                        <div class="price">₹1200 - ₹2500</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Keratin Treatment</h4>
+                        <p>Smooth, frizz-free hair</p>
+                        <div class="price">₹2000 - ₹4000</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Hair Spa</h4>
+                        <p>Deep conditioning and nourishment</p>
+                        <div class="price">₹600 - ₹1200</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Bridal Hair Styling</h4>
+                        <p>Elegant updos and styles</p>
+                        <div class="price">₹800 - ₹1800</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 8: Nail Services -->
+        <div class="page">
+            <div class="service-page">
+                <div class="service-icon">💅</div>
+                <h2>Nail Art & Care</h2>
+                <p class="service-description">
+                    Pamper your nails with our comprehensive nail care and artistic services. From basic manicures to intricate nail art designs.
+                </p>
+                <div class="main-price">Starting from ₹180</div>
+                <div class="service-types">
+                    <div class="service-type">
+                        <h4>Basic Manicure</h4>
+                        <p>Nail cleaning, shaping, and polish</p>
+                        <div class="price">₹180 - ₹300</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Gel Manicure</h4>
+                        <p>Long-lasting gel polish</p>
+                        <div class="price">₹400 - ₹600</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Nail Art</h4>
+                        <p>Creative designs and patterns</p>
+                        <div class="price">₹250 - ₹500</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Pedicure</h4>
+                        <p>Foot care and nail treatment</p>
+                        <div class="price">₹200 - ₹400</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>French Manicure</h4>
+                        <p>Classic French tip styling</p>
+                        <div class="price">₹220 - ₹350</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Nail Extensions</h4>
+                        <p>Acrylic and gel extensions</p>
+                        <div class="price">₹500 - ₹800</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 9: Spa & Wellness -->
+        <div class="page">
+            <div class="service-page">
+                <div class="service-icon">🧖‍♀️</div>
+                <h2>Spa & Wellness</h2>
+                <p class="service-description">
+                    Relax and rejuvenate with our holistic spa treatments. Experience tranquility and emerge refreshed and revitalized.
+                </p>
+                <div class="main-price">Starting from ₹400</div>
+                <div class="service-types">
+                    <div class="service-type">
+                        <h4>Body Massage</h4>
+                        <p>Relaxing full body therapeutic massage</p>
+                        <div class="price">₹800 - ₹1500</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Head Massage</h4>
+                        <p>Stress relief and hair nourishment</p>
+                        <div class="price">₹400 - ₹600</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Body Scrub</h4>
+                        <p>Exfoliate and smooth your skin</p>
+                        <div class="price">₹600 - ₹900</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Body Wrap</h4>
+                        <p>Detoxifying and moisturizing treatment</p>
+                        <div class="price">₹700 - ₹1200</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Aromatherapy</h4>
+                        <p>Essential oil relaxation therapy</p>
+                        <div class="price">₹500 - ₹800</div>
+                    </div>
+                    <div class="service-type">
+                        <h4>Hot Stone Therapy</h4>
+                        <p>Deep muscle relaxation treatment</p>
+                        <div class="price">₹1000 - ₹1800</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 10: Contact -->
+        <div class="page">
+            <div class="contact-section">
+                <h2>Visit Our Beauty Haven</h2>
+                <div class="contact-info">
+                    <p>📍 Your Beauty Destination</p>
+                    <p>📞 Call us for appointments</p>
+                    <p>⏰ Open 7 days a week (10 AM - 8 PM)</p>
+                    <p>💝 Special bridal packages available</p>
+                    <p>🎁 Group bookings get 15% discount</p>
+                    <p>💳 All major payment methods accepted</p>
+                    <br>
+                    <p><strong>Experience luxury, embrace beauty, celebrate yourself!</strong></p>
+                    <br>
+                    <div style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 15px; margin: 20px 0;">
+                        <h3 style="color: #ff8fab; margin-bottom: 15px;">Why Choose Us?</h3>
+                        <p>✨ Certified beauty professionals</p>
+                        <p>🏆 Premium quality products</p>
+                        <p>🧼 Strict hygiene protocols</p>
+                        <p>💯 100% customer satisfaction</p>
+                        <p>🎯 Customized treatments</p>
+                        <p>💰 Competitive pricing</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="navigation">
+        <button class="nav-btn active" onclick="previousPage()">‹</button>
+        <button class="nav-btn" onclick="nextPage()">›</button>
+        <button class="nav-btn" onclick="goToPage(0)">🏠</button>
+    </div>
+
+    <script>
+        let currentPage = 0;
+        const totalPages = 10;
+
+        function showPage(pageIndex) {
+            const pages = document.querySelectorAll('.page');
+            const indicators = document.querySelectorAll('.indicator-dot');
+            
+            pages.forEach((page, index) => {
+                page.classList.toggle('active', index === pageIndex);
+            });
+            
+            indicators.forEach((dot, index) => {
+                dot.classList.toggle('active', index === pageIndex);
+            });
+            
+            currentPage = pageIndex;
+        }
+
+        function nextPage() {
+            if (currentPage < totalPages - 1) {
+                showPage(currentPage + 1);
+            }
+        }
+
+        function previousPage() {
+            if (currentPage > 0) {
+                showPage(currentPage - 1);
+            }
+        }
+
+        function goToPage(pageIndex) {
+            if (pageIndex >= 0 && pageIndex < totalPages) {
+                showPage(pageIndex);
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') previousPage();
+            if (e.key === 'ArrowRight') nextPage();
+        });
+
+        async function downloadPDF() {
+            const loading = document.getElementById('loading');
+            loading.style.display = 'block';
+            
+            try {
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const pages = document.querySelectorAll('.page');
+                
+                for (let i = 0; i < pages.length; i++) {
+                    if (i > 0) pdf.addPage();
+                    
+                    // Show current page
+                    pages.forEach(p => p.style.display = 'none');
+                    pages[i].style.display = 'block';
+                    
+                    const canvas = await html2canvas(pages[i], {
+                        scale: 2,
+                        useCORS: true,
+                        allowTaint: true,
+                        backgroundColor: '#ffffff'
+                    });
+                    
+                    const imgData = canvas.toDataURL('image/png');
+                    const imgWidth = 210;
+                    const pageHeight = 295;
+                    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                    let heightLeft = imgHeight;
+                    let position = 0;
+                    
+                    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                    heightLeft -= pageHeight;
+                    
+                    while (heightLeft >= 0) {
+                        position = heightLeft - imgHeight;
+                        pdf.addPage();
+                        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                        heightLeft -= pageHeight;
+                    }
+                }
+                
+                // Restore page visibility
+                pages.forEach((p, index) => {
+                    p.style.display = index === currentPage ? 'block' : 'none';
+                });
+                
+                pdf.save('Glamour-Beauty-Studio-Brochure.pdf');
+                
+            } catch (error) {
+                alert('Error generating PDF. Please try again.');
+                console.error('PDF Error:', error);
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        function downloadPPT() {
+            // Create a simple text file with PowerPoint instructions
+            const pptContent = `
+GLAMOUR BEAUTY STUDIO - POWERPOINT SLIDES
+
+Copy each section below into separate PowerPoint slides:
+
+SLIDE 1: TITLE SLIDE
+✨ Glamour Beauty Studio ✨
+Where Every Woman's Beauty Story Begins
+
+SLIDE 2: ABOUT US
+Our Beauty Story
+Welcome to Glamour Beauty Studio, where beauty meets artistry...
+
+SLIDE 3: WAXING SERVICES
+Premium Waxing Services
+Starting from ₹120
+- Full Body Wax: ₹800-₹1200
+- Eyebrow Shaping: ₹120-₹200
+- Upper Lip & Chin: ₹150-₹250
+- Underarm Wax: ₹200-₹300
+- Leg Wax: ₹400-₹600
+- Bikini Wax: ₹300-₹500
+
+SLIDE 4: FACIAL SERVICES
+Rejuvenating Facials
+Starting from ₹250
+- Classic Cleanup: ₹250-₹400
+- Hydrating Facial: ₹500-₹700
+- Anti-Aging Facial: ₹800-₹1200
+- Acne Treatment: ₹600-₹900
+- Brightening Facial: ₹450-₹650
+- Gold Facial: ₹1000-₹1500
+
+SLIDE 5: BLEACHING SERVICES
+Professional Bleaching
+Starting from ₹180
+- Face Bleach: ₹180-₹300
+- Full Body Bleach: ₹600-₹1000
+- Arms & Legs: ₹300-₹450
+- Back Bleach: ₹250-₹400
+- Sensitive Skin: ₹220-₹350
+- Spot Treatment: ₹150-₹250
+
+SLIDE 6: MEHANDI SERVICES
+Exquisite Mehandi Art
+Starting from ₹150
+- Simple Finger: ₹150-₹250
+- Bridal Mehandi: ₹1500-₹3000
+- Arabic Mehandi: ₹300-₹600
+- Rajasthani: ₹400-₹800
+- Feet Mehandi: ₹200-₹500
+- Party Mehandi: ₹200-₹400
+
+SLIDE 7: MAKEUP SERVICES
+Professional Makeup
+Starting from ₹300
+- Party Makeup: ₹300-₹600
+- Bridal Makeup: ₹2000-₹5000
+- HD Makeup: ₹800-₹1500
+- Airbrush: ₹1000-₹2000
+- Corporate: ₹400-₹700
+- Engagement: ₹600-₹1200
+
+SLIDE 8: HAIR SERVICES
+Hair Styling & Care
+Starting from ₹200
+- Cut & Style: ₹200-₹500
+- Hair Coloring: ₹800-₹2000
+- Highlights: ₹1200-₹2500
+- Keratin: ₹2000-₹4000
+- Hair Spa: ₹600-₹1200
+- Bridal Styling: ₹800-₹1800
+
+SLIDE 9: NAIL SERVICES
+Nail Art & Care
+Starting from ₹180
+- Basic Manicure: ₹180-₹300
+- Gel Manicure: ₹400-₹600
+- Nail Art: ₹250-₹500
+- Pedicure: ₹200-₹400
+- French Manicure: ₹220-₹350
+- Extensions: ₹500-₹800
+
+SLIDE 10: SPA SERVICES
+Spa & Wellness
+Starting from ₹400
+- Body Massage: ₹800-₹1500
+- Head Massage: ₹400-₹600
+- Body Scrub: ₹600-₹900
+- Body Wrap: ₹700-₹1200
+- Aromatherapy: ₹500-₹800
+- Hot Stone: ₹1000-₹1800
+
+SLIDE 11: CONTACT
+Visit Our Beauty Haven
+📍 Your Beauty Destination
+📞 Call for appointments
+⏰ Open 7 days (10 AM - 8 PM)
+💝 Special bridal packages
+🎁 15% group discount
+💳 All payment methods accepted
+
+Instructions:
+1. Copy this text
+2. Open PowerPoint
+3. Create slides with this content
+4. Add background colors (pink/coral theme)
+5. Use professional fonts
+6. Add relevant beauty icons/images
+            `;
+            
+            const blob = new Blob([pptContent], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Glamour-Beauty-Studio-PPT-Content.txt';
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+            
+            alert('PowerPoint content downloaded! Follow the instructions in the text file to create your presentation.');
+        }
+
+        // Auto-advance pages (optional)
+        // setInterval(() => {
+        //     nextPage();
+        //     if (currentPage === totalPages - 1) currentPage = -1;
+        // }, 10000);
+    </script>
+</body>
+</html>

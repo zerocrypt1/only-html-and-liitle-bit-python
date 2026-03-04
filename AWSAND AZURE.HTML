@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS Cost Report PDF</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #ffffff;
+        }
+        .container {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 40px;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 24px;
+            color: #333;
+        }
+        .download-btn {
+            display: block;
+            width: 200px;
+            margin: 30px auto;
+            padding: 15px 30px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .download-btn:hover {
+            background: #45a049;
+        }
+        .preview {
+            border: 1px solid #ddd;
+            padding: 20px;
+            margin-top: 20px;
+            background: #fff;
+        }
+        .section {
+            margin-bottom: 25px;
+        }
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #333;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+        .total {
+            font-weight: bold;
+            font-size: 16px;
+            margin-top: 15px;
+        }
+        .note {
+            font-style: italic;
+            color: #666;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+        ul {
+            list-style-type: disc;
+            padding-left: 20px;
+        }
+        ul li {
+            padding: 3px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AWS Cost Report (INR) for Your College Website</h1>
+        
+        <button class="download-btn" onclick="generatePDF()">📄 Download PDF</button>
+        
+        <div class="preview">
+            <h2 style="text-align: center;">Preview</h2>
+            
+            <div class="section">
+                <div class="section-title">Tech Stack:</div>
+                <ul>
+                    <li><strong>Frontend Hosting:</strong> S3 + CloudFront</li>
+                    <li><strong>Backend API:</strong> EC2 / AWS Elastic Beanstalk</li>
+                    <li><strong>Database:</strong> MongoDB Atlas</li>
+                    <li><strong>Storage:</strong> S3 (images, PDFs, student documents)</li>
+                    <li><strong>CDN:</strong> CloudFront</li>
+                    <li><strong>Admin Panel:</strong> Student/Counselor Data, College Data, Documents</li>
+                </ul>
+                <p class="note">All prices are approximate based on India region + USD→INR conversion (₹89.3 per USD).</p>
+            </div>
+
+            <div class="section">
+                <div class="section-title">1. FRONTEND HOSTING (S3 + CloudFront)</div>
+                <table>
+                    <tr>
+                        <th>Component</th>
+                        <th>Monthly Cost</th>
+                        <th>Notes</th>
+                    </tr>
+                    <tr>
+                        <td>a. S3 Static Hosting (20-30 GB)</td>
+                        <td>₹180-₹260</td>
+                        <td>HTML/CSS/JS + images</td>
+                    </tr>
+                    <tr>
+                        <td>b. S3 Requests</td>
+                        <td>₹40</td>
+                        <td>GET/PUT requests</td>
+                    </tr>
+                    <tr>
+                        <td>c. CloudFront CDN (500GB traffic)</td>
+                        <td>₹1,340 (Pro Tier)</td>
+                        <td>Fixed pricing, massive savings</td>
+                    </tr>
+                    <tr>
+                        <td>d. SSL + HTTPS</td>
+                        <td>FREE</td>
+                        <td>AWS Certificate Manager</td>
+                    </tr>
+                </table>
+                <p class="total">Total (Frontend): ₹1,500 – ₹1,650 per month</p>
+            </div>
+
+            <div class="section">
+                <div class="section-title">2. BACKEND HOSTING (AWS EC2)</div>
+                <p><strong>Recommended: t3.medium (2 vCPU, 4GB RAM) Linux</strong></p>
+                <table>
+                    <tr>
+                        <th>Component</th>
+                        <th>Monthly Cost</th>
+                        <th>Notes</th>
+                    </tr>
+                    <tr>
+                        <td>EC2 t3.medium (On-Demand)</td>
+                        <td>₹2,714</td>
+                        <td>API + Student Panel + Counselor Panel</td>
+                    </tr>
+                    <tr>
+                        <td>EBS (30 GB attached)</td>
+                        <td>₹268</td>
+                        <td>Root storage</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function generatePDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            let yPos = 15;
+            const pageWidth = doc.internal.pageSize.width;
+            const pageHeight = doc.internal.pageSize.height;
+            const margin = 15;
+
+            // Add watermark function
+            function addWatermark() {
+                doc.saveGraphicsState();
+                doc.setGState(new doc.GState({opacity: 0.08}));
+                doc.setFontSize(70);
+                doc.setTextColor(200, 200, 200);
+                doc.text('SHIVANSH', pageWidth / 2, pageHeight / 2, {
+                    angle: 45,
+                    align: 'center'
+                });
+                doc.restoreGraphicsState();
+            }
+
+            // Add watermark to first page
+            addWatermark();
+
+            // Top border line
+            doc.setDrawColor(0);
+            doc.setLineWidth(0.5);
+            doc.line(margin, 10, pageWidth - margin, 10);
+
+            // Title
+            doc.setFontSize(14);
+            doc.setTextColor(0, 0, 0);
+            doc.setFont(undefined, 'bold');
+            doc.text('AWS Cost Report (INR) for Your College Website', pageWidth / 2, yPos, { align: 'center' });
+            yPos += 10;
+
+            // Bottom border line under title
+            doc.line(margin, yPos, pageWidth - margin, yPos);
+            yPos += 10;
+
+            // Tech Stack Section
+            doc.setFontSize(12);
+            doc.setFont(undefined, 'bold');
+            doc.text('Tech Stack:', margin, yPos);
+            yPos += 7;
+
+            doc.setFontSize(10);
+            doc.setFont(undefined, 'normal');
+            const techStack = [
+                '• Frontend Hosting: S3 + CloudFront',
+                '• Backend API: EC2 / AWS Elastic Beanstalk',
+                '• Database: MongoDB Atlas',
+                '• Storage: S3 (images, PDFs, student documents)',
+                '• CDN: CloudFront',
+                '• Admin Panel + Student/Counselor Data, College Data, Documents'
+            ];
+            
+            techStack.forEach(item => {
+                doc.text(item, margin + 2, yPos);
+                yPos += 5;
+            });
+            yPos += 3;
+
+            doc.setFontSize(9);
+            doc.setTextColor(80, 80, 80);
+            doc.setFont(undefined, 'italic');
+            const noteText = 'All prices are approximate based on India region + USD→INR conversion (₹89.3 per USD).';
+            doc.text(noteText, margin, yPos, { maxWidth: pageWidth - 2 * margin });
+            yPos += 10;
+
+            // Section border
+            doc.setDrawColor(0);
+            doc.line(margin, yPos, pageWidth - margin, yPos);
+            yPos += 8;
+
+            // Frontend Hosting Section
+            doc.setFontSize(11);
+            doc.setTextColor(0, 0, 0);
+            doc.setFont(undefined, 'bold');
+            doc.text('1. FRONTEND HOSTING (S3 + CloudFront)', pageWidth / 2, yPos, { align: 'center' });
+            yPos += 8;
+
+            doc.line(margin, yPos, pageWidth - margin, yPos);
+            yPos += 8;
+
+            // Frontend table
+            const frontendData = [
+                ['a. S3 Static Hosting (20-30 GB)', '₹180-₹260', 'HTML/CSS/JS + images'],
+                ['b. S3 Requests', '₹40', 'GET/PUT requests'],
+                ['c. CloudFront CDN (500GB traffic)', '₹1,340 (Pro Tier)', 'Fixed pricing, massive savings'],
+                ['d. SSL + HTTPS', 'FREE', 'AWS Certificate Manager']
+            ];
+
+            doc.autoTable({
+                startY: yPos,
+                head: [['Component', 'Monthly Cost', 'Notes']],
+                body: frontendData,
+                theme: 'grid',
+                headStyles: { 
+                    fillColor: [242, 242, 242],
+                    textColor: [0, 0, 0],
+                    fontStyle: 'bold',
+                    lineWidth: 0.1,
+                    lineColor: [0, 0, 0]
+                },
+                bodyStyles: {
+                    lineWidth: 0.1,
+                    lineColor: [0, 0, 0]
+                },
+                margin: { left: margin, right: margin },
+                styles: { fontSize: 9, cellPadding: 3 }
+            });
+
+            yPos = doc.lastAutoTable.finalY + 6;
+            doc.setFontSize(10);
+            doc.setFont(undefined, 'bold');
+            doc.text('Total (Frontend)', margin, yPos);
+            yPos += 5;
+            doc.setFontSize(11);
+            doc.text('₹1,500 – ₹1,650 per month', margin, yPos);
+            yPos += 10;
+
+            // Check if we need a new page
+            if (yPos > pageHeight - 60) {
+                doc.addPage();
+                addWatermark();
+                yPos = 20;
+            }
+
+            // Section border
+            doc.setDrawColor(0);
+            doc.line(margin, yPos, pageWidth - margin, yPos);
+            yPos += 8;
+
+            // Backend Hosting Section
+            doc.setFontSize(11);
+            doc.setFont(undefined, 'bold');
+            doc.text('2. BACKEND HOSTING (AWS EC2)', pageWidth / 2, yPos, { align: 'center' });
+            yPos += 8;
+
+            doc.line(margin, yPos, pageWidth - margin, yPos);
+            yPos += 8;
+
+            doc.setFontSize(10);
+            doc.setFont(undefined, 'normal');
+            doc.text('Recommended: t3.medium (2 vCPU, 4GB RAM) Linux', margin, yPos);
+            yPos += 8;
+
+            const backendData = [
+                ['EC2 t3.medium (On-Demand)', '₹2,714', 'API + Student Panel + Counselor Panel'],
+                ['EBS (30 GB attached)', '₹268', 'Root storage']
+            ];
+
+            doc.autoTable({
+                startY: yPos,
+                head: [['Component', 'Monthly Cost', 'Notes']],
+                body: backendData,
+                theme: 'grid',
+                headStyles: { 
+                    fillColor: [242, 242, 242],
+                    textColor: [0, 0, 0],
+                    fontStyle: 'bold',
+                    lineWidth: 0.1,
+                    lineColor: [0, 0, 0]
+                },
+                bodyStyles: {
+                    lineWidth: 0.1,
+                    lineColor: [0, 0, 0]
+                },
+                margin: { left: margin, right: margin },
+                styles: { fontSize: 9, cellPadding: 3 }
+            });
+
+            yPos = doc.lastAutoTable.finalY + 15;
+
+            // Footer with watermark
+            doc.setFontSize(8);
+            doc.setTextColor(150, 150, 150);
+            doc.setFont(undefined, 'italic');
+            doc.text('Generated by SHIVANSH', pageWidth / 2, pageHeight - 10, { align: 'center' });
+
+            // Save the PDF
+            doc.save('AWS_Cost_Report_SHIVANSH.pdf');
+        }
+    </script>
+</body>
+</html>
